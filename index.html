@@ -134,6 +134,61 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
   .col,.col:last-child{gap:7px}
 }
 
+
+/* MOBILE LOBBY FIX: keep Mass Pass and Play visible on portrait phones */
+@media (max-aspect-ratio: 1/1) {
+  .ov#lob{
+    width:100vw!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100dvh;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));
+    gap:10px;
+    justify-content:space-between;
+    overflow:hidden;
+  }
+  .ov#lob .tp{flex:0 0 auto}
+  .ov#lob .mid{flex:1 1 auto;min-height:0;align-content:center}
+  .ov#lob .bt{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-end;
+    gap:9px;
+    padding-bottom:2px;
+  }
+  .ov#lob .bp{
+    width:100%;
+    min-height:62px;
+    padding:9px 14px!important;
+    font-size:clamp(16px,4.5vw,20px)!important;
+    border-width:4px!important;
+    box-shadow:0 6px 0 #5c3300!important;
+  }
+  .ov#lob .bp b{font-size:1.12em;letter-spacing:.4px}
+  .ov#lob .pr{height:14px;margin-right:40px;margin-top:4px}
+  .ov#lob .lvl{width:30px;height:30px;line-height:24px;font-size:14px}
+  .ov#lob .ev{min-height:50px}
+  .ov#lob #play{
+    min-height:64px;
+    width:100%;
+    margin:0;
+    font-size:clamp(28px,7vw,38px);
+    letter-spacing:1px;
+    border-width:4px;
+    box-shadow:0 7px 0 #8a5a00;
+  }
+}
+@media (max-aspect-ratio:1/1) and (max-height:650px) {
+  .ov#lob{gap:5px;padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .ov#lob .mid{gap:4px}
+  .ov#lob .sb{min-height:48px}
+  .ov#lob .bt{gap:5px}
+  .ov#lob .bp{min-height:48px}
+  .ov#lob #play{min-height:50px}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

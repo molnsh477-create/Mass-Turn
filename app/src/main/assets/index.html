@@ -13,7 +13,7 @@ canvas{display:block;position:fixed;inset:0;pointer-events:none}
 /* ПК: игровое поле всегда портретное, как в Brawl Stars */
 @media (min-width:681px) and (min-aspect-ratio:1/1){
  html,body{background:#090817}
- #h,CV{left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translateX(-50%);width:min(100vw,56.25vh)!important;height:100vh!important}
+ #h,body>canvas{left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translateX(-50%);width:min(100vw,56.25vh)!important;height:100vh!important}
  .ov{left:50%;right:auto;width:min(100vw,56.25vh);height:100vh}
 }
 #h{pointer-events:none}
@@ -971,14 +971,14 @@ function handleUp(id){
 window.addEventListener('mousedown',e=>{
  if(st!=='play'||!md.classList.contains('off')) return;
  mouse.x=PX(e.clientX); mouse.y=e.clientY;
- const grabbed=handleDown('mouse',e.clientX,e.clientY,e.button);
+ const grabbed=handleDown('mouse',PX(e.clientX),e.clientY,e.button);
  if(!grabbed) mAim={b:e.button===2?'s':'a'};
 });
-window.addEventListener('mousemove',e=>{mouse.x=e.clientX; mouse.y=e.clientY; handleMove('mouse',e.clientX,e.clientY)});
+window.addEventListener('mousemove',e=>{mouse.x=PX(e.clientX); mouse.y=e.clientY; handleMove('mouse',PX(e.clientX),e.clientY)});
 window.addEventListener('mouseup',()=>{handleUp('mouse'); if(mAim){pend={k:mAim.b,a:'m'}; mAim=null}});
 window.addEventListener('contextmenu',e=>{if(st==='play')e.preventDefault()});
 window.addEventListener('touchstart',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleDown(t.identifier,PX(t.clientX),t.clientY,0)},{passive:true});
-window.addEventListener('touchmove',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleMove(t.identifier,t.clientX,t.clientY)},{passive:true});
+window.addEventListener('touchmove',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleMove(t.identifier,PX(t.clientX),t.clientY)},{passive:true});
 const te=e=>{for(const t of e.changedTouches) handleUp(t.identifier)};
 window.addEventListener('touchend',te); window.addEventListener('touchcancel',te);
 

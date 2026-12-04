@@ -725,11 +725,11 @@ function finishFirstProfile(){const el=document.getElementById('firstPlayerName'
 function friends(t){t=t||'l';updFr();loadFriendRequests();
  let s=tabs([['l','Друзья '+save.friends.length],['r','Запросы'],['a','Добавить по ID']],t,'friends');
  if(t==='l'){
-  s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
+  s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.publicId||x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
  }else if(t==='r'){
   s+=save.reqs.map(x=>`<div class="it"><div>👤 <b>${esc(x.name||'Player')}</b><small>${esc(x.id)}</small></div><button onclick="acceptFriend('${esc(x.id)}')">Принять</button></div>`).join('')||'<div class="nw">Новых запросов пока нет</div>';
  }else{
-  s+=`<div class="friendIdBox"><div>ТВОЙ УНИКАЛЬНЫЙ ID</div><div class="idLine"><b>${save.playerId}</b><button class="alt" onclick="copyPlayerId()">📋</button></div><small>Отправь этот ID друзьям. Они смогут отправить тебе запрос.</small></div>
+  s+=`<div class="friendIdBox"><div>ТВОЙ КОРОТКИЙ ID</div><div class="idLine"><b>${save.publicId}</b><button class="alt" onclick="copyPlayerId()">📋</button></div><small>Отправь этот ID друзьям. Они смогут отправить тебе запрос.</small></div>
   <div class="friendIdBox"><b>Добавить сразу двух друзей</b><input id="friendId1" placeholder="ID первого игрока"><input id="friendId2" placeholder="ID второго игрока"><button onclick="addTwoFriends()">➕ Отправить 2 запроса</button></div>
   <small style="color:#bbb">Оба игрока должны хотя бы раз открыть Mass Turn с интернетом, чтобы их ID появился в базе.</small>`;
  }
@@ -1305,7 +1305,38 @@ async function leaveRoom(){
 }
 function copyRoomCode(){copyText(save.roomCode||'','Код комнаты скопирован!')}
 
-buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); requestAnimationFrame(loop);
+
+async function acceptFriend(id){
+ try{
+  const snap=await rtdb.ref('players/'+id).once('value');
+  if(!snap.exists()){alert('Профиль игрока уже недоступен');return}
+  const p=snap.val();
+  if(!save.friends.some(f=>f.id===id))save.friends.push({id,publicId:p.publicId||id,n:p.name||'Player',av:p.avatar||'🙂',tr:0,on:1});
+  await rtdb.ref('friendRequests/'+save.playerId+'/'+id).remove();
+  await rtdb.ref('friends/'+id+'/'+save.playerId).set({id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂'});
+  sv();friends('l');
+ }catch(e){alert('Ошибка принятия запроса. Проверь правила Firebase.')}
+}
+function listenRoomInvites(){
+ try{
+  rtdb.ref('roomInvites/'+save.playerId).on('child_added',snap=>{
+   const inv=snap.val();if(!inv||!inv.code)return;
+   if(save.roomInviteSeen===inv.code)return;
+   save.roomInviteSeen=inv.code;sv();
+   if(confirm((inv.name||'Друг')+' приглашает тебя в комнату '+inv.code+'. Войти?')){
+    rtdb.ref('rooms/'+inv.code).transaction(room=>{
+     if(!room||room.status!=='waiting')return;
+     room.members=room.members||{};
+     if(!room.members[save.playerId]&&Object.keys(room.members).length>=4)return;
+     room.members[save.playerId]=roomProfile();return room;
+    }).then(res=>{if(res.committed){save.roomCode=inv.code;save.roomHost=false;sv();rooms()}else alert('Комната уже заполнена или закрыта')}).catch(()=>alert('Не удалось войти в комнату'));
+   }
+   snap.ref.remove().catch(()=>{});
+  });
+ }catch(e){console.warn('Room invites:',e)}
+}
+
+buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); listenRoomInvites(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>

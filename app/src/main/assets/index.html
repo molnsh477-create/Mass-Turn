@@ -721,8 +721,12 @@ function finish(w){
  et.textContent=w<0?'Ничья':win?'Победа!':'Поражение';
  const dt=win?8:0, dc=(win?30:10)+(save.party||[]).length*5;
  save.tr=Math.max(0,save.tr+dt); save.co+=dc;
- if(win&&save.passLevel<20) save.passLevel++;
- sv();
+ save.stats=save.stats||{matches:0,wins:0,losses:0,draws:0,streak:0,bestStreak:0,byMode:{},byBrawler:{}};
+ const z=save.stats,mk=mode||'unknown',bk=save.br||'shelly';z.matches=(z.matches||0)+1;
+ if(w<0){z.draws=(z.draws||0)+1;z.streak=0}else if(win){z.wins=(z.wins||0)+1;z.streak=(z.streak||0)+1;z.bestStreak=Math.max(z.bestStreak||0,z.streak)}else{z.losses=(z.losses||0)+1;z.streak=0}
+ z.byMode=z.byMode||{};z.byBrawler=z.byBrawler||{};
+ for(const [bucket,key] of [[z.byMode,mk],[z.byBrawler,bk]]){const q=bucket[key]||{matches:0,wins:0,losses:0,draws:0};q.matches++;if(w<0)q.draws++;else if(win)q.wins++;else q.losses++;bucket[key]=q}
+ z.lastPlayed=Date.now();if(win&&save.passLevel<20) save.passLevel++;sv();
  let extra=(save.party||[]).length?'<br>👥 Бонус за друзей: +'+save.party.length*5:'';
  if(win&&mode==='chase'){extra+='<br><span style="color:#ffc928;font-size:24px;">🎁 НАГРАДА: КЛУБНЫЙ МЕГАБОКС!</span>'; setTimeout(()=>openMegaBoxReward(),700)}
  const scr=(mode==='solo'||mode==='duo')?'Выживших: '+U.filter(u=>!u.dead).length+' / '+U.length:mode==='gem'?`Синие 💎 ${G[0]} — Красные 💎 ${G[1]}`:(mode==='ko'?'Раунды: ':mode==='rush'||mode==='chase'?'Нокауты: ':'Голы: ')+rw[0]+' — '+rw[1];
@@ -889,17 +893,14 @@ function setMode(k,go){save.mode=mode=k; sv(); setMB(); if(go){md.classList.add(
 
 
 function openProfile(){
- const avs=['🤠','🤖','🐱','👑','🔥','💀','👾','🦊','🦁','⚡'];
- modal('Профиль',`
-  <div class="it" style="flex-direction:column;align-items:flex-start;gap:6px">
-   <label style="font-size:15px;color:#ffc928">Имя:</label>
-   <input type="text" id="inputName" value="${save.name||'Sponny123'}" maxlength="14" style="width:100%;box-sizing:border-box;padding:8px;font-size:18px;background:#1b1830;color:#fff;border:2px solid #5a2db0;border-radius:8px;font-family:inherit">
-  </div>
-  <div class="it" style="flex-direction:column;align-items:flex-start;gap:6px">
-   <label style="font-size:15px;color:#ffc928">Иконка:</label>
-   <div style="display:flex;gap:7px;font-size:28px;flex-wrap:wrap;cursor:pointer">${avs.map(a=>`<span onclick="setAvatar('${a}')" style="padding:3px 7px;background:#1b1830;border-radius:8px;border:2px solid ${save.avatar===a?'#ffc928':'transparent'}">${a}</span>`).join('')}</div>
-  </div>
-  <button onclick="saveProfile()" class="alt" style="margin-top:6px;background:#ffc928;color:#2a1560;border-color:#2a1560">Сохранить</button>`);
+ const avs=['🤠','🤖','🐱','👑','🔥','💀','👾','🦊','🦁','⚡'],z=save.stats||{},modes=z.byMode||{},fighters=z.byBrawler||{},pct=z.matches?Math.round((z.wins||0)/z.matches*100):0;
+ const modeRows=Object.entries(modes).map(([k,v])=>'<div class="it"><b>'+esc(MODES[k]?.n||k)+'</b><small>'+v.matches+' матч. · '+v.wins+' побед · '+v.losses+' пораж. · '+v.draws+' ничьих</small></div>').join('')||'<div class="nw">Сыграй матчи, чтобы появилась статистика.</div>';
+ const fighterRows=Object.entries(fighters).map(([k,v])=>'<div class="it"><b>'+esc(BR[k]?.n||k)+'</b><small>'+v.matches+' матч. · '+v.wins+' побед · '+v.losses+' пораж.</small></div>').join('')||'<div class="nw">Статистика бойцов появится после матчей.</div>';
+ modal('👤 Профиль игрока',`<div class="it"><div style="font-size:32px">${save.avatar||'🤠'}</div><div style="flex:1"><b>${esc(save.name||'Player')}</b><small>ID: ${esc(save.publicId||'—')}</small></div></div>
+ <div class="gr"><div class="nw">🏆 Кубки<strong style="display:block;font-size:25px">${save.tr||0}</strong></div><div class="nw">🪙 Монеты<strong style="display:block;font-size:25px">${save.co||0}</strong></div><div class="nw">⭐ Mass Pass<strong style="display:block;font-size:25px">${save.passLevel||1}/20</strong></div><div class="nw">🎮 Матчи<strong style="display:block;font-size:25px">${z.matches||0}</strong></div><div class="nw">🏅 Победы<strong style="display:block;font-size:25px">${z.wins||0}</strong></div><div class="nw">❌ Поражения<strong style="display:block;font-size:25px">${z.losses||0}</strong></div><div class="nw">🤝 Ничьи<strong style="display:block;font-size:25px">${z.draws||0}</strong></div><div class="nw">📈 Процент побед<strong style="display:block;font-size:25px">${pct}%</strong></div><div class="nw">🔥 Серия сейчас<strong style="display:block;font-size:25px">${z.streak||0}</strong></div><div class="nw">🏆 Лучшая серия<strong style="display:block;font-size:25px">${z.bestStreak||0}</strong></div><div class="nw">👥 Друзья<strong style="display:block;font-size:25px">${(save.friends||[]).length}</strong></div><div class="nw">🧩 Бойцы<strong style="display:block;font-size:25px">${(save.own||[]).length}</strong></div></div>
+ <h3 style="font-size:21px">📊 Статистика по режимам</h3>${modeRows}<h3 style="font-size:21px">🥊 Статистика по бойцам</h3>${fighterRows}
+ <h3 style="font-size:21px">Настройки профиля</h3><div class="it" style="flex-direction:column;align-items:flex-start"><label style="color:#ffc928">Имя</label><input type="text" id="inputName" value="${esc(save.name||'Player')}" maxlength="14" style="width:100%;box-sizing:border-box;padding:8px;background:#1b1830;color:#fff;border:2px solid #5a2db0;border-radius:8px;font-family:inherit"></div>
+ <div class="it" style="flex-direction:column;align-items:flex-start"><label style="color:#ffc928">Аватар</label><div style="display:flex;gap:7px;font-size:28px;flex-wrap:wrap">${avs.map(a=>`<span onclick="setAvatar('${a}')" style="padding:3px 7px;background:#1b1830;border-radius:8px;border:2px solid ${save.avatar===a?'#ffc928':'transparent'}">${a}</span>`).join('')}</div></div><button onclick="saveProfile()" class="alt">Сохранить профиль</button>`);
 }
 function setAvatar(av){save.avatar=av; openProfile()}
 function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&inp.value.trim())save.name=inp.value.trim().substring(0,14); sv(); publishMyProfile(); setLH(); md.classList.add('off')}

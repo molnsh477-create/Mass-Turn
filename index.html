@@ -203,7 +203,8 @@ let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',av
 try{Object.assign(save,JSON.parse(localStorage.getItem('mass_turn_u')||'{}'))}catch(e){}
 if(!save.playerId)save.playerId=makePlayerId();
 const makeShortCode=(n=6)=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const b=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<n;i++)b[i]=Math.random()*256;return Array.from(b,x=>a[x%a.length]).join('')};
-if(!save.publicId)save.publicId=makeShortCode(6);
+if(!save.publicId){save.publicId=makeShortCode(6);try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}}
+if(save.roomCode&&!/^MT[A-Z0-9]{4}$/.test(save.roomCode))save.roomCode=null;
 if(!save.lang)save.lang='ru';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
@@ -659,8 +660,9 @@ function start(){
  st='play'; lob.classList.add('off'); end.classList.add('off');
 }
 function finish(w){
- if(onlineMatchCode){stopOnlineSync();try{rtdb.ref('rooms/'+save.roomCode+'/status').set('finished')}catch(e){}}
- st='end'; const win=w===0;
+ const wasOnline=!!onlineMatchCode,winnerTeam=me?me.team:0;
+ if(wasOnline){stopOnlineSync();try{rtdb.ref('rooms/'+save.roomCode+'/status').set('finished')}catch(e){}}
+ st='end'; const win=wasOnline?(w===winnerTeam):(w===0);
  et.textContent=w<0?'Ничья':win?'Победа!':'Поражение';
  const dt=win?8:0, dc=(win?30:10)+(save.party||[]).length*5;
  save.tr=Math.max(0,save.tr+dt); save.co+=dc;
@@ -1315,6 +1317,7 @@ async function createRoom(){
   detachRoomListener();
   const code=roomCodeNew(),ref=rtdb.ref('rooms/'+code);
   await ref.set({code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),members:{[save.playerId]:roomProfile()}});
+  await ref.onDisconnect().remove();
   save.roomCode=code;save.roomHost=true;sv();rooms();
  }catch(e){console.error(e);alert('Не удалось создать комнату. Проверь подключение и правила Firebase.')}
 }
@@ -1329,6 +1332,7 @@ async function joinRoom(){
    room.members[save.playerId]=roomProfile();return room;
   });
   if(!res.committed){alert('Комната не найдена, уже начался бой или в ней нет мест.');return}
+  await ref.child('members/'+save.playerId).onDisconnect().remove();
   detachRoomListener();save.roomCode=c;save.roomHost=false;sv();rooms();
  }catch(e){console.error(e);alert('Не удалось войти. Проверь интернет и правила Firebase.')}
 }

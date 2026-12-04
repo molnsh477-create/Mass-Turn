@@ -10,8 +10,12 @@
 :root{color-scheme:dark;--gold:#ffc928;--ink:#2a1560;--bg:#1b1830}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:'Lilita One',Impact,'Arial Black',sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;pointer-events:none}
+/* Игровое поле 16:9 на ПК и телефоне */
+html,body{background:#090817}
+#h,body>canvas{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(100vw,177.7778vh)!important;height:min(100vh,56.25vw)!important}
+.ov{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(100vw,177.7778vh);height:min(100vh,56.25vw)}
 #h{pointer-events:none}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;box-sizing:border-box;z-index:5}
+.ov{position:fixed;inset:auto;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;box-sizing:border-box;z-index:5}
 .ov>*{pointer-events:auto}
 .off{display:none!important}
 button{font:inherit;font-size:clamp(20px,4.2vw,34px);color:#fff;background:var(--gold);border:4px solid var(--ink);border-radius:10px;padding:8px 22px;box-shadow:0 6px 0 #b8860b;text-shadow:0 3px 0 var(--ink);cursor:pointer}
@@ -160,7 +164,7 @@ const rtdb = firebase.database();
    <button class="sb" id="navHeroes" onclick="heroes()"><i>🧱</i>БОЙЦЫ<em id="heroCountBadge">15</em></button>
    <button class="sb" id="navNews" onclick="news()"><i>📰</i>НОВОСТИ</button>
   </div>
-  <div class="lv"><div class="tl">🏆 <span id="tr2"></span></div><div class="hx"><small>УРОВЕНЬ</small>35</div></div>
+  <div class="lv"><div class="tl">🏆 <span id="tr2"></span></div></div>
   <div class="col">
    <button class="sb" id="navClub" onclick="openClub()"><i>🛡</i>КЛУБ</button>
    <button class="sb" id="navFriends" onclick="friends()"><i>👥</i>ДРУЗЬЯ<em id="frBadge">0</em></button>
@@ -198,6 +202,8 @@ function makePlayerId(){
 let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',avatar:'🤠',passLevel:1,passClaimed:[],camMode:0,club:null,clubChat:[],lang:'ru'};
 try{Object.assign(save,JSON.parse(localStorage.getItem('mass_turn_u')||'{}'))}catch(e){}
 if(!save.playerId)save.playerId=makePlayerId();
+const makeShortCode=(n=6)=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const b=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<n;i++)b[i]=Math.random()*256;return Array.from(b,x=>a[x%a.length]).join('')};
+if(!save.publicId)save.publicId=makeShortCode(6);
 if(!save.lang)save.lang='ru';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
@@ -245,12 +251,15 @@ DL.shadow.bias=-.0006; S.add(DL,DL.target);
 const HX=h.getContext('2d');
 let CF=1, SAT=0;
 function rs(){
- W=innerWidth; H=innerHeight; RN.setSize(W,H); CM.aspect=W/H; CM.updateProjectionMatrix();
+ W=Math.min(innerWidth,innerHeight*16/9);
+ H=Math.min(innerHeight,innerWidth*9/16);
+ RN.setSize(W,H); CM.aspect=W/H; CM.updateProjectionMatrix();
  h.width=W; h.height=H; CF=Math.max(1,.85/(W/H));
  const sz=CF>1?880:620; shc.left=shc.bottom=-sz; shc.right=shc.top=sz; shc.updateProjectionMatrix();
  SAT=Math.max(0,(parseFloat(getComputedStyle(lob).paddingTop)||12)-12);
 }
 rs(); addEventListener('resize',rs);
+const PX=x=>x-(innerWidth-W)/2, PY=y=>y-(innerHeight-H)/2;
 
 /* textures */
 const nz=document.createElement('canvas'); nz.width=nz.height=16;
@@ -716,11 +725,11 @@ function finishFirstProfile(){const el=document.getElementById('firstPlayerName'
 function friends(t){t=t||'l';updFr();loadFriendRequests();
  let s=tabs([['l','Друзья '+save.friends.length],['r','Запросы'],['a','Добавить по ID']],t,'friends');
  if(t==='l'){
-  s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
+  s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.publicId||x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
  }else if(t==='r'){
   s+=save.reqs.map(x=>`<div class="it"><div>👤 <b>${esc(x.name||'Player')}</b><small>${esc(x.id)}</small></div><button onclick="acceptFriend('${esc(x.id)}')">Принять</button></div>`).join('')||'<div class="nw">Новых запросов пока нет</div>';
  }else{
-  s+=`<div class="friendIdBox"><div>ТВОЙ УНИКАЛЬНЫЙ ID</div><div class="idLine"><b>${save.playerId}</b><button class="alt" onclick="copyPlayerId()">📋</button></div><small>Отправь этот ID друзьям. Они смогут отправить тебе запрос.</small></div>
+  s+=`<div class="friendIdBox"><div>ТВОЙ КОРОТКИЙ ID</div><div class="idLine"><b>${save.publicId}</b><button class="alt" onclick="copyPlayerId()">📋</button></div><small>Отправь этот ID друзьям. Они смогут отправить тебе запрос.</small></div>
   <div class="friendIdBox"><b>Добавить сразу двух друзей</b><input id="friendId1" placeholder="ID первого игрока"><input id="friendId2" placeholder="ID второго игрока"><button onclick="addTwoFriends()">➕ Отправить 2 запроса</button></div>
   <small style="color:#bbb">Оба игрока должны хотя бы раз открыть Mass Turn с интернетом, чтобы их ID появился в базе.</small>`;
  }
@@ -961,15 +970,15 @@ function handleUp(id){
 
 window.addEventListener('mousedown',e=>{
  if(st!=='play'||!md.classList.contains('off')) return;
- mouse.x=e.clientX; mouse.y=e.clientY;
- const grabbed=handleDown('mouse',e.clientX,e.clientY,e.button);
+ mouse.x=PX(e.clientX); mouse.y=PY(e.clientY);
+ const grabbed=handleDown('mouse',PX(e.clientX),PY(e.clientY),e.button);
  if(!grabbed) mAim={b:e.button===2?'s':'a'};
 });
-window.addEventListener('mousemove',e=>{mouse.x=e.clientX; mouse.y=e.clientY; handleMove('mouse',e.clientX,e.clientY)});
+window.addEventListener('mousemove',e=>{mouse.x=PX(e.clientX); mouse.y=e.clientY; handleMove('mouse',PX(e.clientX),e.clientY)});
 window.addEventListener('mouseup',()=>{handleUp('mouse'); if(mAim){pend={k:mAim.b,a:'m'}; mAim=null}});
 window.addEventListener('contextmenu',e=>{if(st==='play')e.preventDefault()});
-window.addEventListener('touchstart',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleDown(t.identifier,t.clientX,t.clientY,0)},{passive:true});
-window.addEventListener('touchmove',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleMove(t.identifier,t.clientX,t.clientY)},{passive:true});
+window.addEventListener('touchstart',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleDown(t.identifier,PX(t.clientX),PY(t.clientY),0)},{passive:true});
+window.addEventListener('touchmove',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleMove(t.identifier,PX(t.clientX),t.clientY)},{passive:true});
 const te=e=>{for(const t of e.changedTouches) handleUp(t.identifier)};
 window.addEventListener('touchend',te); window.addEventListener('touchcancel',te);
 
@@ -1197,8 +1206,137 @@ function hud(){
 }
 
 function loop(n){const dt=Math.min(.05,(n-lt)/1000||0); lt=n; if(st==='play')upd(dt); render(); requestAnimationFrame(loop)}
-try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); requestAnimationFrame(loop);
+try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+
+/* ONLINE PATCH: short public IDs + Firebase rooms */
+let activeRoomRef=null;
+function publishMyProfile(){
+ try{
+  const profile={id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',updatedAt:Date.now()};
+  rtdb.ref('players/'+save.playerId).update(profile);
+  rtdb.ref('playerCodes/'+save.publicId).set(save.playerId);
+ }catch(e){console.warn('Firebase profile:',e)}
+}
+function copyPlayerId(){copyText(save.publicId||save.playerId,'Короткий ID скопирован!')}
+function finishFirstProfile(){
+ const el=document.getElementById('firstPlayerName'),n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);
+ if(n.length<2){alert('Введи имя минимум из 2 символов');return}
+ save.name=n;save.profileReady=true;sv();publishMyProfile();setLH();document.getElementById('profileGate').classList.add('off')
+}
+function showFirstProfile(){
+ const gate=document.getElementById('profileGate');
+ if(!save.profileReady){document.getElementById('firstPlayerId').textContent='Твой короткий ID: '+save.publicId;gate.classList.remove('off');setTimeout(()=>document.getElementById('firstPlayerName')?.focus(),100)}
+ else publishMyProfile()
+}
+async function addFriendById(inputId){
+ const el=document.getElementById(inputId),raw=(el?.value||'').trim().toUpperCase();
+ if(!/^[A-Z0-9-]{6,30}$/.test(raw)){alert('Введи короткий ID из 6 символов или старый полный ID');return}
+ try{
+  let id=raw;
+  if(!/^MT-[A-F0-9]{24}$/.test(raw)){
+   const codeSnap=await rtdb.ref('playerCodes/'+raw).once('value');
+   if(!codeSnap.exists()){alert('Игрок не найден. Проверь ID и попроси его открыть игру с интернетом.');return}
+   id=codeSnap.val();
+  }
+  if(id===save.playerId){alert('Это твой собственный ID');return}
+  if(save.friends.some(f=>f.id===id)){alert('Этот игрок уже в друзьях');return}
+  const snap=await rtdb.ref('players/'+id).once('value');
+  if(!snap.exists()){alert('Профиль игрока не найден. Пусть он откроет игру с интернетом.');return}
+  await rtdb.ref('friendRequests/'+id+'/'+save.playerId).set({id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',createdAt:Date.now()});
+  if(el)el.value='';alert('Запрос отправлен игроку '+(snap.val().name||'Player')+'!');
+ }catch(e){console.error(e);alert('Firebase отклонил запрос. Возможно, нужно настроить правила базы данных.')}
+}
+function roomCodeNew(){return 'MT'+makeShortCode(4)}
+function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',joinedAt:Date.now()}}
+function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}}
+async function createRoom(){
+ try{
+  detachRoomListener();
+  const code=roomCodeNew(),ref=rtdb.ref('rooms/'+code);
+  await ref.set({code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),members:{[save.playerId]:roomProfile()}});
+  save.roomCode=code;save.roomHost=true;sv();rooms();
+ }catch(e){console.error(e);alert('Не удалось создать комнату. Проверь подключение и правила Firebase.')}
+}
+async function joinRoom(){
+ const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();
+ if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов');return}
+ try{
+  const ref=rtdb.ref('rooms/'+c),res=await ref.transaction(room=>{
+   if(!room||room.status!=='waiting')return;
+   room.members=room.members||{};
+   if(!room.members[save.playerId]&&Object.keys(room.members).length>=4)return;
+   room.members[save.playerId]=roomProfile();return room;
+  });
+  if(!res.committed){alert('Комната не найдена, уже начался бой или в ней нет мест.');return}
+  detachRoomListener();save.roomCode=c;save.roomHost=false;sv();rooms();
+ }catch(e){console.error(e);alert('Не удалось войти. Проверь интернет и правила Firebase.')}
+}
+function renderRoomData(data){
+ const area=document.getElementById('roomLiveContent');if(!area)return;
+ if(!data){area.innerHTML='<div class="nw">Комната закрыта или удалена.</div>';return}
+ const members=Object.values(data.members||{});
+ const slots=Array.from({length:4},(_,i)=>{const p=members[i];return '<div class="roomSlot '+(p?'filled':'')+'"><span class="slotAv">'+(p?esc(p.avatar||'🙂'):'➕')+'</span><div><b>'+(p?esc(p.name):'Свободное место')+'</b><small>'+(p?(p.id===data.host?'Создатель':'Игрок'):'Ожидание игрока')+'</small></div></div>'}).join('');
+ const friendsHtml=(save.friends||[]).map(f=>'<div class="it"><div>👤 <b>'+esc(f.n)+'</b><small>'+esc(f.publicId||f.id||'')+'</small></div><button onclick="inviteFriend(\''+esc(f.id)+'\')">Позвать</button></div>').join('');
+ area.innerHTML='<div class="nw">КОД КОМНАТЫ <b style="color:#ffc928;font-size:24px">'+esc(data.code)+'</b><small>Поделись кодом с другом · обновляется онлайн</small></div><button onclick="copyRoomCode()">📋 Скопировать код</button><h3>👥 Игроки · '+members.length+'/4</h3><div class="roomSlots">'+slots+'</div><h3>Пригласить друзей</h3>'+(friendsHtml||'<div class="nw">Добавь друзей по короткому ID.</div>')+'<div class="nw">Статус: '+(data.status==='waiting'?'Ожидание игроков':'Игра запущена')+' · режим: '+esc(MODES[data.mode]?.n||data.mode||'—')+'</div><button class="alt" onclick="leaveRoom()">Выйти из комнаты</button>';
+}
+function rooms(){
+ detachRoomListener();
+ const code=save.roomCode;
+ if(code){
+  modal('🚪 Онлайн-комната','<div id="roomLiveContent" class="nw">Подключаемся к комнате…</div>');
+  activeRoomRef=rtdb.ref('rooms/'+code);
+  activeRoomRef.on('value',snap=>{const data=snap.val();renderRoomData(data);if(!data){save.roomCode=null;sv()}},e=>{const a=document.getElementById('roomLiveContent');if(a)a.innerHTML='<div class="nw">Ошибка доступа к комнате. Проверь Firebase Rules.</div>'});
+ }else{
+  modal('🚪 Онлайн-комната','<div class="nw">Создай комнату или введи короткий код друга. До 4 игроков в одной комнате.</div><button onclick="createRoom()">➕ Создать онлайн-комнату</button><div class="roomJoin"><input id="joinRoomIn" maxlength="6" placeholder="Например MT7K2P"><button onclick="joinRoom()">Войти</button></div><small>Офлайн-режимы и боты работают отдельно.</small>');
+ }
+}
+async function inviteFriend(id){
+ if(!save.roomCode){alert('Сначала создай онлайн-комнату');return}
+ try{await rtdb.ref('roomInvites/'+id+'/'+save.roomCode).set({code:save.roomCode,from:save.playerId,name:save.name||'Player',createdAt:Date.now()});alert('Приглашение отправлено!')}
+ catch(e){alert('Не удалось отправить приглашение. Проверь Firebase Rules.')}
+}
+async function leaveRoom(){
+ const code=save.roomCode;if(!code)return;
+ try{
+  const ref=rtdb.ref('rooms/'+code),snap=await ref.once('value'),data=snap.val();
+  if(data){if(data.host===save.playerId)await ref.remove();else await ref.child('members/'+save.playerId).remove()}
+ }catch(e){console.warn(e)}
+ detachRoomListener();save.roomCode=null;save.roomHost=false;sv();rooms();
+}
+function copyRoomCode(){copyText(save.roomCode||'','Код комнаты скопирован!')}
+
+
+async function acceptFriend(id){
+ try{
+  const snap=await rtdb.ref('players/'+id).once('value');
+  if(!snap.exists()){alert('Профиль игрока уже недоступен');return}
+  const p=snap.val();
+  if(!save.friends.some(f=>f.id===id))save.friends.push({id,publicId:p.publicId||id,n:p.name||'Player',av:p.avatar||'🙂',tr:0,on:1});
+  await rtdb.ref('friendRequests/'+save.playerId+'/'+id).remove();
+  await rtdb.ref('friends/'+id+'/'+save.playerId).set({id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂'});
+  sv();friends('l');
+ }catch(e){alert('Ошибка принятия запроса. Проверь правила Firebase.')}
+}
+function listenRoomInvites(){
+ try{
+  rtdb.ref('roomInvites/'+save.playerId).on('child_added',snap=>{
+   const inv=snap.val();if(!inv||!inv.code)return;
+   if(save.roomInviteSeen===inv.code)return;
+   save.roomInviteSeen=inv.code;sv();
+   if(confirm((inv.name||'Друг')+' приглашает тебя в комнату '+inv.code+'. Войти?')){
+    rtdb.ref('rooms/'+inv.code).transaction(room=>{
+     if(!room||room.status!=='waiting')return;
+     room.members=room.members||{};
+     if(!room.members[save.playerId]&&Object.keys(room.members).length>=4)return;
+     room.members[save.playerId]=roomProfile();return room;
+    }).then(res=>{if(res.committed){save.roomCode=inv.code;save.roomHost=false;sv();rooms()}else alert('Комната уже заполнена или закрыта')}).catch(()=>alert('Не удалось войти в комнату'));
+   }
+   snap.ref.remove().catch(()=>{});
+  });
+ }catch(e){console.warn('Room invites:',e)}
+}
+
+buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); listenRoomInvites(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>

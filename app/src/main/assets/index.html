@@ -11,7 +11,7 @@
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:'Lilita One',Impact,'Arial Black',sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;pointer-events:none}
 /* ПК: игровое поле всегда портретное, как в Brawl Stars */
-@media (min-width:681px) and (min-aspect-ratio:1/1){
+@media (min-aspect-ratio:1/1){
  html,body{background:#090817}
  #h,body>canvas{left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translateX(-50%);width:min(100vw,56.25vh)!important;height:100vh!important}
  .ov{left:50%;right:auto;width:min(100vw,56.25vh);height:100vh}
@@ -251,8 +251,8 @@ DL.shadow.bias=-.0006; S.add(DL,DL.target);
 const HX=h.getContext('2d');
 let CF=1, SAT=0;
 function rs(){
- const deskPortrait=innerWidth>680&&innerWidth>innerHeight;
- W=deskPortrait?Math.min(innerWidth,innerHeight*9/16):innerWidth; H=innerHeight;
+ const portraitStage=innerWidth>=innerHeight;
+ W=portraitStage?Math.min(innerWidth,innerHeight*9/16):innerWidth; H=innerHeight;
  RN.setSize(W,H); CM.aspect=W/H; CM.updateProjectionMatrix();
  h.width=W; h.height=H; CF=Math.max(1,.85/(W/H));
  const sz=CF>1?880:620; shc.left=shc.bottom=-sz; shc.right=shc.top=sz; shc.updateProjectionMatrix();

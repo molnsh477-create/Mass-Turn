@@ -780,7 +780,7 @@ async function acceptFriend(id){
  try{const snap=await rtdb.ref('players/'+id).once('value');if(!snap.exists()){alert('Профиль игрока уже недоступен');return}const p=snap.val();if(!save.friends.some(f=>f.id===id))save.friends.push({id,n:p.name||'Player',av:p.avatar||'🙂',tr:0,on:1});await rtdb.ref('friendRequests/'+save.playerId+'/'+id).remove();await rtdb.ref('friends/'+id+'/'+save.playerId).set({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂'});sv();friends('l');}catch(e){alert('Ошибка принятия запроса. Проверь правила Firebase.')}
 }
 function finishFirstProfile(){const el=document.getElementById('firstPlayerName');const n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);if(n.length<2){alert('Введи имя минимум из 2 символов');return}save.name=n;save.profileReady=true;sv();publishMyProfile();setLH();document.getElementById('profileGate').classList.add('off')}
-function friends(t){t=t||'l';updFr();loadFriendRequests();
+function friends(t){t=t||'l';syncFriendsFromFirebase();updFr();loadFriendRequests();
  let s=tabs([['l','Друзья '+save.friends.length],['r','Запросы'],['a','Добавить по ID']],t,'friends');
  if(t==='l'){
   s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.publicId||x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
@@ -1358,9 +1358,11 @@ async function addFriendById(inputId){
    id=codeSnap.val();
   }
   if(id===save.playerId){alert('Это твой собственный ID');return}
-  if(save.friends.some(f=>f.id===id)){alert('Этот игрок уже в друзьях');return}
-  const snap=await rtdb.ref('players/'+id).once('value');
+  const [snap,own,other,pending,reverse]=await Promise.all([rtdb.ref('players/'+id).once('value'),rtdb.ref('friends/'+save.playerId+'/'+id).once('value'),rtdb.ref('friends/'+id+'/'+save.playerId).once('value'),rtdb.ref('friendRequests/'+id+'/'+save.playerId).once('value'),rtdb.ref('friendRequests/'+save.playerId+'/'+id).once('value')]);
   if(!snap.exists()){alert('Профиль игрока не найден. Пусть он откроет игру с интернетом.');return}
+  if(own.exists()||other.exists()){const p=snap.val(),me={id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂'},them={id,publicId:p.publicId||'',name:p.name||'Player',avatar:p.avatar||'🙂'};await rtdb.ref().update({['friends/'+save.playerId+'/'+id]:them,['friends/'+id+'/'+save.playerId]:me});await syncFriendsFromFirebase();alert('Вы уже друзья — список синхронизирован.');return}
+  if(pending.exists()){alert('Запрос уже отправлен и ожидает ответа.');return}
+  if(reverse.exists()){alert('Этот игрок уже отправил тебе запрос! Открой вкладку «Запросы» и прими его.');return}
   await rtdb.ref('friendRequests/'+id+'/'+save.playerId).set({id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',createdAt:Date.now()});
   if(el)el.value='';alert('Запрос отправлен игроку '+(snap.val().name||'Player')+'!');
  }catch(e){console.error(e);alert('Firebase отклонил запрос. Возможно, нужно настроить правила базы данных.')}
@@ -1431,14 +1433,17 @@ function copyRoomCode(){copyText(save.roomCode||'','Код комнаты ско
 
 async function acceptFriend(id){
  try{
-  const snap=await rtdb.ref('players/'+id).once('value');
-  if(!snap.exists()){alert('Профиль игрока уже недоступен');return}
-  const p=snap.val();
+  const snap=await rtdb.ref('players/'+id).once('value');if(!snap.exists()){alert('Профиль игрока уже недоступен');return}
+  const p=snap.val(),mine={id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂'},theirs={id,publicId:p.publicId||'',name:p.name||'Player',avatar:p.avatar||'🙂'};
+  await rtdb.ref().update({['friends/'+save.playerId+'/'+id]:theirs,['friends/'+id+'/'+save.playerId]:mine});
   if(!save.friends.some(f=>f.id===id))save.friends.push({id,publicId:p.publicId||id,n:p.name||'Player',av:p.avatar||'🙂',tr:0,on:1});
   await rtdb.ref('friendRequests/'+save.playerId+'/'+id).remove();
-  await rtdb.ref('friends/'+id+'/'+save.playerId).set({id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂'});
-  sv();friends('l');
- }catch(e){alert('Ошибка принятия запроса. Проверь правила Firebase.')}
+  await rtdb.ref('friendRequests/'+id+'/'+save.playerId).remove().catch(()=>{});
+  sv();await syncFriendsFromFirebase();friends('l');
+ }catch(e){console.error(e);alert('Не удалось синхронизировать дружбу. Проверь Firebase Rules для friends.')}
+}
+async function syncFriendsFromFirebase(){
+ try{const snap=await rtdb.ref('friends/'+save.playerId).once('value'),data=snap.val()||{};save.friends=Object.values(data).map(f=>({id:f.id,publicId:f.publicId||'',n:f.name||'Player',av:f.avatar||'🙂',tr:f.tr||0,on:1}));sv();updFr();return save.friends}catch(e){console.warn('Friends sync failed',e);return save.friends||[]}
 }
 function listenRoomInvites(){
  try{

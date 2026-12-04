@@ -180,6 +180,18 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
     box-shadow:0 7px 0 #8a5a00;
   }
 }
+/* MOBILE MODAL FIX: dialogs use the full phone viewport, not the 16:9 battle canvas */
+@media (max-aspect-ratio:1/1){
+ #md.ov{width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh;overflow-y:auto;overflow-x:hidden;padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(12px + env(safe-area-inset-bottom,0px));justify-content:center;align-items:center;box-sizing:border-box}
+ #md .pn{width:min(94vw,560px);max-width:94vw;max-height:calc(100dvh - 28px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:12px}
+ #md .pn .p3{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:4px;padding:7px 5px;font-size:13px}
+ #md #mpL{max-height:min(38dvh,300px)!important;overflow-y:auto;overscroll-behavior:contain}
+ #md #clubChatBox{height:clamp(115px,22dvh,190px)!important;min-height:100px}
+ #md .roomJoin{display:flex;gap:6px;flex-wrap:wrap}
+ #md .roomJoin input{min-width:0;flex:1 1 130px}
+ #md .pn button{max-width:100%;white-space:normal}
+}
+@media (max-aspect-ratio:1/1) and (max-height:620px){#md.ov{justify-content:flex-start}#md .pn{max-height:calc(100dvh - 16px);padding:9px}#md #mpL{max-height:30dvh!important}}
 @media (max-aspect-ratio:1/1) and (max-height:650px) {
   .ov#lob{gap:5px;padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   .ov#lob .mid{gap:4px}
@@ -843,7 +855,7 @@ function openClub(t){t=t||'c';
  let s=`<div class="nw">🛡 <b>${save.club}</b>${save.owner?' · ваш':''}<small>👥 ${mem.length} · 🏆 ${mem.reduce((a,m)=>a+m.tr,0)}</small></div>`+tabs([['c','Чат'],['m','Участники'],['i','Инфо']],t,'openClub');
  if(t=='c'){
   let ch=(save.clubChat||[]).slice(-30).map(m=>`<div style="background:#1b1830;padding:5px 9px;border-radius:8px;font-size:15px"><b style="color:#ffc928">${m.n}:</b> ${m.t}</div>`).join('')||'<div style="color:#888;text-align:center;padding:10px">Чат пока пуст</div>';
-  s+=`<div id="clubChatBox" style="background:#151326;border:2px solid #0c1030;border-radius:10px;height:150px;overflow-y:auto;padding:7px;display:flex;flex-direction:column;gap:3px">${ch}</div>
+  s+=`<div id="clubChatBox" style="background:#151326;border:2px solid #0c1030;border-radius:10px;height:clamp(115px,22dvh,190px);overflow-y:auto;overscroll-behavior:contain;padding:7px;display:flex;flex-direction:column;gap:3px">${ch}</div>
   <div style="display:flex;gap:6px"><input type="text" id="chatInput" placeholder="Написать..." maxlength="50" onkeydown="if(event.key=='Enter')sendChatMessage()" style="flex:1;padding:7px;font-size:16px;background:#1b1830;color:#fff;border:2px solid #5a2db0;border-radius:8px;font-family:inherit"><button onclick="sendChatMessage()" style="font-size:16px;padding:5px 12px">➤</button></div>
   <div style="display:flex;gap:5px;flex-wrap:wrap;background:#151326;padding:6px;border-radius:8px">${PINS.map(p=>`<span onclick="sendPin('${p}')" style="font-size:24px;cursor:pointer;padding:2px 4px;background:#1b1830;border-radius:6px">${p}</span>`).join('')}</div>`;
  } else if(t=='m'){
@@ -879,7 +891,7 @@ function openMassPass(){
  let s=`<div class="nw" style="text-align:center"><b style="color:#ffc928;font-size:22px">MP · уровень ${L} / 20</b><div class="pr" style="margin:6px 0 0"><div style="width:${L/20*100}%"></div><span>${L}/20</span></div><small>Побеждай в боях, чтобы открывать уровни</small></div>
  <div style="display:flex;gap:6px"><button onclick="mpAll()" style="flex:1;font-size:16px">Забрать всё${n?' ('+n+')':''}</button>${save.passPrem?'<span class="ok" style="align-self:center">★ Premium</span>':'<button class="alt" onclick="mpBuy()" style="flex:1;font-size:16px">★ Premium 🪙500</button>'}</div>
  <div class="p3" style="background:none;color:#ffc928;font-size:14px"><span>Ур.</span><span>Бесплатно</span><span>★ Premium (x2)</span></div>
- <div style="display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto" id="mpL">`+Array.from({length:20},(_,k)=>k+1).map(i=>`<div class="p3${i==nx?' nx':''}" style="opacity:${i<=L?1:.6}"><b>${i}</b>${cell(i,0)}${cell(i,1)}</div>`).join('')+'</div>';
+ <div style="display:flex;flex-direction:column;gap:5px;max-height:min(38dvh,300px);overflow-y:auto;overscroll-behavior:contain" id="mpL">`+Array.from({length:20},(_,k)=>k+1).map(i=>`<div class="p3${i==nx?' nx':''}" style="opacity:${i<=L?1:.6}"><b>${i}</b>${cell(i,0)}${cell(i,1)}</div>`).join('')+'</div>';
  modal('MASS PASS (MP)',s);
  setTimeout(()=>{const e=document.querySelector('#mpL .nx'); if(e)e.scrollIntoView({block:'center'})},60);
 }
@@ -1373,32 +1385,40 @@ function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save
 function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}}
 async function createRoom(){
  try{
-  detachRoomListener();
-  const code=roomCodeNew(),ref=rtdb.ref('rooms/'+code);
-  await ref.set({code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),members:{[save.playerId]:roomProfile()}});
-  await ref.onDisconnect().remove();
-  save.roomCode=code;save.roomHost=true;sv();rooms();
- }catch(e){console.error(e);alert('Не удалось создать комнату. Проверь подключение и правила Firebase.')}
+  if(!window.rtdb||!navigator.onLine){alert('Для онлайн-комнаты нужен интернет.');return}
+  detachRoomListener();let code='',ref=null,created=false;
+  for(let attempt=0;attempt<5&&!created;attempt++){
+   code=roomCodeNew();ref=rtdb.ref('rooms/'+code);
+   const res=await ref.transaction(room=>{
+    if(room!==null)return;
+    return {code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),members:{[save.playerId]:roomProfile()}};
+   });
+   created=!!res.committed;
+  }
+  if(!created)throw new Error('Не удалось подобрать свободный код. Попробуй ещё раз.');
+  await ref.onDisconnect().remove();save.roomCode=code;save.roomHost=true;sv();rooms();
+ }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }
 async function joinRoom(){
  const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();
- if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов');return}
+ if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов, например MT7K2P.');return}
+ if(!window.rtdb||!navigator.onLine){alert('Для входа в онлайн-комнату нужен интернет.');return}
  try{
   const ref=rtdb.ref('rooms/'+c),res=await ref.transaction(room=>{
    if(!room||room.status!=='waiting')return;
-   room.members=room.members||{};
-   if(!room.members[save.playerId]&&Object.keys(room.members).length>=4)return;
-   room.members[save.playerId]=roomProfile();return room;
+   const members=room.members||{};
+   if(!members[save.playerId]&&Object.keys(members).length>=4)return;
+   room.members=members;room.members[save.playerId]=roomProfile();return room;
   });
-  if(!res.committed){alert('Комната не найдена, уже начался бой или в ней нет мест.');return}
+  if(!res.committed){alert('Не удалось войти: проверь код, статус комнаты и свободные места.');return}
   await ref.child('members/'+save.playerId).onDisconnect().remove();
   detachRoomListener();save.roomCode=c;save.roomHost=false;sv();rooms();
- }catch(e){console.error(e);alert('Не удалось войти. Проверь интернет и правила Firebase.')}
+ }catch(e){console.error('joinRoom:',e);alert('Ошибка входа в комнату: '+(e?.message||'Firebase отказал в доступе')+'. Проверь правила Realtime Database.')}
 }
 function renderRoomData(data){
  const area=document.getElementById('roomLiveContent');if(!area)return;
  if(!data){area.innerHTML='<div class="nw">Комната закрыта или удалена.</div>';return}
- const members=Object.values(data.members||{});
+ const members=Object.values(data.members||{}).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  const slots=Array.from({length:4},(_,i)=>{const p=members[i];return '<div class="roomSlot '+(p?'filled':'')+'"><span class="slotAv">'+(p?esc(p.avatar||'🙂'):'➕')+'</span><div><b>'+(p?esc(p.name):'Свободное место')+'</b><small>'+(p?(p.id===data.host?'Создатель':'Игрок'):'Ожидание игрока')+'</small></div></div>'}).join('');
  const friendsHtml=(save.friends||[]).map(f=>'<div class="it"><div>👤 <b>'+esc(f.n)+'</b><small>'+esc(f.publicId||f.id||'')+'</small></div><button onclick="inviteFriend(\''+esc(f.id)+'\')">Позвать</button></div>').join('');
  area.innerHTML='<div class="nw">КОД КОМНАТЫ <b style="color:#ffc928;font-size:24px">'+esc(data.code)+'</b><small>Поделись кодом с другом · обновляется онлайн</small></div><button onclick="copyRoomCode()">📋 Скопировать код</button><h3>👥 Игроки · '+members.length+'/4</h3><div class="roomSlots">'+slots+'</div><h3>Пригласить друзей</h3>'+(friendsHtml||'<div class="nw">Добавь друзей по короткому ID.</div>')+'<div class="nw">Статус: '+(data.status==='waiting'?'Ожидание игроков':data.status==='finished'?'Бой завершён':'Игра запущена')+' · режим: '+esc(MODES[data.mode]?.n||data.mode||'—')+'</div>'+(data.host===save.playerId?(members.length>=2?'<button onclick="startRoomMatch()">▶ Начать онлайн-бой</button>':'<div class="nw">Для старта нужен хотя бы один друг в комнате.</div>'):'<div class="nw">Ждём, пока создатель запустит бой…</div>')+'<button class="alt" onclick="leaveRoom()">Выйти из комнаты</button>';

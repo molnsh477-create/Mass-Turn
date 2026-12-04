@@ -904,7 +904,7 @@ function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward()}
 
 /* --- CLUBS: live club browser, membership, chat and leadership --- */
-let activeClubRef=null,activeClubChatRef=null,clubSnapshot=null,clubChatItems=[];
+let activeClubRef=null,activeClubChatRef=null,clubSnapshot=null,clubChatItems=[],activeClubTab='chat';
 function clubDetach(){
  if(activeClubRef){activeClubRef.off('value');activeClubRef=null}
  if(activeClubChatRef){activeClubChatRef.off('value');activeClubChatRef=null}
@@ -914,7 +914,7 @@ function clubProfile(){return {id:save.playerId,publicId:save.publicId||'',name:
 function clubKey(){return save.clubId||''}
 function clubSafeName(){return esc(clubSnapshot?.name||save.club||'Клуб')}
 function openClub(t){
- t=t||'browse';
+ t=t||'browse';activeClubTab=t;
  if(!clubKey()){clubDetach();openClubBrowser();return}
  if(!activeClubRef){
   activeClubRef=rtdb.ref('clubs/'+clubKey());
@@ -923,7 +923,7 @@ function openClub(t){
    if(!clubSnapshot){save.clubId=null;save.club=null;save.owner=0;sv();clubDetach();openClubBrowser();return}
    save.club=clubSnapshot.name||save.club;
    save.owner=clubSnapshot.owner===save.playerId?1:0;sv();
-   renderClub(t);
+   renderClub(activeClubTab);
   },err=>{console.warn('Club listener:',err);modal('🛡 Клуб','<div class="nw">Не удалось загрузить клуб. Проверь Firebase Rules.</div>')});
  }
  renderClub(t);

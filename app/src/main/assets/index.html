@@ -239,6 +239,25 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
  .mp-reward button{font-size:10px!important;padding:6px 3px!important}
 }
 
+
+/* Club UI inspired by Brawl-style club hub */
+.club-panel{width:min(760px,96vw)!important;max-height:90dvh!important;background:linear-gradient(160deg,#203b70,#182348 55%,#17152f)!important;border:4px solid #f4c64e!important;overflow:hidden!important;display:flex;flex-direction:column;gap:10px}
+.club-top,.club-hero{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#2875b5,#3849a0);padding:12px;border-radius:12px;border:2px solid #a4cfff55}
+.club-top{justify-content:space-between}.club-top h3,.club-hero h3{margin:0;color:#ffe16a}.club-top small,.club-hero small{color:#dbeaff;font:12px Arial,sans-serif}
+.club-stats{display:grid;grid-template-columns:1fr auto 1fr auto;gap:7px;padding:9px;background:#111a38;border-radius:10px;font:12px Arial,sans-serif}
+.club-search{padding:11px;background:#101a37;color:white;border:2px solid #6688d8;border-radius:9px;font:16px Arial,sans-serif}
+.club-list,.club-member-list{display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0;max-height:48dvh}
+.club-card,.club-member{display:flex;align-items:center;gap:9px;background:#17264a;border:2px solid #526da8;border-radius:10px;padding:8px}
+.club-badge{font-size:30px}.club-info,.club-member-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.club-info small,.club-member-name small{font:11px Arial,sans-serif;color:#c4d0eb;overflow-wrap:anywhere}
+.club-card button,.club-compose button,.club-kick{font-size:13px!important;padding:6px 9px!important;white-space:nowrap}
+.club-hero{align-items:center}.club-emblem{font-size:48px}.club-hero-text{min-width:0}.club-hero-text>div{font:12px Arial,sans-serif;color:#ffe16a;margin-top:6px}
+.club-tabs{display:flex;gap:6px}.club-tabs button{flex:1;font-size:13px!important;padding:8px 4px!important;background:#263e70;border-color:#101b3a;box-shadow:0 3px 0 #101b3a}.club-tabs button.on{background:#ffc928;color:#2a1560}
+.club-chat{height:clamp(180px,38dvh,390px);overflow:auto;background:#10172e;border:2px solid #526da8;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.club-message{display:flex;gap:8px;background:#1b2b50;padding:7px;border-radius:8px}.club-message>span{font-size:23px}.club-message b{font-size:14px;color:#ffe16a}.club-message small{margin-left:7px;color:#aab8d6;font:10px Arial,sans-serif}.club-message p{margin:3px 0 0;font:14px Arial,sans-serif;overflow-wrap:anywhere}.club-empty{text-align:center;color:#aab8d6;padding:24px;font:13px Arial,sans-serif}
+.club-compose{display:flex;gap:6px}.club-compose input{flex:1;min-width:0;padding:10px;background:#10172e;color:white;border:2px solid #526da8;border-radius:8px;font:15px Arial,sans-serif}
+.club-member{min-height:48px}.club-rank{width:22px;text-align:center;color:#ffe16a}.club-member-av{font-size:25px}.club-member strong{font-size:13px;white-space:nowrap}.club-kick{background:#b52b3c!important}.club-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.club-info-grid>div{display:flex;flex-direction:column;gap:3px;text-align:center;padding:10px;background:#17264a;border-radius:9px;font-size:19px}.club-info-grid b{font-size:18px;color:#ffe16a}.club-info-grid small{font:11px Arial,sans-serif;color:#c4d0eb}.club-back{background:#253c6d!important;font-size:14px!important}
+.mp-quest{display:flex;align-items:center;gap:10px;background:#1b2850;border:2px solid #6178ad;border-radius:10px;padding:10px;margin:7px 0;font:13px Arial,sans-serif}.mp-quest>span{font-size:27px}.mp-quest>div{flex:1;min-width:0}.mp-quest small{color:#d9dff5}.mp-quest button{font-size:11px!important;padding:7px!important}.mp-qbar{height:8px;background:#10102d;border-radius:8px;overflow:hidden;margin:5px 0}.mp-qbar i{display:block;height:100%;background:linear-gradient(90deg,#4de08c,#d9f45c)}
+@media(max-aspect-ratio:1/1){.club-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important}.club-list,.club-member-list{max-height:42dvh}.club-chat{height:38dvh}.club-card button{font-size:11px!important;padding:6px!important}.club-info small{font-size:10px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -746,7 +765,7 @@ function setLH(){
 function updatePassUI(){
  const lvl=save.passLevel||1; document.getElementById('passLvlBadge').textContent=lvl;
  const prFill=document.getElementById('passBarFill'), prSpan=document.getElementById('passBarText');
- if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(5,((lvl-1)/19)*100))+'%'; prSpan.textContent=lvl+'/20'}
+ if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,((lvl-1)/29)*100))+'%'; prSpan.textContent=lvl+'/30'}
 }
 function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add(m); gems.push({x,y,vx,vy,l,m})}
 
@@ -776,7 +795,7 @@ function finish(w){
  if(w<0){z.draws=(z.draws||0)+1;z.streak=0}else if(win){z.wins=(z.wins||0)+1;z.streak=(z.streak||0)+1;z.bestStreak=Math.max(z.bestStreak||0,z.streak)}else{z.losses=(z.losses||0)+1;z.streak=0}
  z.byMode=z.byMode||{};z.byBrawler=z.byBrawler||{};
  for(const [bucket,key] of [[z.byMode,mk],[z.byBrawler,bk]]){const q=bucket[key]||{matches:0,wins:0,losses:0,draws:0};q.matches++;if(w<0)q.draws++;else if(win)q.wins++;else q.losses++;bucket[key]=q}
- z.lastPlayed=Date.now();if(win&&save.passLevel<20) save.passLevel++;sv();
+ z.lastPlayed=Date.now();mpAddProgress(!!win,dc);sv();
  let extra=(save.party||[]).length?'<br>👥 Бонус за друзей: +'+save.party.length*5:'';
  if(win&&mode==='chase'){extra+='<br><span style="color:#ffc928;font-size:24px;">🎁 НАГРАДА: КЛУБНЫЙ МЕГАБОКС!</span>'; setTimeout(()=>openMegaBoxReward(),700)}
  const scr=(mode==='solo'||mode==='duo')?'Выживших: '+U.filter(u=>!u.dead).length+' / '+U.length:mode==='gem'?`Синие 💎 ${G[0]} — Красные 💎 ${G[1]}`:(mode==='ko'?'Раунды: ':mode==='rush'||mode==='chase'?'Нокауты: ':'Голы: ')+rw[0]+' — '+rw[1];
@@ -884,63 +903,179 @@ function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co
 function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward()}
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward()}
 
-/* --- КЛУБ --- */
-const CLUBS=[['Pro Gamers',12400,28],['Creeper Squad',8700,19],['Minecraft Brawl',5300,12],['Night Owls',2100,7]];
-function openClub(t){t=t||'c';
- if(!save.club){
-  modal('🛡 Клубы','<div class="nw">Ты пока не в клубе. Вступи или создай свой!</div>'+CLUBS.map(c=>`<div class="it"><div>🛡 <b>${c[0]}</b><small>👥 ${c[2]}/30 · 🏆 ${c[1]}</small></div><button onclick="joinClub('${c[0]}')">Вступить</button></div>`).join('')+'<button onclick="createClubPrompt()">＋ Создать клуб</button>'); return}
- const mem=[{n:save.name,av:save.avatar,tr:save.tr,r:save.owner?'Глава':'Участник'},...(save.owner?[]:[{n:'Boss_Alex',av:'👑',tr:3400,r:'Глава'}]),...save.friends.slice(0,3).map(f=>({n:f.n,av:f.av,tr:f.tr,r:'Участник'}))].sort((a,b)=>b.tr-a.tr);
- let s=`<div class="nw">🛡 <b>${save.club}</b>${save.owner?' · ваш':''}<small>👥 ${mem.length} · 🏆 ${mem.reduce((a,m)=>a+m.tr,0)}</small></div>`+tabs([['c','Чат'],['m','Участники'],['i','Инфо']],t,'openClub');
- if(t=='c'){
-  let ch=(save.clubChat||[]).slice(-30).map(m=>`<div style="background:#1b1830;padding:5px 9px;border-radius:8px;font-size:15px"><b style="color:#ffc928">${m.n}:</b> ${m.t}</div>`).join('')||'<div style="color:#888;text-align:center;padding:10px">Чат пока пуст</div>';
-  s+=`<div id="clubChatBox" style="background:#151326;border:2px solid #0c1030;border-radius:10px;height:clamp(115px,22dvh,190px);overflow-y:auto;overscroll-behavior:contain;padding:7px;display:flex;flex-direction:column;gap:3px">${ch}</div>
-  <div style="display:flex;gap:6px"><input type="text" id="chatInput" placeholder="Написать..." maxlength="50" onkeydown="if(event.key=='Enter')sendChatMessage()" style="flex:1;padding:7px;font-size:16px;background:#1b1830;color:#fff;border:2px solid #5a2db0;border-radius:8px;font-family:inherit"><button onclick="sendChatMessage()" style="font-size:16px;padding:5px 12px">➤</button></div>
-  <div style="display:flex;gap:5px;flex-wrap:wrap;background:#151326;padding:6px;border-radius:8px">${PINS.map(p=>`<span onclick="sendPin('${p}')" style="font-size:24px;cursor:pointer;padding:2px 4px;background:#1b1830;border-radius:6px">${p}</span>`).join('')}</div>`;
- } else if(t=='m'){
-  s+=mem.map((m,i)=>`<div class="it"><div>${i+1}. ${m.av} <b>${m.n}</b><small>${m.r}</small></div><span>🏆 ${m.tr}</span></div>`).join('');
- } else {
-  s+=`<button onclick="setMode('chase',1)">🎁 Играть Клубный погонь</button>${save.owner?'<button class="alt" onclick="renameClub()">✎ Переименовать</button>':''}<button class="alt" style="background:#e53935" onclick="leaveClub()">Покинуть клуб</button>`;
+/* --- CLUBS: live club browser, membership, chat and leadership --- */
+let activeClubRef=null,activeClubChatRef=null,clubSnapshot=null,clubChatItems=[];
+function clubDetach(){
+ if(activeClubRef){activeClubRef.off('value');activeClubRef=null}
+ if(activeClubChatRef){activeClubChatRef.off('value');activeClubChatRef=null}
+ clubSnapshot=null;clubChatItems=[];
+}
+function clubProfile(){return {id:save.playerId,publicId:save.publicId||'',name:save.name||'Player',avatar:save.avatar||'🙂',trophies:Number(save.tr)||0,role:'member',joinedAt:Date.now()}}
+function clubKey(){return save.clubId||''}
+function clubSafeName(){return esc(clubSnapshot?.name||save.club||'Клуб')}
+function openClub(t){
+ t=t||'browse';
+ if(!clubKey()){clubDetach();openClubBrowser();return}
+ if(!activeClubRef){
+  activeClubRef=rtdb.ref('clubs/'+clubKey());
+  activeClubRef.on('value',snap=>{
+   clubSnapshot=snap.val();
+   if(!clubSnapshot){save.clubId=null;save.club=null;save.owner=0;sv();clubDetach();openClubBrowser();return}
+   save.club=clubSnapshot.name||save.club;
+   save.owner=clubSnapshot.owner===save.playerId?1:0;sv();
+   renderClub(t);
+  },err=>{console.warn('Club listener:',err);modal('🛡 Клуб','<div class="nw">Не удалось загрузить клуб. Проверь Firebase Rules.</div>')});
  }
- modal('🛡 Клуб',s);
- if(t=='c')setTimeout(()=>{const b=document.getElementById('clubChatBox'); if(b)b.scrollTop=b.scrollHeight},60);
+ renderClub(t);
 }
-function createClubPrompt(){const n=prompt('Название клуба:','Minecraft Brawl'); if(n&&n.trim()){save.club=n.trim().slice(0,20); save.owner=1; save.clubChat=[{n:save.name,t:'Создал(а) клуб!'}]; sv(); openClub()}}
-function joinClub(n){save.club=n; save.owner=0; save.clubChat=[{n:save.name,t:'Вступил(а) в клуб!'}]; sv(); openClub()}
-function leaveClub(){if(!confirm('Покинуть клуб?'))return; save.club=null; save.owner=0; sv(); openClub()}
-function renameClub(){const n=prompt('Новое название:',save.club); if(n&&n.trim()){save.club=n.trim().slice(0,20); sv(); openClub('i')}}
-function sendChatMessage(){const i=document.getElementById('chatInput'); if(!i||!i.value.trim())return; save.clubChat.push({n:save.name,t:i.value.trim().slice(0,50)}); sv(); openClub('c')}
-function sendPin(p){save.clubChat.push({n:save.name,t:'[Пин] '+p}); sv(); openClub('c')}
+async function openClubBrowser(){
+ let rows=[];
+ try{
+  const snap=await rtdb.ref('clubs').limitToLast(60).once('value');
+  snap.forEach(x=>{const v=x.val();if(v&&v.status!=='closed')rows.push({id:x.key,...v})});
+ }catch(e){console.warn('Club list:',e)}
+ rows.sort((a,b)=>(b.trophies||0)-(a.trophies||0));
+ const cards=rows.map(x=>'<div class="club-card"><div class="club-badge">'+esc(x.badge||'🛡')+'</div><div class="club-info"><b>'+esc(x.name||'Клуб')+'</b><small>🏆 '+(x.trophies||0)+' · 👥 '+Object.keys(x.members||{}).length+'/30 · '+esc(x.type||'Открытый')+'</small><small>'+esc(x.description||'Без описания')+'</small></div><button onclick="joinClub(\''+x.id+'\')">ВСТУПИТЬ</button></div>').join('');
+ md.innerHTML='<div class="pn club-panel"><div class="club-top"><div><h3>🛡 КЛУБЫ</h3><small>Найди команду и играй вместе</small></div><button class="alt" onclick="createClubPrompt()">＋ СОЗДАТЬ</button></div><div class="club-stats"><span>🌐 Публичные клубы</span><b>'+rows.length+'</b><span>Максимум участников</span><b>30</b></div><input class="club-search" id="clubSearch" placeholder="🔎 Поиск клуба..." oninput="filterClubCards()"><div class="club-list" id="clubList">'+(cards||'<div class="nw">Пока нет клубов. Создай первый!</div>')+'</div>'+closeB+'</div>';
+ md.classList.remove('off');
+}
+function filterClubCards(){
+ const q=(document.getElementById('clubSearch')?.value||'').toLowerCase();
+ document.querySelectorAll('#clubList .club-card').forEach(e=>e.style.display=e.innerText.toLowerCase().includes(q)?'flex':'none');
+}
+function renderClub(t){
+ if(!clubSnapshot)return;
+ const c=clubSnapshot,members=Object.values(c.members||{}).sort((a,b)=>(b.trophies||0)-(a.trophies||0));
+ const isOwner=c.owner===save.playerId,meMember=c.members?.[save.playerId];
+ if(!meMember){save.clubId=null;save.club=null;save.owner=0;sv();clubDetach();openClubBrowser();return}
+ let body='<div class="club-hero"><div class="club-emblem">'+esc(c.badge||'🛡')+'</div><div class="club-hero-text"><h3>'+esc(c.name||'Клуб')+'</h3><small>'+esc(c.description||'Команда Mass Turn')+'</small><div>🏆 '+(c.trophies||0)+' · 👥 '+members.length+'/30 · '+(isOwner?'ГЛАВА':'УЧАСТНИК')+'</div></div></div>';
+ body+='<div class="club-tabs">'+[['chat','💬 ЧАТ'],['members','👥 УЧАСТНИКИ'],['info','ℹ ИНФО']].map(([k,n])=>'<button class="'+(t===k?'on':'')+'" onclick="openClub(\''+k+'\')">'+n+'</button>').join('')+'</div>';
+ if(t==='chat'){
+  body+='<div class="club-chat" id="clubChatBox">'+(clubChatItems.map(m=>'<div class="club-message"><span>'+esc(m.avatar||'🙂')+'</span><div><b>'+esc(m.name||'Player')+'</b><small>'+new Date(m.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</small><p>'+esc(m.text||'')+'</p></div></div>').join('')||'<div class="club-empty">Здесь пока тихо. Напиши первое сообщение!</div>')+'</div><div class="club-compose"><input id="chatInput" maxlength="120" placeholder="Сообщение клубу..." onkeydown="if(event.key===\'Enter\')sendChatMessage()"><button onclick="sendChatMessage()">➤</button></div>';
+ }else if(t==='members'){
+  body+='<div class="club-member-list">'+members.map((m,i)=>'<div class="club-member"><span class="club-rank">'+(i+1)+'</span><span class="club-member-av">'+esc(m.avatar||'🙂')+'</span><div class="club-member-name"><b>'+esc(m.name||'Player')+'</b><small>'+(m.id===c.owner?'👑 Глава':m.role==='vice'?'⭐ Вице-президент':'Участник')+' · ID '+esc(m.publicId||'—')+'</small></div><strong>🏆 '+(m.trophies||0)+'</strong>'+(isOwner&&m.id!==save.playerId?'<button class="club-kick" onclick="clubKick(\''+m.id+'\')">✕</button>':'')+'</div>').join('')+'</div>';
+ }else{
+  body+='<div class="club-info-grid"><div>🏆<b>'+(c.trophies||0)+'</b><small>Кубки клуба</small></div><div>👥<b>'+members.length+'/30</b><small>Участники</small></div><div>🌍<b>'+(c.type||'Открытый')+'</b><small>Тип клуба</small></div><div>📅<b>'+new Date(c.createdAt||Date.now()).toLocaleDateString()+'</b><small>Создан</small></div></div><div class="nw">Требование: '+(c.minTrophies||0)+' кубков<br>Тег клуба: <b style="color:#ffc928">['+esc(c.tag||'MT')+']</b></div>'+(isOwner?'<button onclick="renameClub()">✎ ИЗМЕНИТЬ ОПИСАНИЕ</button><button class="alt" onclick="clubDisband()">ЗАКРЫТЬ КЛУБ</button>':'<button class="alt" onclick="leaveClub()">ПОКИНУТЬ КЛУБ</button>');
+ }
+ body+='<button class="club-back" onclick="clubDetach();openClubBrowser()">← К СПИСКУ КЛУБОВ</button>';
+ md.innerHTML='<div class="pn club-panel">'+body+'</div>';md.classList.remove('off');
+ if(t==='chat')clubListenChat();
+}
+function clubListenChat(){
+ if(activeClubChatRef)activeClubChatRef.off('value');
+ activeClubChatRef=rtdb.ref('clubs/'+clubKey()+'/chat').limitToLast(50);
+ activeClubChatRef.on('value',snap=>{
+  clubChatItems=[];snap.forEach(x=>clubChatItems.push(x.val()));
+  const box=document.getElementById('clubChatBox');if(!box)return;
+  box.innerHTML=clubChatItems.map(m=>'<div class="club-message"><span>'+esc(m.avatar||'🙂')+'</span><div><b>'+esc(m.name||'Player')+'</b><small>'+new Date(m.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</small><p>'+esc(m.text||'')+'</p></div></div>').join('')||'<div class="club-empty">Здесь пока тихо. Напиши первое сообщение!</div>';
+  box.scrollTop=box.scrollHeight;
+ });
+}
+async function createClubPrompt(){
+ const n=prompt('Название клуба (3–20 символов):','Mass Turn Stars');if(!n)return;
+ const name=n.trim().slice(0,20);if(name.length<3){alert('Название слишком короткое');return}
+ const min=Math.max(0,Number(prompt('Минимум кубков для вступления:','0'))||0);
+ const id='MTCLUB-'+makeShortCode(6),ref=rtdb.ref('clubs/'+id),p=clubProfile();
+ try{
+  const res=await ref.transaction(old=>old===null?{id,name,badge:'🛡',tag:makeShortCode(3),description:'Добро пожаловать в наш клуб!',type:'Открытый',minTrophies:min,owner:save.playerId,trophies:Number(save.tr)||0,status:'open',createdAt:Date.now(),members:{[save.playerId]:{...p,role:'president'}}}:undefined);
+  if(!res.committed)throw new Error('Не удалось создать клуб');
+  save.clubId=id;save.club=name;save.owner=1;sv();clubDetach();openClub('chat');
+ }catch(e){console.error(e);alert('Не удалось создать клуб. Проверь Firebase Rules для /clubs.')}
+}
+async function joinClub(id){
+ try{
+  const ref=rtdb.ref('clubs/'+id),res=await ref.transaction(c=>{
+   if(!c||c.status==='closed')return;
+   c.members=c.members||{};if(c.members[save.playerId])return c;
+   if(Object.keys(c.members).length>=30||(Number(save.tr)||0)<(c.minTrophies||0))return;
+   c.members[save.playerId]=clubProfile();c.trophies=(c.trophies||0)+(Number(save.tr)||0);return c;
+  });
+  if(!res.committed){alert('Не удалось вступить: клуб закрыт, заполнен или не хватает кубков.');return}
+  save.clubId=id;save.club=res.snapshot.val().name;save.owner=0;sv();clubDetach();openClub('chat');
+ }catch(e){console.error(e);alert('Ошибка вступления. Проверь Firebase Rules.')}
+}
+async function leaveClub(){
+ if(!confirm('Покинуть клуб?'))return;
+ const id=clubKey();try{
+  const ref=rtdb.ref('clubs/'+id);await ref.transaction(c=>{if(!c)return c;if(c.owner===save.playerId){c.status='closed';c.members={};return c}if(c.members?.[save.playerId]){delete c.members[save.playerId];c.trophies=Math.max(0,(c.trophies||0)-(Number(save.tr)||0))}return c});
+ }catch(e){alert('Не удалось покинуть клуб.');return}
+ clubDetach();save.clubId=null;save.club=null;save.owner=0;sv();openClubBrowser();
+}
+async function clubKick(id){
+ if(!save.owner||!confirm('Исключить игрока из клуба?'))return;
+ try{await rtdb.ref('clubs/'+clubKey()+'/members/'+id).remove();clubSnapshot.members=clubSnapshot.members||{};delete clubSnapshot.members[id];renderClub('members')}catch(e){alert('Не удалось исключить игрока.')}
+}
+async function clubDisband(){
+ if(!save.owner||!confirm('Закрыть клуб для всех участников?'))return;
+ try{await rtdb.ref('clubs/'+clubKey()).update({status:'closed',members:{}})}catch(e){alert('Не удалось закрыть клуб.');return}
+ clubDetach();save.clubId=null;save.club=null;save.owner=0;sv();openClubBrowser();
+}
+function renameClub(){
+ const n=prompt('Описание клуба:',clubSnapshot?.description||'');if(n===null)return;
+ const description=n.trim().slice(0,90);
+ rtdb.ref('clubs/'+clubKey()).update({description}).then(()=>openClub('info')).catch(()=>alert('Не удалось изменить описание.'));
+}
+function sendChatMessage(){
+ const i=document.getElementById('chatInput'),textValue=(i?.value||'').trim();if(!textValue||!clubKey())return;
+ if(textValue.length>120)return;
+ rtdb.ref('clubs/'+clubKey()+'/chat').push({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',text:textValue,at:Date.now()}).then(()=>{if(i)i.value=''}).catch(()=>alert('Сообщение не отправлено. Проверь Firebase Rules.'));
+}
+function sendPin(p){if(!clubKey())return;rtdb.ref('clubs/'+clubKey()+'/chat').push({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',text:p,at:Date.now()}).catch(()=>alert('Не удалось отправить пин.'))}
 
-/* --- MASS PASS (MP) --- */
-const mpR=(i,p)=>{const b=i%5===0?100:i%2===0?50:25;return{c:p?b*2:b,box:i%5===0}};
-function mpInit(){save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];save.passLevel=Math.max(1,Math.min(20,Number(save.passLevel)||1))}
+/* --- MASS PASS: 30 tiers, free/premium rewards and daily quests --- */
+const MP_MAX=30,MP_XP_PER_LEVEL=100;
+function mpInit(){
+ save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];
+ save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];
+ save.passLevel=Math.max(1,Math.min(MP_MAX,Number(save.passLevel)||1));
+ save.passXp=Math.max(0,Number(save.passXp)||0);
+ save.passPrem=!!save.passPrem;
+ const day=new Date().toISOString().slice(0,10);
+ if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0};save.mpQuestClaimed=[]}
+ save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0};save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
+}
+function mpAddProgress(win,coins){
+ mpInit();const xp=20+(win?20:0);save.passXp+=xp;
+ while(save.passXp>=MP_XP_PER_LEVEL&&save.passLevel<MP_MAX){save.passXp-=MP_XP_PER_LEVEL;save.passLevel++}
+ if(save.passLevel>=MP_MAX)save.passXp=Math.min(save.passXp,MP_XP_PER_LEVEL);
+ save.mpQuest.matches++;if(win)save.mpQuest.wins++;save.mpQuest.coins+=(coins||0);
+ sv();
+}
+function mpReward(i,p){
+ const rewards=[{type:'coins',v:80},{type:'box',v:1},{type:'coins',v:120},{type:'coins',v:160},{type:'box',v:2},{type:'coins',v:200},{type:'box',v:1},{type:'coins',v:240},{type:'coins',v:280},{type:'box',v:2}];
+ const r=rewards[(i-1)%rewards.length];return p?{type:r.type,v:r.type==='coins'?r.v*2:r.v+1}:r;
+}
 function mpGet(i,p){
- mpInit();const a=p?save.passClaimedP:save.passClaimed;
+ mpInit();const a=p?save.passClaimedP:save.passClaimed,r=mpReward(i,p);
  if(a.includes(i)||i>save.passLevel||(p&&!save.passPrem))return 0;
- a.push(i);const r=mpR(i,p);save.co=(save.co||0)+r.c;if(r.box)save.bx=(save.bx||0)+1;return 1
+ a.push(i);if(r.type==='coins')save.co=(save.co||0)+r.v;else save.bx=(save.bx||0)+r.v;return 1;
 }
-function mpOne(i,p){if(!mpGet(i,p))return;sv();openMassPass()}
-function mpAll(){mpInit();let n=0;for(let i=1;i<=20;i++){n+=mpGet(i,0);n+=mpGet(i,1)}sv();if(!n)alert('Пока нечего забирать — открой новые уровни или Premium');openMassPass()}
-function mpBuy(){mpInit();if(save.passPrem){alert('Premium уже открыт!');return}if((save.co||0)<500){alert('Нужно 500 монет');return}save.co-=500;save.passPrem=1;sv();openMassPass()}
-function openMassPass(){
- mpInit();const L=save.passLevel||1;let ready=0,claimed=0;
- for(let i=1;i<=L;i++){if(!save.passClaimed.includes(i))ready++;else claimed++;if(save.passPrem&&!save.passClaimedP.includes(i))ready++;else if(save.passPrem)claimed++}
- let next=1;while(next<=20&&next<=L&&save.passClaimed.includes(next)&&(!save.passPrem||save.passClaimedP.includes(next)))next++;
- if(next>20)next=20;
+function mpOne(i,p){if(!mpGet(i,p))return;sv();openMassPass('rewards')}
+function mpAll(){mpInit();let n=0;for(let i=1;i<=MP_MAX;i++){n+=mpGet(i,0);n+=mpGet(i,1)}sv();if(!n)alert('Пока нечего забирать — повышай уровень Mass Pass!');openMassPass('rewards')}
+function mpBuy(){mpInit();if(save.passPrem){alert('Premium уже открыт!');return}if((save.co||0)<500){alert('Нужно 500 монет');return}save.co-=500;save.passPrem=1;sv();openMassPass('rewards')}
+const MP_QUESTS=[{id:'matches',name:'Сыграй 3 боя',goal:3,reward:100,ico:'🎮'},{id:'wins',name:'Одержи 2 победы',goal:2,reward:150,ico:'🏆'},{id:'coins',name:'Заработай 300 монет',goal:300,reward:200,ico:'🪙'}];
+function mpClaimQuest(id){
+ mpInit();const q=MP_QUESTS.find(x=>x.id===id);if(!q||save.mpQuestClaimed.includes(id)||Number(save.mpQuest[id]||0)<q.goal)return;
+ save.mpQuestClaimed.push(id);save.co=(save.co||0)+q.reward;sv();openMassPass('quests');
+}
+function openMassPass(tab){
+ mpInit();tab=tab||'rewards';const L=save.passLevel,xp=save.passXp,percent=Math.round((L-1+xp/MP_XP_PER_LEVEL)/MP_MAX*100);
+ let ready=0;for(let i=1;i<=L;i++){if(!save.passClaimed.includes(i))ready++;if(save.passPrem&&!save.passClaimedP.includes(i))ready++}
  const reward=(i,p)=>{
-  const r=mpR(i,p),a=p?save.passClaimedP:save.passClaimed,got=a.includes(i),unlocked=i<=L&&(!p||save.passPrem);
-  const icon=r.box?'🎁':'🪙',name=r.box?'Бокс':'Монеты',qty=r.box?'+1 бокс':'+'+r.c+' монет';
-  let action=got?'<span class="claimed">✓ Получено</span>':unlocked?'<button onclick="mpOne('+i+','+(p?1:0)+')">ЗАБРАТЬ</button>':'<span class="locked">🔒 '+(i>L?'Откроется позже':'Нужен Premium')+'</span>';
-  return '<div class="mp-reward '+(p?'prem':'')+'"><span class="ico">'+icon+'</span><b>'+name+'</b><span class="qty">'+qty+'</span>'+action+'</div>'
+  const r=mpReward(i,p),a=p?save.passClaimedP:save.passClaimed,got=a.includes(i),unlocked=i<=L&&(!p||save.passPrem);
+  const ico=r.type==='box'?'🎁':'🪙',label=r.type==='box'?'Бокс':'Монеты',qty=r.type==='box'?'×'+r.v:'+'+r.v;
+  const action=got?'<span class="claimed">✓ ПОЛУЧЕНО</span>':unlocked?'<button onclick="mpOne('+i+','+(p?1:0)+')">ЗАБРАТЬ</button>':'<span class="locked">🔒 '+(i>L?'ЗАКРЫТО':'НУЖЕН PREMIUM')+'</span>';
+  return '<div class="mp-reward '+(p?'prem':'')+'"><span class="ico">'+ico+'</span><b>'+label+'</b><span class="qty">'+qty+'</span>'+action+'</div>';
  };
- const tiers=Array.from({length:20},(_,k)=>{const i=k+1,done=save.passClaimed.includes(i)&&(!save.passPrem||save.passClaimedP.includes(i));return '<div class="mp-tier '+(i===next?'current ':'')+(i>L?'locked':'')+'" id="mp-tier-'+i+'"><div class="mp-tier-num">'+(done?'✓':i)+'</div>'+reward(i,0)+reward(i,1)+'</div>'}).join('');
- const percent=Math.round(L/20*100);
- const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS</div><div class="mp-sub">СЕЗОН MASS TURN · УРОВЕНЬ '+L+' ИЗ 20</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+L+'/20 · '+percent+'%</span></div></div>'+
- '<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ ('+ready+')</button>'+(save.passPrem?'<button class="alt" disabled>★ PREMIUM АКТИВЕН</button>':'<button class="alt" onclick="mpBuy()">★ ОТКРЫТЬ PREMIUM · 500 🪙</button>')+'</div>'+
- '<div class="mp-scroll" id="mpScroll"><div class="mp-lanes"><div class="mp-lane free">🎁 БЕСПЛАТНЫЙ ПУТЬ</div><div class="mp-lane premium">👑 PREMIUM ПУТЬ</div></div>'+tiers+'<div class="mp-foot">Побеждай в боях, повышай уровень и забирай награды сезона.</div></div>';
+ const tiers=Array.from({length:MP_MAX},(_,k)=>{const i=k+1,done=save.passClaimed.includes(i)&&(!save.passPrem||save.passClaimedP.includes(i));return '<div class="mp-tier '+(i===L?'current ':'')+(i>L?'locked':'')+'" id="mp-tier-'+i+'"><div class="mp-tier-num">'+(done?'✓':i)+'</div>'+reward(i,0)+reward(i,1)+'</div>'}).join('');
+ const quests=MP_QUESTS.map(q=>{const value=Math.min(q.goal,Number(save.mpQuest[q.id]||0)),done=save.mpQuestClaimed.includes(q.id),ready=value>=q.goal&&!done;return '<div class="mp-quest"><span>'+q.ico+'</span><div><b>'+q.name+'</b><div class="mp-qbar"><i style="width:'+(value/q.goal*100)+'%"></i></div><small>'+value+'/'+q.goal+' · Награда: '+q.reward+' 🪙</small></div>'+(done?'<strong>✓</strong>':ready?'<button onclick="mpClaimQuest(\''+q.id+'\')">ЗАБРАТЬ</button>':'<strong>🔒</strong>')+'</div>'}).join('');
+ const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS</div><div class="mp-sub">СЕЗОН 01 · УРОВЕНЬ '+L+' ИЗ '+MP_MAX+' · '+xp+'/'+MP_XP_PER_LEVEL+' XP</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+percent+'% · '+(MP_MAX-L)+' УРОВНЕЙ ДО ФИНИША</span></div></div>'+
+ '<div class="mp-actions"><button class="'+(tab==='rewards'?'':'alt')+'" onclick="openMassPass(\'rewards\')">🎁 НАГРАДЫ ('+ready+')</button><button class="'+(tab==='quests'?'':'alt')+'" onclick="openMassPass(\'quests\')">📋 ЗАДАНИЯ</button></div>'+
+ (tab==='quests'?'<div class="mp-scroll"><div class="mp-lane free">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</div>'+quests+'</div>':'<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ ('+ready+')</button>'+(save.passPrem?'<button class="alt" disabled>👑 PREMIUM АКТИВЕН</button>':'<button class="alt" onclick="mpBuy()">👑 PREMIUM · 500 🪙</button>')+'</div><div class="mp-scroll" id="mpScroll"><div class="mp-lanes"><div class="mp-lane free">🎁 БЕСПЛАТНЫЙ ПУТЬ</div><div class="mp-lane premium">👑 PREMIUM ПУТЬ</div></div>'+tiers+'<div class="mp-foot">Играй, выполняй задания, получай XP и забирай награды сезона.</div></div>');
  md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;
- setTimeout(()=>{const e=document.getElementById('mp-tier-'+Math.min(L,20));const sc=document.getElementById('mpScroll');if(e&&sc){const top=e.offsetTop-sc.offsetTop;sc.scrollTop=Math.max(0,top-sc.clientHeight*.35)}},80);
+ setTimeout(()=>{const e=document.getElementById('mp-tier-'+Math.min(L,MP_MAX)),sc=document.getElementById('mpScroll');if(e&&sc){const top=e.offsetTop-sc.offsetTop;sc.scrollTop=Math.max(0,top-sc.clientHeight*.35)}},80);
 }
+
 /* --- РЕЖИМЫ --- */
 const mTime=k=>k=='solo'||k=='duo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
 function modes(){

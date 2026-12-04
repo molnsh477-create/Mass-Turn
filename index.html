@@ -765,7 +765,7 @@ function setLH(){
 function updatePassUI(){
  const lvl=save.passLevel||1; document.getElementById('passLvlBadge').textContent=lvl;
  const prFill=document.getElementById('passBarFill'), prSpan=document.getElementById('passBarText');
- if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(5,((lvl-1)/19)*100))+'%'; prSpan.textContent=lvl+'/20'}
+ if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,((lvl-1)/29)*100))+'%'; prSpan.textContent=lvl+'/30'}
 }
 function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add(m); gems.push({x,y,vx,vy,l,m})}
 
@@ -931,7 +931,7 @@ function openClub(t){
 async function openClubBrowser(){
  let rows=[];
  try{
-  const snap=await rtdb.ref('clubs').orderByChild('trophies').limitToLast(60).once('value');
+  const snap=await rtdb.ref('clubs').limitToLast(60).once('value');
   snap.forEach(x=>{const v=x.val();if(v&&v.status!=='closed')rows.push({id:x.key,...v})});
  }catch(e){console.warn('Club list:',e)}
  rows.sort((a,b)=>(b.trophies||0)-(a.trophies||0));

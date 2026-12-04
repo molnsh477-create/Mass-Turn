@@ -1003,7 +1003,13 @@ async function leaveClub(){
 }
 async function clubKick(id){
  if(!save.owner||!confirm('Исключить игрока из клуба?'))return;
- try{await rtdb.ref('clubs/'+clubKey()+'/members/'+id).remove();clubSnapshot.members=clubSnapshot.members||{};delete clubSnapshot.members[id];renderClub('members')}catch(e){alert('Не удалось исключить игрока.')}
+ try{
+  await rtdb.ref('clubs/'+clubKey()).transaction(c=>{
+   if(!c||!c.members?.[id])return c;
+   c.trophies=Math.max(0,(c.trophies||0)-(c.members[id].trophies||0));delete c.members[id];return c;
+  });
+  if(clubSnapshot?.members)delete clubSnapshot.members[id];renderClub('members');
+ }catch(e){alert('Не удалось исключить игрока.')}
 }
 async function clubDisband(){
  if(!save.owner||!confirm('Закрыть клуб для всех участников?'))return;

@@ -10,12 +10,10 @@
 :root{color-scheme:dark;--gold:#ffc928;--ink:#2a1560;--bg:#1b1830}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:'Lilita One',Impact,'Arial Black',sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;pointer-events:none}
-/* ПК: игровое поле всегда портретное, как в Brawl Stars */
-@media (min-aspect-ratio:1/1){
- html,body{background:#090817}
- #h,body>canvas{left:50%!important;right:auto!important;top:0!important;bottom:auto!important;transform:translateX(-50%);width:min(100vw,56.25vh)!important;height:100vh!important}
- .ov{left:50%;right:auto;width:min(100vw,56.25vh);height:100vh}
-}
+/* Игровое поле 16:9 на ПК и телефоне */
+html,body{background:#090817}
+#h,body>canvas{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(100vw,177.7778vh)!important;height:min(100vh,56.25vw)!important}
+.ov{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(100vw,177.7778vh);height:min(100vh,56.25vw)}
 #h{pointer-events:none}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none;box-sizing:border-box;z-index:5}
 .ov>*{pointer-events:auto}
@@ -251,15 +249,15 @@ DL.shadow.bias=-.0006; S.add(DL,DL.target);
 const HX=h.getContext('2d');
 let CF=1, SAT=0;
 function rs(){
- const portraitStage=innerWidth>=innerHeight;
- W=portraitStage?Math.min(innerWidth,innerHeight*9/16):innerWidth; H=innerHeight;
+ W=Math.min(innerWidth,innerHeight*16/9);
+ H=Math.min(innerHeight,innerWidth*9/16);
  RN.setSize(W,H); CM.aspect=W/H; CM.updateProjectionMatrix();
  h.width=W; h.height=H; CF=Math.max(1,.85/(W/H));
  const sz=CF>1?880:620; shc.left=shc.bottom=-sz; shc.right=shc.top=sz; shc.updateProjectionMatrix();
  SAT=Math.max(0,(parseFloat(getComputedStyle(lob).paddingTop)||12)-12);
 }
 rs(); addEventListener('resize',rs);
-const PX=x=>x-(innerWidth-W)/2;
+const PX=x=>x-(innerWidth-W)/2, PY=y=>y-(innerHeight-H)/2;
 
 /* textures */
 const nz=document.createElement('canvas'); nz.width=nz.height=16;
@@ -970,14 +968,14 @@ function handleUp(id){
 
 window.addEventListener('mousedown',e=>{
  if(st!=='play'||!md.classList.contains('off')) return;
- mouse.x=PX(e.clientX); mouse.y=e.clientY;
- const grabbed=handleDown('mouse',PX(e.clientX),e.clientY,e.button);
+ mouse.x=PX(e.clientX); mouse.y=PY(e.clientY);
+ const grabbed=handleDown('mouse',PX(e.clientX),PY(e.clientY),e.button);
  if(!grabbed) mAim={b:e.button===2?'s':'a'};
 });
 window.addEventListener('mousemove',e=>{mouse.x=PX(e.clientX); mouse.y=e.clientY; handleMove('mouse',PX(e.clientX),e.clientY)});
 window.addEventListener('mouseup',()=>{handleUp('mouse'); if(mAim){pend={k:mAim.b,a:'m'}; mAim=null}});
 window.addEventListener('contextmenu',e=>{if(st==='play')e.preventDefault()});
-window.addEventListener('touchstart',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleDown(t.identifier,PX(t.clientX),t.clientY,0)},{passive:true});
+window.addEventListener('touchstart',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleDown(t.identifier,PX(t.clientX),PY(t.clientY),0)},{passive:true});
 window.addEventListener('touchmove',e=>{if(st!=='play')return; for(const t of e.changedTouches) handleMove(t.identifier,PX(t.clientX),t.clientY)},{passive:true});
 const te=e=>{for(const t of e.changedTouches) handleUp(t.identifier)};
 window.addEventListener('touchend',te); window.addEventListener('touchcancel',te);
@@ -1206,7 +1204,7 @@ function hud(){
 }
 
 function loop(n){const dt=Math.min(.05,(n-lt)/1000||0); lt=n; if(st==='play')upd(dt); render(); requestAnimationFrame(loop)}
-try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
+try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); requestAnimationFrame(loop);
 </script>
 </body>

@@ -6,22 +6,7 @@
 <title>Mass Turn — Бравл × Майнкрафт (Unified)</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyD7p2BR2OmLPXaOnqybO9h_j3_AIy2OkU4",
-  authDomain: "mass-turn.firebaseapp.com",
-  projectId: "mass-turn",
-  storageBucket: "mass-turn.firebasestorage.app",
-  messagingSenderId: "892972834296",
-  appId: "1:892972834296:web:172c6e83674074232f4a0d",
-  measurementId: "G-NFYE3W5CEG"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-</script>
-<style>
+<style> 
 :root{color-scheme:dark;--gold:#ffc928;--ink:#2a1560;--bg:#1b1830}
 html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:'Lilita One',Impact,'Arial Black',sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;pointer-events:none}
@@ -93,7 +78,74 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 #profileGate h2{color:#ffc928;margin:0 0 12px;font-size:30px}
 #profileGate input{width:100%;box-sizing:border-box;padding:13px;border:3px solid #7047c7;border-radius:10px;background:#141027;color:#fff;font:inherit;font-size:20px;margin:10px 0}
 #profileGate .gateId{font-size:16px;color:#ffc928;overflow-wrap:anywhere;margin:12px 0}
+
+.friendIdBox{display:flex;flex-direction:column;gap:8px;background:#17142b;border:2px solid #5940a0;border-radius:12px;padding:12px}
+.friendIdBox input,.roomJoin input,.langSelect{width:100%;box-sizing:border-box;padding:10px;background:#100e20;color:#fff;border:2px solid #6749b5;border-radius:9px;font:inherit;font-size:16px}
+.idLine{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere;color:#ffc928;font-size:17px}
+.roomSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+.roomSlot{min-height:76px;background:linear-gradient(145deg,#292452,#17152e);border:2px dashed #7161a8;border-radius:12px;display:flex;align-items:center;gap:9px;padding:9px;box-sizing:border-box}
+.roomSlot.filled{border-style:solid;border-color:#ffc928}
+.roomSlot .slotAv{font-size:28px}.roomSlot small{display:block;color:#bbb;font-size:12px}
+.roomJoin{display:flex;gap:7px;align-items:center;margin:8px 0}.roomJoin input{min-width:0;flex:1}
+
+
+/* ===== VERTICAL PHONE LOBBY ===== */
+@media (max-aspect-ratio: 1/1) {
+  .ov#lob{padding:calc(8px + env(safe-area-inset-top,0px)) 9px calc(9px + env(safe-area-inset-bottom,0px));gap:8px;justify-content:space-between}
+  .tp{flex-wrap:nowrap;align-items:center;gap:6px}
+  .pf{min-width:0;flex:1;padding:5px 7px;gap:6px}
+  .pf b{font-size:clamp(14px,4vw,19px)}
+  .av{width:38px;min-width:38px;font-size:21px}
+  .tro{font-size:13px}
+  .cur{justify-content:flex-end;gap:4px;flex-wrap:wrap}
+  .pl{font-size:12px;padding:3px 6px;white-space:nowrap}
+  .mn{font-size:17px!important;padding:3px 8px!important}
+  .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:7px;align-items:center;width:100%;flex:1;min-height:0}
+  .lv{grid-column:1/-1;grid-row:1;align-self:center;margin:0;flex-direction:row;gap:8px}
+  .tl{font-size:16px;padding:3px 8px}
+  .hx{font-size:19px;padding:7px 15px;margin:0}
+  .hx small{font-size:9px}
+  .col,.col:last-child{grid-row:2;justify-self:stretch;align-self:center;width:100%;gap:9px}
+  .col{grid-column:1}
+  .col:last-child{grid-column:2}
+  .sb{width:100%;min-width:0;min-height:66px;padding:5px 4px!important;font-size:13px!important;gap:2px}
+  .sb i{font-size:23px;margin:0}
+  .sb em{width:18px;height:18px;line-height:18px;font-size:11px;top:-5px;right:-4px}
+  .bt{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:7px;width:100%}
+  .bp{width:100%;max-width:none;min-height:48px;padding:5px 10px!important;font-size:13px!important}
+  .pr{height:11px;margin-right:32px;margin-top:2px}
+  .lvl{width:25px;height:25px;line-height:20px;font-size:12px}
+  .ev{width:100%;max-width:none;min-height:48px;padding:5px 8px}
+  .ev small{font-size:9px}
+  .evm span{font-size:22px}
+  .evm b{font-size:14px}
+  .evm i{font-size:10px}
+  #play{width:100%;margin:0;font-size:clamp(22px,6vw,30px);padding:7px 12px}
+  .pn{max-width:94vw;max-height:88vh;padding:12px;font-size:16px}
+  .pn h3{font-size:25px}
+}
+@media (max-width:380px) and (max-aspect-ratio:1/1){
+  .pf{padding-right:4px}.cur{gap:3px}.pl{font-size:10px;padding:3px 4px}
+  .sb{min-height:59px;font-size:11px!important}.sb i{font-size:20px}
+  .col,.col:last-child{gap:7px}
+}
+
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD7p2BR2OmLPXaOnqybO9h_j3_AIy2OkU4",
+  authDomain: "mass-turn.firebaseapp.com",
+  databaseURL: "https://mass-turn-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mass-turn",
+  storageBucket: "mass-turn.firebasestorage.app",
+  messagingSenderId: "892972834296",
+  appId: "1:892972834296:web:172c6e83674074232f4a0d"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const rtdb = firebase.database();
+</script>
 </head>
 <body>
 <canvas id="h"></canvas>
@@ -104,16 +156,16 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
  </div>
  <div class="mid">
   <div class="col">
-   <button class="sb" onclick="shop()"><i>🛒</i>МАГАЗИН</button>
-   <button class="sb" onclick="heroes()"><i>🧱</i>БОЙЦЫ<em id="heroCountBadge">15</em></button>
-   <button class="sb" onclick="news()"><i>📰</i>НОВОСТИ</button>
+   <button class="sb" id="navShop" onclick="shop()"><i>🛒</i>МАГАЗИН</button>
+   <button class="sb" id="navHeroes" onclick="heroes()"><i>🧱</i>БОЙЦЫ<em id="heroCountBadge">15</em></button>
+   <button class="sb" id="navNews" onclick="news()"><i>📰</i>НОВОСТИ</button>
   </div>
   <div class="lv"><div class="tl">🏆 <span id="tr2"></span></div><div class="hx"><small>УРОВЕНЬ</small>35</div></div>
   <div class="col">
-   <button class="sb" onclick="openClub()"><i>🛡</i>КЛУБ</button>
-   <button class="sb" onclick="friends()"><i>👥</i>ДРУЗЬЯ<em id="frBadge">2</em></button>
-   <button class="sb" onclick="rooms()"><i>🚪</i>КОМНАТА</button>
-   <button class="sb" onclick="cycleCamera()"><i>📷</i>КАМЕРА</button>
+   <button class="sb" id="navClub" onclick="openClub()"><i>🛡</i>КЛУБ</button>
+   <button class="sb" id="navFriends" onclick="friends()"><i>👥</i>ДРУЗЬЯ<em id="frBadge">0</em></button>
+   <button class="sb" id="navRoom" onclick="rooms()"><i>🚪</i>КОМНАТА</button>
+   <button class="sb" id="navCamera" onclick="cycleCamera()"><i>📷</i>КАМЕРА</button>
   </div>
  </div>
  <div class="bt">
@@ -143,9 +195,10 @@ function makePlayerId(){
  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
  return 'MT-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
-let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',avatar:'🤠',passLevel:1,passClaimed:[],camMode:0,club:null,clubChat:[]};
+let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',avatar:'🤠',passLevel:1,passClaimed:[],camMode:0,club:null,clubChat:[],lang:'ru'};
 try{Object.assign(save,JSON.parse(localStorage.getItem('mass_turn_u')||'{}'))}catch(e){}
 if(!save.playerId)save.playerId=makePlayerId();
+if(!save.lang)save.lang='ru';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
 const RARITY={rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
@@ -619,7 +672,7 @@ play.onclick=again.onclick=start; home.onclick=lobby;
 /* ========== UI MODALS ========== */
 
 /* ========== NEW UI: друзья · магазин · клуб · MP · режимы ========== */
-if(!save.friends){save.friends=[{n:'Steve_Pro',av:'🤖',tr:1240,on:1},{n:'CreeperKing',av:'🐱',tr:860,on:0},{n:'AlexBuilder',av:'🦊',tr:2010,on:1}]; save.reqs=['NoobMaster','Zombie_Slayer']}
+if(!save.friends)save.friends=[]; if(!save.reqs)save.reqs=[];
 save.party=save.party||[]; save.code=save.code||('MT'+(1000+Math.random()*9000|0)); save.bx=save.bx||0; save.passClaimedP=save.passClaimedP||[];
 const tabs=(l,c,f,x)=>`<div class="tabs">${l.map(([k,t])=>`<button class="${k==c?'on':''}" onclick="${f}('${k}'${x?','+x:''})">${t}</button>`).join('')}</div>`;
 const today=()=>new Date().toDateString();
@@ -630,34 +683,66 @@ const SUG=[['Pixel_Wolf','🦁',1500],['Enderman_X','👾',3100],['Lava_Girl','�
 function copyPlayerId(){const id=save.playerId;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(()=>alert('ID скопирован: '+id)).catch(()=>prompt('Скопируй ID:',id));else prompt('Скопируй ID:',id)}
 function finishFirstProfile(){const el=document.getElementById('firstPlayerName');const n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);if(n.length<2){alert('Введи имя минимум из 2 символов');return}save.name=n;save.profileReady=true;sv();setLH();document.getElementById('profileGate').classList.add('off')}
 function showFirstProfile(){const gate=document.getElementById('profileGate');if(!save.profileReady){document.getElementById('firstPlayerId').textContent='Твой ID: '+save.playerId;gate.classList.remove('off');setTimeout(()=>document.getElementById('firstPlayerName')?.focus(),100)}}
-function friends(t){t=t||'l'; updFr();
- let s=tabs([['l','Друзья '+save.friends.length],['r','Запросы'+(save.reqs.length?' ('+save.reqs.length+')':'')],['a','Добавить']],t,'friends');
- if(t=='l'){
-  if(save.party.length) s+=`<div class="nw">👥 Отряд: ${save.party.join(', ')}<small>За бой с друзьями +5 🪙 за каждого</small></div>`;
-  s+=[...save.friends].sort((a,b)=>b.on-a.on).map(x=>`<div class="it"><div><span style="color:${x.on?'#5be08a':'#888'}">●</span> ${x.av} <b>${x.n}</b><small>🏆 ${x.tr} · ${x.on?'в сети':'не в сети'}</small></div><div style="display:flex;gap:5px">${x.on?`<button onclick="inv('${x.n}')">${save.party.includes(x.n)?'✓ В отряде':'Позвать'}</button>`:''}<button class="alt" style="font-size:16px;padding:4px 10px" onclick="delFr('${x.n}')">✕</button></div></div>`).join('')||'<div class="nw">Друзей пока нет — добавь на вкладке «Добавить»</div>';
-  s+=`<button onclick="frGift()">🎁 Подарки от друзей ${save.gd==today()?'✓':''}</button>`;
- } else if(t=='r'){
-  s+=save.reqs.map(n=>`<div class="it"><div>👤 <b>${n}</b><small>хочет добавить тебя</small></div><div style="display:flex;gap:5px"><button onclick="addFr('${n}')">Принять</button><button class="alt" style="font-size:16px;padding:4px 10px" onclick="save.reqs=save.reqs.filter(x=>x!='${n}');sv();friends('r')">✕</button></div></div>`).join('')||'<div class="nw">Новых запросов нет</div>';
- } else {
-  s+=`<div class="nw">ТВОЙ УНИКАЛЬНЫЙ ID:<br><b style="color:#ffc928;font-size:20px">${save.playerId}</b><small>Отправь этот ID другу</small></div>
-  <button onclick="copyPlayerId()">📋 Скопировать мой ID</button>
-  <div class="nw" style="margin-top:8px">Добавление по ID между разными устройствами включается через общий онлайн-сервер. Сейчас ID уже создаётся и сохраняется, но поиск игроков ещё не подключён.</div>`;
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function copyText(v,msg){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>alert(msg||'Скопировано')).catch(()=>prompt('Скопируй:',v));else prompt('Скопируй:',v)}
+function copyPlayerId(){copyText(save.playerId,'ID скопирован!')}
+function publishMyProfile(){
+ if(!window.rtdb)return;
+ rtdb.ref('players/'+save.playerId).update({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',updatedAt:Date.now()}).catch(e=>console.warn('Firebase profile:',e));
+}
+function finishFirstProfile(){const el=document.getElementById('firstPlayerName');const n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);if(n.length<2){alert('Введи имя минимум из 2 символов');return}save.name=n;save.profileReady=true;sv();publishMyProfile();setLH();document.getElementById('profileGate').classList.add('off')}
+function showFirstProfile(){const gate=document.getElementById('profileGate');if(!save.profileReady){document.getElementById('firstPlayerId').textContent='Твой ID: '+save.playerId;gate.classList.remove('off');setTimeout(()=>document.getElementById('firstPlayerName')?.focus(),100)}else publishMyProfile()}
+async function addFriendById(inputId){
+ const el=document.getElementById(inputId), id=(el?.value||'').trim().toUpperCase();
+ if(!/^MT-[A-F0-9]{24}$/.test(id)){alert('Введи полный ID игрока (MT- и 24 символа)');return}
+ if(id===save.playerId){alert('Это твой собственный ID');return}
+ if(save.friends.some(f=>f.id===id)){alert('Этот игрок уже в друзьях');return}
+ try{
+  const snap=await rtdb.ref('players/'+id).once('value');
+  if(!snap.exists()){alert('Игрок с таким ID не найден. Пусть он хотя бы один раз откроет игру с интернетом.');return}
+  await rtdb.ref('friendRequests/'+id+'/'+save.playerId).set({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',createdAt:Date.now()});
+  if(el)el.value=''; alert('Запрос отправлен игроку '+(snap.val().name||'Player')+'!');
+ }catch(e){console.error(e);alert('Не удалось связаться с Firebase. Проверь подключение и правила базы.')}
+}
+async function addTwoFriends(){const a=document.getElementById('friendId1')?.value||'',b=document.getElementById('friendId2')?.value||'';if(!a.trim()&&!b.trim()){alert('Введи хотя бы один ID');return}if(a.trim())await addFriendById('friendId1');if(b.trim())await addFriendById('friendId2')}
+async function loadFriendRequests(){
+ try{const snap=await rtdb.ref('friendRequests/'+save.playerId).once('value');const data=snap.val()||{};save.reqs=Object.values(data);sv();updFr();}
+ catch(e){console.warn('Requests unavailable',e)}
+}
+async function acceptFriend(id){
+ try{const snap=await rtdb.ref('players/'+id).once('value');if(!snap.exists()){alert('Профиль игрока уже недоступен');return}const p=snap.val();if(!save.friends.some(f=>f.id===id))save.friends.push({id,n:p.name||'Player',av:p.avatar||'🙂',tr:0,on:1});await rtdb.ref('friendRequests/'+save.playerId+'/'+id).remove();await rtdb.ref('friends/'+id+'/'+save.playerId).set({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂'});sv();friends('l');}catch(e){alert('Ошибка принятия запроса. Проверь правила Firebase.')}
+}
+function finishFirstProfile(){const el=document.getElementById('firstPlayerName');const n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);if(n.length<2){alert('Введи имя минимум из 2 символов');return}save.name=n;save.profileReady=true;sv();publishMyProfile();setLH();document.getElementById('profileGate').classList.add('off')}
+function friends(t){t=t||'l';updFr();loadFriendRequests();
+ let s=tabs([['l','Друзья '+save.friends.length],['r','Запросы'],['a','Добавить по ID']],t,'friends');
+ if(t==='l'){
+  s+=save.friends.map(x=>`<div class="it"><div>🟢 <b>${esc(x.n)}</b><small>ID: ${esc(x.id||'старый контакт')}</small></div><button class="alt" onclick="delFr('${esc(x.id||x.n)}')">✕</button></div>`).join('')||'<div class="nw">Пока нет друзей. Открой вкладку «Добавить по ID».</div>';
+ }else if(t==='r'){
+  s+=save.reqs.map(x=>`<div class="it"><div>👤 <b>${esc(x.name||'Player')}</b><small>${esc(x.id)}</small></div><button onclick="acceptFriend('${esc(x.id)}')">Принять</button></div>`).join('')||'<div class="nw">Новых запросов пока нет</div>';
+ }else{
+  s+=`<div class="friendIdBox"><div>ТВОЙ УНИКАЛЬНЫЙ ID</div><div class="idLine"><b>${save.playerId}</b><button class="alt" onclick="copyPlayerId()">📋</button></div><small>Отправь этот ID друзьям. Они смогут отправить тебе запрос.</small></div>
+  <div class="friendIdBox"><b>Добавить сразу двух друзей</b><input id="friendId1" placeholder="ID первого игрока"><input id="friendId2" placeholder="ID второго игрока"><button onclick="addTwoFriends()">➕ Отправить 2 запроса</button></div>
+  <small style="color:#bbb">Оба игрока должны хотя бы раз открыть Mass Turn с интернетом, чтобы их ID появился в базе.</small>`;
  }
  modal('👥 Друзья',s);
 }
-function addFr(n,av,tr){n=(n||'').trim().slice(0,14); if(!n||n==save.name||save.friends.some(x=>x.n==n)){alert('Нельзя добавить этого игрока');return} save.friends.push({n,av:av||'🙂',tr:tr||(R(200,2500)|0),on:Math.random()<.6?1:0}); save.reqs=save.reqs.filter(x=>x!=n); sv(); friends('l')}
-function delFr(n){save.friends=save.friends.filter(x=>x.n!=n); save.party=save.party.filter(x=>x!=n); sv(); friends('l')}
-function inv(n){const i=save.party.indexOf(n); if(i>=0)save.party.splice(i,1); else if(save.party.length<2)save.party.push(n); else{alert('В отряде максимум 2 друга');return} sv(); friends('l')}
-function frGift(){if(save.gd==today()){alert('Подарки уже забраны сегодня');return} const n=save.friends.length*10; save.gd=today(); save.co+=n; sv(); alert('+'+n+' 🪙 от друзей'); friends('l')}
+function addFr(n,av,tr){if(typeof n==='string'&&n.startsWith('MT-'))return addFriendByIdValue(n);alert('Теперь добавляй друзей по их ID во вкладке «Добавить по ID».')}
+async function addFriendByIdValue(id){const fake=document.createElement('input');fake.id='friendIdTemp';fake.value=id;document.body.appendChild(fake);await addFriendById('friendIdTemp');fake.remove()}
+function delFr(id){save.friends=save.friends.filter(x=>x.id!==id&&x.n!==id);save.party=save.party.filter(x=>x!==id);sv();friends('l')}
+function inv(n){const i=save.party.indexOf(n);if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(n);else{alert('Можно пригласить максимум 2 друзей');return}sv();friends('l')}
+function frGift(){alert('Подарки друзей появятся после подключения полноценного онлайн-профиля.')}
 
 /* --- КОМНАТЫ --- */
 function rooms(){
- const code=save.roomCode||(save.roomCode='MT-'+(10000+Math.random()*89999|0)); sv();
- const pals=save.friends.map(f=>`<div class="it"><div>${f.av} <b>${f.n}</b><small>${f.on?'в сети':'не в сети'}</small></div><button onclick="inv('${f.n}');rooms()">${save.party.includes(f.n)?'✓ Позван':'Позвать'}</button></div>`).join('');
- modal('🚪 Комната',`<div class="nw">Код комнаты: <b style="color:#ffc928;font-size:22px">${code}</b><small>Поделись кодом с друзьями</small></div><button onclick="copyRoomCode()">📋 Скопировать код</button><div style="display:flex;gap:6px;margin:8px 0"><input id="joinRoomIn" placeholder="Код комнаты друга" style="flex:1;min-width:0;padding:8px;background:#1b1830;color:white;border:2px solid #5a2db0;border-radius:8px"><button onclick="joinRoom()">Войти</button></div><h3>Пригласить друзей</h3>${pals||'<div class="nw">Список друзей пуст</div>'}<div class="nw" style="margin-top:8px">👥 В отряде: ${save.party.length?save.party.join(', '):'пока никого'}<small>В этой HTML-версии комнаты пока работают как локальное лобби с ботами. Для настоящей игры через интернет нужен сетевой сервер.</small></div><button onclick="modes()">🎮 Выбрать режим и играть</button>`);
+ const code=save.roomCode||(save.roomCode='MT-'+(10000+Math.random()*89999|0));sv();
+ const slots=[{name:save.name||'Ты',av:save.avatar||'🤠',sub:'Создатель комнаты'},...save.party.map(n=>({name:n,av:'🙂',sub:'Приглашён'}))];
+ const slotHtml=Array.from({length:4},(_,i)=>{const p=slots[i];return `<div class="roomSlot ${p?'filled':''}"><span class="slotAv">${p?esc(p.av):'➕'}</span><div><b>${p?esc(p.name):'Свободное место'}</b><small>${p?esc(p.sub):'Ожидание игрока'}</small></div></div>`}).join('');
+ const pals=save.friends.map(f=>`<div class="it"><div>${esc(f.av||'🙂')} <b>${esc(f.n)}</b><small>${esc(f.id||'')}</small></div><button onclick="inviteFriend('${esc(f.n)}')">Позвать</button></div>`).join('');
+ modal('🚪 Комната',`<div class="nw">КОД КОМНАТЫ <b style="color:#ffc928;font-size:24px">${code}</b><small>Поделись кодом с другом</small></div><button onclick="copyRoomCode()">📋 Скопировать код</button><h3>👥 Игроки · ${slots.length}/4</h3><div class="roomSlots">${slotHtml}</div><div class="roomJoin"><input id="joinRoomIn" placeholder="Введи код комнаты"><button onclick="joinRoom()">Войти</button></div><h3>Пригласить друзей</h3>${pals||'<div class="nw">Добавь друзей по ID, чтобы приглашать их сюда.</div>'}<div class="nw">Пока это интерфейс комнаты и локальный список мест. Реальное подключение игроков и синхронизацию матча следующим этапом свяжем с сервером.</div><button onclick="modes()">🎮 Выбрать режим</button>`);
 }
-function joinRoom(){const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase(); if(!/^MT-[0-9]{5}$/.test(c)){alert('Проверь код комнаты');return} save.lastJoinedRoom=c; sv(); alert('Код принят. Для подключения друзей онлайн потребуется сервер комнаты.');}
-function copyRoomCode(){const c=save.roomCode||'MT-00000'; if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>alert('Код скопирован: '+c)).catch(()=>prompt('Скопируй код комнаты:',c)); else prompt('Скопируй код комнаты:',c)}
+function inviteFriend(n){if(!save.party.includes(n)&&save.party.length<2)save.party.push(n);sv();rooms()}
+function joinRoom(){const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();if(!/^MT-[0-9]{5}$/.test(c)){alert('Проверь код комнаты');return}save.lastJoinedRoom=c;sv();alert('Код комнаты распознан. Подключение к живой комнате добавим следующим этапом.')}
+function copyRoomCode(){const c=save.roomCode||'MT-00000';copyText(c,'Код комнаты скопирован!')}
 
 /* --- МАГАЗИН --- */
 let shF='all';
@@ -750,7 +835,7 @@ function openProfile(){
   <button onclick="saveProfile()" class="alt" style="margin-top:6px;background:#ffc928;color:#2a1560;border-color:#2a1560">Сохранить</button>`);
 }
 function setAvatar(av){save.avatar=av; openProfile()}
-function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&inp.value.trim())save.name=inp.value.trim().substring(0,14); sv(); setLH(); md.classList.add('off')}
+function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&inp.value.trim())save.name=inp.value.trim().substring(0,14); sv(); publishMyProfile(); setLH(); md.classList.add('off')}
 
 
 
@@ -827,7 +912,14 @@ function heroes(){
 }
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
 function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 15 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}
-function menu(){modal('Меню','<div class="it"><div>Сбросить прогресс<small>монеты, трофеи, бойцы, клуб</small></div><button onclick="try{localStorage.removeItem(\'mass_turn_u\')}catch(e){}location.reload()">Сброс</button></div>')}
+const UI_LANG={
+ ru:{shop:'МАГАЗИН',heroes:'БОЙЦЫ',news:'НОВОСТИ',club:'КЛУБ',friends:'ДРУЗЬЯ',room:'КОМНАТА',camera:'КАМЕРА',play:'ИГРАТЬ',settings:'Настройки',language:'Язык',friendTabs:['Друзья','Запросы','Добавить по ID'],room:'Комната',players:'Игроки',empty:'Свободное место',waiting:'Ожидание игрока',invite:'Позвать',join:'Войти',copy:'Скопировать код',addTwo:'Отправить 2 запроса'},
+ en:{shop:'SHOP',heroes:'HEROES',news:'NEWS',club:'CLUB',friends:'FRIENDS',room:'ROOM',camera:'CAMERA',play:'PLAY',settings:'Settings',language:'Language',friendTabs:['Friends','Requests','Add by ID'],room:'Room',players:'Players',empty:'Open slot',waiting:'Waiting for player',invite:'Invite',join:'Join',copy:'Copy room code',addTwo:'Send 2 requests'},
+ tr:{shop:'MAĞAZA',heroes:'KAHRAMANLAR',news:'HABERLER',club:'KULÜP',friends:'ARKADAŞLAR',room:'ODA',camera:'KAMERA',play:'OYNA',settings:'Ayarlar',language:'Dil',friendTabs:['Arkadaşlar','İstekler','ID ile ekle'],room:'Oda',players:'Oyuncular',empty:'Boş yer',waiting:'Oyuncu bekleniyor',invite:'Davet et',join:'Katıl',copy:'Oda kodunu kopyala',addTwo:'2 istek gönder'}
+};
+function applyLanguage(){const t=UI_LANG[save.lang]||UI_LANG.ru;const set=(id,txt)=>{const e=document.getElementById(id);if(e){const icon=e.querySelector('i');e.innerHTML=(icon?icon.outerHTML:'')+txt+(id==='navHeroes'?'<em id="heroCountBadge">'+Object.keys(BR).length+'</em>':id==='navFriends'?'<em id="frBadge">'+(save.reqs?.length||0)+'</em>':'')}};set('navShop',t.shop);set('navHeroes',t.heroes);set('navNews',t.news);set('navClub',t.club);set('navFriends',t.friends);set('navRoom',t.room);set('navCamera',t.camera);const p=document.getElementById('play');if(p)p.textContent=t.play;document.documentElement.lang=save.lang||'ru'}
+function setLanguage(v){save.lang=v;sv();applyLanguage();menu()}
+function menu(){const t=UI_LANG[save.lang]||UI_LANG.ru;const langs=[['ru','Русский'],['en','English'],['tr','Türkçe']];modal(t.settings,`<div class="it" style="flex-direction:column;align-items:stretch"><b>${t.language}</b><select class="langSelect" onchange="setLanguage(this.value)">${langs.map(([v,n])=>`<option value="${v}" ${save.lang===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="it"><div>${save.lang==='en'?'Reset progress':save.lang==='tr'?'İlerlemeyi sıfırla':'Сбросить прогресс'}<small>${save.lang==='en'?'coins, trophies, heroes, club':save.lang==='tr'?'altın, kupa, kahramanlar, kulüp':'монеты, трофеи, бойцы, клуб'}</small></div><button onclick="try{localStorage.removeItem('mass_turn_u')}catch(e){}location.reload()">${save.lang==='en'?'Reset':save.lang==='tr'?'Sıfırla':'Сброс'}</button></div>`)}
 
 /* ========== CONTROLS ========== */
 const KK=()=>W<H?Math.max(.85,Math.min(W,H)/450):Math.max(.8,Math.min(W,H)/620);
@@ -1106,7 +1198,7 @@ function hud(){
 
 function loop(n){const dt=Math.min(.05,(n-lt)/1000||0); lt=n; if(st==='play')upd(dt); render(); requestAnimationFrame(loop)}
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
-buildBg(); lobby(); showFirstProfile(); requestAnimationFrame(loop);
+buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>

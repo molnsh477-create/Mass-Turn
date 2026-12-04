@@ -201,6 +201,44 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
   .ov#lob #play{min-height:50px}
 }
 
+
+/* MASS PASS redesign — season hub + reward tracks, phone-first */
+.mp-panel{width:min(1040px,96vw);max-width:96vw!important;max-height:92dvh!important;padding:0!important;overflow:hidden!important;display:flex;flex-direction:column;background:linear-gradient(160deg,#18245b 0%,#25134c 58%,#160f32 100%)!important;border:4px solid #f6c443!important;box-shadow:0 10px 0 #65400c,0 18px 45px #0009!important}
+.mp-head{position:relative;flex:0 0 auto;padding:16px 20px 13px;background:linear-gradient(110deg,#1366a7,#3942a6 52%,#7139a2);border-bottom:4px solid #ffc928;overflow:hidden}
+.mp-head:after{content:'★';position:absolute;right:24px;top:-25px;font-size:116px;color:#ffffff18;transform:rotate(14deg);pointer-events:none}
+.mp-season{font-size:clamp(22px,4vw,36px);color:#ffe36a;text-shadow:0 3px 0 #7b3d12;letter-spacing:1px}
+.mp-sub{font:700 12px Arial,sans-serif;color:#e5edff;margin-top:3px}
+.mp-progress{height:15px;background:#10102d;border:2px solid #ffffff70;border-radius:20px;margin-top:12px;overflow:hidden;position:relative}
+.mp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#55e58b,#d9f45c);border-radius:20px}
+.mp-progress>span{position:absolute;inset:0;text-align:center;font:900 10px/12px Arial,sans-serif;text-shadow:0 1px 2px #000}
+.mp-actions{display:flex;gap:8px;padding:10px 14px;background:#17183d;flex:0 0 auto}
+.mp-actions button{flex:1;min-width:0;font-size:clamp(12px,2vw,16px)!important;padding:9px 8px!important}
+.mp-scroll{padding:10px 12px 18px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;scrollbar-width:thin}
+.mp-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:10px}
+.mp-lane{border-radius:12px;padding:8px 10px;font-size:14px;text-align:center;border:2px solid #ffffff35;background:#ffffff12}
+.mp-lane.free{color:#a8f6c3}.mp-lane.premium{color:#ffe17a;background:#7c531d55;border-color:#ffc92880}
+.mp-tier{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin:7px 0;padding:7px;border-radius:12px;background:linear-gradient(100deg,#ffffff12,#ffffff08);border:2px solid #ffffff20}
+.mp-tier.current{border-color:#ffe16a;background:linear-gradient(100deg,#55431c88,#ffffff12);box-shadow:0 0 0 2px #ffc92822}
+.mp-tier.locked{opacity:.72}
+.mp-tier-num{display:flex;align-items:center;justify-content:center;border-radius:9px;background:#253b79;color:#fff;font-size:20px;text-shadow:0 2px #111;border:2px solid #8ba9ff}
+.mp-reward{min-width:0;min-height:66px;border-radius:10px;border:2px solid #ffffff25;background:#18264f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;text-align:center;font:700 12px Arial,sans-serif}
+.mp-reward.prem{background:#49351c;border-color:#d69b36}
+.mp-reward .ico{font-size:23px;line-height:25px}.mp-reward .qty{color:#ffe58a;font-weight:900}
+.mp-reward button{font:900 11px Arial,sans-serif!important;padding:6px 7px!important;min-height:28px;margin-top:2px}
+.mp-reward .claimed{color:#8af0ae;font-weight:900}.mp-reward .locked{color:#a9a9b8}
+.mp-foot{font:11px Arial,sans-serif;color:#c7c7df;text-align:center;padding:6px}
+@media(max-aspect-ratio:1/1){
+ #md:has(.mp-panel){padding:0!important;justify-content:stretch!important;align-items:stretch!important;overflow:hidden!important}
+ #md .pn.mp-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border-width:0!important;box-shadow:none!important;padding:0!important}
+ .mp-head{padding:calc(12px + env(safe-area-inset-top,0px)) 12px 10px}
+ .mp-season{font-size:27px}.mp-actions{padding:8px;gap:6px}.mp-actions button{padding:9px 5px!important;font-size:12px!important}
+ .mp-scroll{padding:8px 7px calc(12px + env(safe-area-inset-bottom,0px))}
+ .mp-lanes{gap:5px;margin-bottom:6px}.mp-lane{font-size:12px;padding:7px 3px}
+ .mp-tier{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:5px;padding:5px;margin:5px 0}
+ .mp-tier-num{font-size:16px}.mp-reward{min-height:68px;padding:5px 2px;font-size:11px}.mp-reward .ico{font-size:21px}
+ .mp-reward button{font-size:10px!important;padding:6px 3px!important}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -874,28 +912,35 @@ function sendChatMessage(){const i=document.getElementById('chatInput'); if(!i||
 function sendPin(p){save.clubChat.push({n:save.name,t:'[Пин] '+p}); sv(); openClub('c')}
 
 /* --- MASS PASS (MP) --- */
-const mpR=(i,p)=>{const b=i%5==0?100:i%2==0?50:25; return{c:p?b*2:b,box:i%5==0}};
-function mpGet(i,p){const a=p?save.passClaimedP:save.passClaimed; if(a.includes(i)||i>save.passLevel||(p&&!save.passPrem))return 0; a.push(i); const r=mpR(i,p); save.co+=r.c; if(r.box)save.bx++; return 1}
-function mpOne(i,p){mpGet(i,p); sv(); openMassPass()}
-function mpAll(){let n=0; for(let i=1;i<=20;i++){n+=mpGet(i,0); n+=mpGet(i,1)} sv(); if(!n)alert('Нечего забирать'); openMassPass()}
-function mpBuy(){if(save.co<500){alert('Нужно 500 монет');return} save.co-=500; save.passPrem=1; sv(); openMassPass()}
-function openMassPass(){
- const L=save.passLevel||1; save.passClaimed=save.passClaimed||[]; let n=0, nx=0;
- for(let i=1;i<=L;i++){if(!save.passClaimed.includes(i))n++; if(save.passPrem&&!save.passClaimedP.includes(i))n++}
- for(let i=1;i<=20;i++) if(i<=L&&(!save.passClaimed.includes(i)||(save.passPrem&&!save.passClaimedP.includes(i)))){nx=i;break}
- if(!nx)nx=Math.min(20,L+1);
- const cell=(i,p)=>{const r=mpR(i,p), t=(r.box?'🎁 ':'')+'🪙 '+r.c, a=p?save.passClaimedP:save.passClaimed;
-  if(a.includes(i))return `<span class="ok">✓ ${t}</span>`;
-  if(i<=L&&(!p||save.passPrem))return `<button style="font-size:14px;padding:3px 6px" onclick="mpOne(${i},${p})">${t}</button>`;
-  return `<span style="color:#888;font-size:14px">🔒 ${t}</span>`};
- let s=`<div class="nw" style="text-align:center"><b style="color:#ffc928;font-size:22px">MP · уровень ${L} / 20</b><div class="pr" style="margin:6px 0 0"><div style="width:${L/20*100}%"></div><span>${L}/20</span></div><small>Побеждай в боях, чтобы открывать уровни</small></div>
- <div style="display:flex;gap:6px"><button onclick="mpAll()" style="flex:1;font-size:16px">Забрать всё${n?' ('+n+')':''}</button>${save.passPrem?'<span class="ok" style="align-self:center">★ Premium</span>':'<button class="alt" onclick="mpBuy()" style="flex:1;font-size:16px">★ Premium 🪙500</button>'}</div>
- <div class="p3" style="background:none;color:#ffc928;font-size:14px"><span>Ур.</span><span>Бесплатно</span><span>★ Premium (x2)</span></div>
- <div style="display:flex;flex-direction:column;gap:5px;max-height:min(38dvh,300px);overflow-y:auto;overscroll-behavior:contain" id="mpL">`+Array.from({length:20},(_,k)=>k+1).map(i=>`<div class="p3${i==nx?' nx':''}" style="opacity:${i<=L?1:.6}"><b>${i}</b>${cell(i,0)}${cell(i,1)}</div>`).join('')+'</div>';
- modal('MASS PASS (MP)',s);
- setTimeout(()=>{const e=document.querySelector('#mpL .nx'); if(e)e.scrollIntoView({block:'center'})},60);
+const mpR=(i,p)=>{const b=i%5===0?100:i%2===0?50:25;return{c:p?b*2:b,box:i%5===0}};
+function mpInit(){save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];save.passLevel=Math.max(1,Math.min(20,Number(save.passLevel)||1))}
+function mpGet(i,p){
+ mpInit();const a=p?save.passClaimedP:save.passClaimed;
+ if(a.includes(i)||i>save.passLevel||(p&&!save.passPrem))return 0;
+ a.push(i);const r=mpR(i,p);save.co=(save.co||0)+r.c;if(r.box)save.bx=(save.bx||0)+1;return 1
 }
-
+function mpOne(i,p){if(!mpGet(i,p))return;sv();openMassPass()}
+function mpAll(){mpInit();let n=0;for(let i=1;i<=20;i++){n+=mpGet(i,0);n+=mpGet(i,1)}sv();if(!n)alert('Пока нечего забирать — открой новые уровни или Premium');openMassPass()}
+function mpBuy(){mpInit();if(save.passPrem){alert('Premium уже открыт!');return}if((save.co||0)<500){alert('Нужно 500 монет');return}save.co-=500;save.passPrem=1;sv();openMassPass()}
+function openMassPass(){
+ mpInit();const L=save.passLevel||1;let ready=0,claimed=0;
+ for(let i=1;i<=L;i++){if(!save.passClaimed.includes(i))ready++;else claimed++;if(save.passPrem&&!save.passClaimedP.includes(i))ready++;else if(save.passPrem)claimed++}
+ let next=1;while(next<=20&&next<=L&&save.passClaimed.includes(next)&&(!save.passPrem||save.passClaimedP.includes(next)))next++;
+ if(next>20)next=20;
+ const reward=(i,p)=>{
+  const r=mpR(i,p),a=p?save.passClaimedP:save.passClaimed,got=a.includes(i),unlocked=i<=L&&(!p||save.passPrem);
+  const icon=r.box?'🎁':'🪙',name=r.box?'Бокс':'Монеты',qty=r.box?'+1 бокс':'+'+r.c+' монет';
+  let action=got?'<span class="claimed">✓ Получено</span>':unlocked?'<button onclick="mpOne('+i+','+(p?1:0)+')">ЗАБРАТЬ</button>':'<span class="locked">🔒 '+(i>L?'Откроется позже':'Нужен Premium')+'</span>';
+  return '<div class="mp-reward '+(p?'prem':'')+'"><span class="ico">'+icon+'</span><b>'+name+'</b><span class="qty">'+qty+'</span>'+action+'</div>'
+ };
+ const tiers=Array.from({length:20},(_,k)=>{const i=k+1,done=save.passClaimed.includes(i)&&(!save.passPrem||save.passClaimedP.includes(i));return '<div class="mp-tier '+(i===next?'current ':'')+(i>L?'locked':'')+'" id="mp-tier-'+i+'"><div class="mp-tier-num">'+(done?'✓':i)+'</div>'+reward(i,0)+reward(i,1)+'</div>'}).join('');
+ const percent=Math.round(L/20*100);
+ const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS</div><div class="mp-sub">СЕЗОН MASS TURN · УРОВЕНЬ '+L+' ИЗ 20</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+L+'/20 · '+percent+'%</span></div></div>'+
+ '<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ ('+ready+')</button>'+(save.passPrem?'<button class="alt" disabled>★ PREMIUM АКТИВЕН</button>':'<button class="alt" onclick="mpBuy()">★ ОТКРЫТЬ PREMIUM · 500 🪙</button>')+'</div>'+
+ '<div class="mp-scroll" id="mpScroll"><div class="mp-lanes"><div class="mp-lane free">🎁 БЕСПЛАТНЫЙ ПУТЬ</div><div class="mp-lane premium">👑 PREMIUM ПУТЬ</div></div>'+tiers+'<div class="mp-foot">Побеждай в боях, повышай уровень и забирай награды сезона.</div></div>';
+ md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;
+ setTimeout(()=>{const e=document.getElementById('mp-tier-'+Math.min(L,20));const sc=document.getElementById('mpScroll');if(e&&sc){const top=e.offsetTop-sc.offsetTop;sc.scrollTop=Math.max(0,top-sc.clientHeight*.35)}},80);
+}
 /* --- РЕЖИМЫ --- */
 const mTime=k=>k=='solo'||k=='duo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
 function modes(){

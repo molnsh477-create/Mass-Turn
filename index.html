@@ -866,6 +866,7 @@ function start(){
  st='play'; lob.classList.add('off'); end.classList.add('off');
 }
 function finish(w){
+ if(st!=='play')return; // Не засчитываем один и тот же матч повторно
  const wasOnline=!!onlineMatchCode,winnerTeam=me?me.team:0;
  if(wasOnline){stopOnlineSync();try{rtdb.ref('rooms/'+save.roomCode+'/status').set('finished')}catch(e){}}
  st='end'; const win=wasOnline?(w===winnerTeam):(w===0);
@@ -1111,6 +1112,10 @@ function sendPin(p){if(!clubKey())return;rtdb.ref('clubs/'+clubKey()+'/chat').pu
 
 /* --- MASS PASS: 30 tiers, free/premium rewards and daily quests --- */
 const MP_MAX=30,MP_XP_PER_LEVEL=100;
+function mpTodayKey(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function mpInit(){
  save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];
  save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];
@@ -1118,18 +1123,25 @@ function mpInit(){
  save.passLevel=Math.max(0,Math.min(MP_MAX,Number(save.passLevel)||0));
  save.passXp=Math.max(0,Number(save.passXp)||0);
  save.passPrem=!!save.passPrem;
- const day=new Date().toISOString().slice(0,10);
+ const day=mpTodayKey();
  if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0};save.mpQuestClaimed=[]}
- save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0};save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
+ save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0};
+ for(const k of ['matches','wins','coins'])save.mpQuest[k]=Math.max(0,Number(save.mpQuest[k])||0);
+ save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
 }
 function mpTrackCoins(amount){
- mpInit();const earned=Math.max(0,Number(amount)||0);save.mpQuest.coins=(Number(save.mpQuest.coins)||0)+earned;
+ mpInit();
+ const earned=Math.max(0,Number(amount)||0);
+ if(earned>0)save.mpQuest.coins=(Number(save.mpQuest.coins)||0)+earned;
 }
 function mpAddProgress(win,coins){
- mpInit();const xp=20+(win?20:0);save.passXp+=xp;
+ mpInit();
+ const xp=20+(win?20:0);save.passXp+=xp;
  while(save.passXp>=MP_XP_PER_LEVEL&&save.passLevel<MP_MAX){save.passXp-=MP_XP_PER_LEVEL;save.passLevel++}
  if(save.passLevel>=MP_MAX)save.passXp=Math.min(save.passXp,MP_XP_PER_LEVEL);
- save.mpQuest.matches++;if(win)save.mpQuest.wins++;mpTrackCoins(coins);
+ save.mpQuest.matches=(Number(save.mpQuest.matches)||0)+1;
+ if(win)save.mpQuest.wins=(Number(save.mpQuest.wins)||0)+1;
+ mpTrackCoins(coins);
  sv();
 }
 function mpReward(i,p){
@@ -1241,7 +1253,7 @@ function triggerBoxOpening(){
    rewardText+=`<div style="font-size:16px;color:#ffc928">+${extra} монет бонусом</div>`;
   } else {
    totalCoins=Math.floor(R(120,220));
-   save.co+=totalCoins;
+   save.co+=totalCoins;mpTrackCoins(totalCoins);
    rewardText=`<div style="font-size:18px;color:#ffc928;margin-bottom:8px">🪙 Все бойцы этой редкости уже есть!<br>Компенсация: +${totalCoins}</div>`;
   }
  }

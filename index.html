@@ -979,7 +979,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
  }
  modal('🛒 Магазин',s);
 }
-function daily(){if(save.dly==today()){alert('Приходи завтра!');return} save.dly=today(); save.co+=50; sv(); shop(shopTab,shF)}
+function daily(){if(save.dly==today()){alert('Приходи завтра!');return} save.dly=today(); save.co+=50; mpTrackCoins(50); sv(); shop(shopTab,shF)}
 function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); shopNotice='🎉 Куплен боец: '+b.n+' · выбран автоматически'; shop('b',shF); co.textContent=save.co}
 function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward(true)}
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward(true)}
@@ -1122,11 +1122,14 @@ function mpInit(){
  if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0};save.mpQuestClaimed=[]}
  save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0};save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
 }
+function mpTrackCoins(amount){
+ mpInit();const earned=Math.max(0,Number(amount)||0);save.mpQuest.coins=(Number(save.mpQuest.coins)||0)+earned;
+}
 function mpAddProgress(win,coins){
  mpInit();const xp=20+(win?20:0);save.passXp+=xp;
  while(save.passXp>=MP_XP_PER_LEVEL&&save.passLevel<MP_MAX){save.passXp-=MP_XP_PER_LEVEL;save.passLevel++}
  if(save.passLevel>=MP_MAX)save.passXp=Math.min(save.passXp,MP_XP_PER_LEVEL);
- save.mpQuest.matches++;if(win)save.mpQuest.wins++;save.mpQuest.coins+=(coins||0);
+ save.mpQuest.matches++;if(win)save.mpQuest.wins++;mpTrackCoins(coins);
  sv();
 }
 function mpReward(i,p){
@@ -1222,7 +1225,7 @@ function triggerBoxOpening(){
 
  if(!target){
   totalCoins=Math.floor(R(80,250));
-  save.co+=totalCoins;
+  save.co+=totalCoins;mpTrackCoins(totalCoins);
   rewardText=`<div style="font-size:20px;color:#ffc928;margin-bottom:8px">🪙 Монеты: +${totalCoins}</div>`;
  } else {
   const pool=Object.keys(BR).filter(k=>BR[k].rarity===target && !save.own.includes(k));
@@ -1234,7 +1237,7 @@ function triggerBoxOpening(){
    const bInfo=BR[wonKey], rar=RARITY[bInfo.rarity];
    rewardText=`<div style="animation:glowPulse 2s infinite;background:#1b1830;border:4px solid ${rar.c};border-radius:14px;padding:10px;margin-bottom:8px"><span style="color:${rar.c};font-size:16px;font-weight:bold;text-transform:uppercase">✨ ${rar.n} ✨</span><h2 style="color:#fff;font-size:28px;margin:3px 0">${bInfo.n}</h2></div>`;
    const extra=Math.floor(R(25,60));
-   save.co+=extra;
+   save.co+=extra;mpTrackCoins(extra);
    rewardText+=`<div style="font-size:16px;color:#ffc928">+${extra} монет бонусом</div>`;
   } else {
    totalCoins=Math.floor(R(120,220));

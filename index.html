@@ -1736,7 +1736,7 @@ function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save
 function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}}
 async function createRoom(){
  try{
-  if(!window.rtdb||!navigator.onLine){alert('Для онлайн-комнаты нужен интернет.');return}
+  if(!window.rtdb){alert('Firebase не загрузился. Проверь подключение и перезапусти игру.');return}
   detachRoomListener();let code='',ref=null,created=false;
   for(let attempt=0;attempt<5&&!created;attempt++){
    code=roomCodeNew();ref=rtdb.ref('rooms/'+code);
@@ -1753,7 +1753,7 @@ async function createRoom(){
 async function joinRoom(){
  const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();
  if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов, например MT7K2P.');return}
- if(!window.rtdb||!navigator.onLine){alert('Для входа в онлайн-комнату нужен интернет.');return}
+ if(!window.rtdb){alert('Firebase не загрузился. Проверь подключение и перезапусти игру.');return}
  try{
   const ref=rtdb.ref('rooms/'+c),res=await ref.transaction(room=>{
    if(!room||room.status!=='waiting')return;

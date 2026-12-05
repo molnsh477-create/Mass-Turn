@@ -1746,29 +1746,35 @@ async function joinRoomCode(rawCode,fromInvite=false){
  for(const code of candidates){
   const ref=rtdb.ref('rooms/'+code),snap=await ref.once('value');
   if(!snap.exists())continue;
-  found=true;const current=snap.val()||{};
+  found=true;let current=snap.val()||{};
   if(current.status!=='waiting'){lastReason='closed';continue}
-  if(!current.members?.[save.playerId]&&Object.keys(current.members||{}).length>=4){lastReason='full';continue}
-  const res=await ref.transaction(room=>{
-   if(!room||room.status!=='waiting')return;
-   const members=room.members||{};
-   if(!members[save.playerId]&&Object.keys(members).length>=4)return;
-   members[save.playerId]=roomProfile();room.members=members;room.updatedAt=Date.now();return room;
+  const membersRef=ref.child('members');
+  const res=await membersRef.transaction(members=>{
+   const next=members||{};
+   if(!next[save.playerId]&&Object.keys(next).length>=4)return;
+   next[save.playerId]=roomProfile();
+   return next;
   });
   if(!res.committed){
    const latest=(await ref.once('value')).val();
    if(!latest){lastReason='notfound';continue}
    if(latest.status!=='waiting'){lastReason='closed';continue}
    if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){lastReason='full';continue}
-   continue;
+   lastReason='retry';continue;
   }
-  await ref.child('members/'+save.playerId).onDisconnect().remove();
+  current=(await ref.once('value')).val()||current;
+  if(current.status!=='waiting'){
+   await membersRef.child(save.playerId).remove().catch(()=>{});
+   lastReason='closed';continue;
+  }
+  await membersRef.child(save.playerId).onDisconnect().remove();
   detachRoomListener();save.roomCode=code;save.roomHost=(current.host===save.playerId);sv();rooms();return true;
  }
  if(!found)alert('Комната с таким кодом не найдена. Проверь код у создателя.');
  else if(lastReason==='full')alert('В комнате действительно заняты все 4 места.');
  else if(lastReason==='closed')alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');
- else alert('Не удалось войти. Комната изменилась во время подключения — попробуй ещё раз.');
+ else if(lastReason==='retry')alert('Не удалось занять место из-за одновременного подключения. Нажми «Войти» ещё раз.');
+ else alert('Не удалось войти. Проверь подключение и попробуй ещё раз.');
  return false;
 }
 async function joinRoom(){

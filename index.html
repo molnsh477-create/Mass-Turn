@@ -908,18 +908,6 @@ function delFr(id){save.friends=save.friends.filter(x=>x.id!==id&&x.n!==id);save
 function inv(n){const i=save.party.indexOf(n);if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(n);else{alert('Можно пригласить максимум 2 друзей');return}sv();friends('l')}
 function frGift(){alert('Подарки друзей появятся после подключения полноценного онлайн-профиля.')}
 
-/* --- КОМНАТЫ --- */
-function rooms(){
- const code=save.roomCode||(save.roomCode='MT-'+(10000+Math.random()*89999|0));sv();
- const slots=[{name:save.name||'Ты',av:save.avatar||'🤠',sub:'Создатель комнаты'},...save.party.map(n=>({name:n,av:'🙂',sub:'Приглашён'}))];
- const slotHtml=Array.from({length:4},(_,i)=>{const p=slots[i];return `<div class="roomSlot ${p?'filled':''}"><span class="slotAv">${p?esc(p.av):'➕'}</span><div><b>${p?esc(p.name):'Свободное место'}</b><small>${p?esc(p.sub):'Ожидание игрока'}</small></div></div>`}).join('');
- const pals=save.friends.map(f=>`<div class="it"><div>${esc(f.av||'🙂')} <b>${esc(f.n)}</b><small>${esc(f.id||'')}</small></div><button onclick="inviteFriend('${esc(f.n)}')">Позвать</button></div>`).join('');
- modal('🚪 Комната',`<div class="nw">КОД КОМНАТЫ <b style="color:#ffc928;font-size:24px">${code}</b><small>Поделись кодом с другом</small></div><button onclick="copyRoomCode()">📋 Скопировать код</button><h3>👥 Игроки · ${slots.length}/4</h3><div class="roomSlots">${slotHtml}</div><div class="roomJoin"><input id="joinRoomIn" placeholder="Введи код комнаты"><button onclick="joinRoom()">Войти</button></div><h3>Пригласить друзей</h3>${pals||'<div class="nw">Добавь друзей по ID, чтобы приглашать их сюда.</div>'}<div class="nw">Пока это интерфейс комнаты и локальный список мест. Реальное подключение игроков и синхронизацию матча следующим этапом свяжем с сервером.</div><button onclick="modes()">🎮 Выбрать режим</button>`);
-}
-function inviteFriend(n){if(!save.party.includes(n)&&save.party.length<2)save.party.push(n);sv();rooms()}
-function joinRoom(){const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();if(!/^MT-[0-9]{5}$/.test(c)){alert('Проверь код комнаты');return}save.lastJoinedRoom=c;sv();alert('Код комнаты распознан. Подключение к живой комнате добавим следующим этапом.')}
-function copyRoomCode(){const c=save.roomCode||'MT-00000';copyText(c,'Код комнаты скопирован!')}
-
 /* --- МАГАЗИН --- */
 let shF='all',shopTab='b',shopNotice='';
 function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
@@ -1736,35 +1724,59 @@ function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save
 function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}}
 async function createRoom(){
  try{
-  if(!rtdb){alert('Firebase SDK не загрузился. Проверь, не блокирует ли браузер загрузку Firebase.');return}
+  if(!rtdb){alert('Firebase SDK не загрузился.');return}
   detachRoomListener();let code='',ref=null,created=false;
-  for(let attempt=0;attempt<5&&!created;attempt++){
+  for(let attempt=0;attempt<8&&!created;attempt++){
    code=roomCodeNew();ref=rtdb.ref('rooms/'+code);
    const res=await ref.transaction(room=>{
     if(room!==null)return;
-    return {code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),members:{[save.playerId]:roomProfile()}};
+    return {code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),updatedAt:Date.now(),members:{[save.playerId]:roomProfile()}};
    });
    created=!!res.committed;
   }
   if(!created)throw new Error('Не удалось подобрать свободный код. Попробуй ещё раз.');
-  await ref.onDisconnect().remove();save.roomCode=code;save.roomHost=true;sv();rooms();
+  // При обрыве связи удаляем только запись создателя, но сохраняем саму комнату.
+  await ref.child('members/'+save.playerId).onDisconnect().remove();
+  save.roomCode=code;save.roomHost=true;sv();rooms();
  }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }
-async function joinRoom(){
- const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();
- if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов, например MT7K2P.');return}
- if(!rtdb){alert('Firebase SDK не загрузился. Проверь, не блокирует ли браузер загрузку Firebase.');return}
- try{
-  const ref=rtdb.ref('rooms/'+c),res=await ref.transaction(room=>{
+async function joinRoomCode(rawCode,fromInvite=false){
+ const raw=String(rawCode||'').trim().toUpperCase().replace(/\\s+/g,'');
+ if(!/^MT-?[A-Z0-9]{4,5}$/.test(raw)){alert('Неверный формат кода. Пример: MT7K2P');return false}
+ const candidates=[...new Set([raw,raw.replace(/^MT-/,'MT')])];
+ let found=false,lastReason='notfound';
+ for(const code of candidates){
+  const ref=rtdb.ref('rooms/'+code),snap=await ref.once('value');
+  if(!snap.exists())continue;
+  found=true;const current=snap.val()||{};
+  if(current.status!=='waiting'){lastReason='closed';continue}
+  if(!current.members?.[save.playerId]&&Object.keys(current.members||{}).length>=4){lastReason='full';continue}
+  const res=await ref.transaction(room=>{
    if(!room||room.status!=='waiting')return;
    const members=room.members||{};
    if(!members[save.playerId]&&Object.keys(members).length>=4)return;
-   room.members=members;room.members[save.playerId]=roomProfile();return room;
+   members[save.playerId]=roomProfile();room.members=members;room.updatedAt=Date.now();return room;
   });
-  if(!res.committed){alert('Не удалось войти: проверь код, статус комнаты и свободные места.');return}
+  if(!res.committed){
+   const latest=(await ref.once('value')).val();
+   if(!latest){lastReason='notfound';continue}
+   if(latest.status!=='waiting'){lastReason='closed';continue}
+   if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){lastReason='full';continue}
+   continue;
+  }
   await ref.child('members/'+save.playerId).onDisconnect().remove();
-  detachRoomListener();save.roomCode=c;save.roomHost=false;sv();rooms();
- }catch(e){console.error('joinRoom:',e);alert('Ошибка входа в комнату: '+(e?.message||'Firebase отказал в доступе')+'. Проверь правила Realtime Database.')}
+  detachRoomListener();save.roomCode=code;save.roomHost=(current.host===save.playerId);sv();rooms();return true;
+ }
+ if(!found)alert('Комната с таким кодом не найдена. Проверь код у создателя.');
+ else if(lastReason==='full')alert('В комнате действительно заняты все 4 места.');
+ else if(lastReason==='closed')alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');
+ else alert('Не удалось войти. Комната изменилась во время подключения — попробуй ещё раз.');
+ return false;
+}
+async function joinRoom(){
+ const c=document.getElementById('joinRoomIn')?.value||'';
+ if(!rtdb){alert('Firebase SDK не загрузился.');return}
+ try{await joinRoomCode(c)}catch(e){console.error('joinRoom:',e);alert('Ошибка входа: '+(e?.message||'Firebase отказал в доступе')+'. Проверь правила Realtime Database.')}
 }
 function renderRoomData(data){
  const area=document.getElementById('roomLiveContent');if(!area)return;
@@ -1788,8 +1800,15 @@ function rooms(){
 }
 async function inviteFriend(id){
  if(!save.roomCode){alert('Сначала создай онлайн-комнату');return}
- try{await rtdb.ref('roomInvites/'+id+'/'+save.roomCode).set({code:save.roomCode,from:save.playerId,name:save.name||'Player',createdAt:Date.now()});alert('Приглашение отправлено!')}
- catch(e){alert('Не удалось отправить приглашение. Проверь Firebase Rules.')}
+ if(!id||id===save.playerId){alert('Не удалось определить ID друга. Обнови список друзей.');return}
+ try{
+  const roomRef=rtdb.ref('rooms/'+save.roomCode),snap=await roomRef.once('value'),room=snap.val();
+  if(!room||room.status!=='waiting'){alert('Комната уже закрыта или бой начался. Создай новую комнату.');return}
+  const members=room.members||{};
+  if(!members[id]&&Object.keys(members).length>=4){alert('В комнате уже заняты все 4 места.');return}
+  await rtdb.ref('roomInvites/'+id).push({code:save.roomCode,from:save.playerId,name:save.name||'Player',createdAt:Date.now()});
+  alert('Приглашение отправлено!');
+ }catch(e){console.error('inviteFriend:',e);alert('Не удалось отправить приглашение: '+(e?.message||'проверь Firebase Rules'))}
 }
 async function leaveRoom(){
  stopOnlineSync();
@@ -1832,23 +1851,17 @@ async function syncFriendsFromFirebase(){
 }
 function listenRoomInvites(){
  try{
+  const seen=new Set();
   rtdb.ref('roomInvites/'+save.playerId).on('child_added',snap=>{
-   const inv=snap.val();if(!inv||!inv.code)return;
-   if(save.roomInviteSeen===inv.code)return;
-   save.roomInviteSeen=inv.code;sv();
+   const inv=snap.val();if(!inv||!inv.code||seen.has(snap.key))return;
+   seen.add(snap.key);
    if(confirm((inv.name||'Друг')+' приглашает тебя в комнату '+inv.code+'. Войти?')){
-    rtdb.ref('rooms/'+inv.code).transaction(room=>{
-     if(!room||room.status!=='waiting')return;
-     room.members=room.members||{};
-     if(!room.members[save.playerId]&&Object.keys(room.members).length>=4)return;
-     room.members[save.playerId]=roomProfile();return room;
-    }).then(res=>{if(res.committed){save.roomCode=inv.code;save.roomHost=false;sv();rooms()}else alert('Комната уже заполнена или закрыта')}).catch(()=>alert('Не удалось войти в комнату'));
+    joinRoomCode(inv.code,true).catch(e=>{console.error('accept room invite:',e);alert('Не удалось принять приглашение: '+(e?.message||'ошибка Firebase'))});
    }
-   snap.ref.remove().catch(()=>{});
+   snap.ref.remove().catch(e=>console.warn('remove invite:',e));
   });
  }catch(e){console.warn('Room invites:',e)}
 }
-
 buildBg(); lobby(); applyLanguage(); showFirstProfile(); loadFriendRequests(); listenRoomInvites(); requestAnimationFrame(loop);
 </script>
 </body>

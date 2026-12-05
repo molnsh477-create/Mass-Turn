@@ -818,10 +818,10 @@ function start(){
  if(mode==='ball') newBall();
  st='play'; lob.classList.add('off'); end.classList.add('off');
 }
-function finish(w){
+function finish(w,fromOnline=false){
  if(st!=='play')return; // Не засчитываем один и тот же матч повторно
- const wasOnline=!!onlineMatchCode,winnerTeam=me?me.team:0;
- if(wasOnline){stopOnlineSync();try{rtdb.ref('rooms/'+save.roomCode+'/status').set('finished')}catch(e){}}
+ const wasOnline=!!onlineMatchCode,winnerTeam=me?me.team:0,finishedRoom=onlineMatchCode;
+ if(wasOnline){stopOnlineSync();if(!fromOnline&&finishedRoom){rtdb.ref('rooms/'+finishedRoom).update({status:'finished',result:{winner:w,at:Date.now()}}).catch(e=>console.warn('online result:',e))}}
  st='end'; const win=wasOnline?(w===winnerTeam):(w===0);
  et.textContent=w<0?'Ничья':win?'Победа!':'Поражение';
  const dt=win?8:0, dc=(win?30:10)+(save.party||[]).length*5;
@@ -1435,9 +1435,11 @@ function ballLogic(dt){
 }
 
 function upd(dt){
- const tt=performance.now()/1000; tm-=dt;
+ const tt=performance.now()/1000,onlineAuthority=!onlineMatchCode||save.playerId===onlineHostId;
+ if(onlineAuthority)tm-=dt;
  if(pinTracker>0){pinTracker-=dt; if(pinTracker<=0)activePin=null}
- mt-=dt; if(mode==='gem'&&mt<=0&&gems.length<20){mt=2.5; addGem(WW/2,WH/2,R(-110,110),R(-110,110),.6)}
+ if(onlineAuthority)mt-=dt;
+ if(onlineAuthority&&mode==='gem'&&mt<=0&&gems.length<20){mt=2.5; addGem(WW/2,WH/2,R(-110,110),R(-110,110),.6)}
  for(const u of U){
   if(u.remote)continue;
   if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt; if(u.resp<=0){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.sup=Math.max(u.sup||0,u.supOnDeath||0); u.supOnDeath=0; u.shield=0; u.healDelay=0; u.inv=u.stun=u.pois=0} continue}
@@ -1449,7 +1451,8 @@ function upd(dt){
  }
  if(onlineMatchCode&&me&&!watchingMatch&&performance.now()-onlineLastSend>100){
   onlineLastSend=performance.now();
-  rtdb.ref('rooms/'+onlineMatchCode+'/state/'+save.playerId).set({x:me.x,y:me.y,a:me.a,hp:me.hp,dead:me.dead,amm:me.amm,sup:me.sup,b:me.b,at:Date.now()}).catch(()=>{});
+  rtdb.ref('rooms/'+onlineMatchCode+'/state/'+save.playerId).set({x:me.x,y:me.y,a:me.a,hp:me.hp,dead:me.dead,resp:me.resp,amm:me.amm,sup:me.sup,gems:me.gems,shield:me.shield,b:me.b,at:Date.now()}).catch(()=>{});
+  if(save.playerId===onlineHostId)rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,at:Date.now()}).catch(()=>{});
  }
 
  if(watchingMatch)return;
@@ -1469,6 +1472,7 @@ function upd(dt){
  gems=gems.filter(g=>!g.t);
  for(const p of parts){p.x+=p.vx*dt; p.y+=p.vy*dt; p.z=Math.max(2,p.z+p.vz*dt); p.vz-=420*dt; p.l-=dt; p.m.position.set(p.x,p.z,p.y); if(p.l<=0)S.remove(p.m)} parts=parts.filter(p=>p.l>0);
  G=[0,0]; for(const u of U)if(!u.dead)G[u.team]+=u.gems;
+ if(onlineMatchCode&&!onlineAuthority)return;
  if(mode==='gem'){
   for(let t=0;t<2;t++){if(G[t]>=10){if(cdn[t]<0)cdn[t]=15;cdn[t]=Math.max(0,cdn[t]-dt)}else cdn[t]=-1}
   const expired=[0,1].filter(t=>cdn[t]===0);
@@ -1585,12 +1589,14 @@ try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landsc
 
 
 /* ONLINE MATCH SYNC */
-let onlineStateRef=null,onlineActionsRef=null,onlineWatchStatusRef=null,onlineLastSend=0,onlineMatchCode=null,watchingMatch=false;
+let onlineStateRef=null,onlineActionsRef=null,onlineWatchStatusRef=null,onlineWorldRef=null,onlineResultRef=null,onlineLastSend=0,onlineMatchCode=null,onlineHostId=null,watchingMatch=false;
 function stopOnlineSync(){
  if(onlineStateRef){onlineStateRef.off();onlineStateRef=null}
  if(onlineActionsRef){onlineActionsRef.off();onlineActionsRef=null}
  if(onlineWatchStatusRef){onlineWatchStatusRef.off();onlineWatchStatusRef=null}
- watchingMatch=false;onlineMatchCode=null;onlineLastSend=0;
+ if(onlineWorldRef){onlineWorldRef.off();onlineWorldRef=null}
+ if(onlineResultRef){onlineResultRef.off();onlineResultRef=null}
+ watchingMatch=false;onlineMatchCode=null;onlineHostId=null;onlineLastSend=0;
 }
 function onlineSendAction(type,angle,sup,td){
  if(!onlineMatchCode||!me)return;
@@ -1600,16 +1606,16 @@ function startRoomMatch(){
  if(!save.roomCode)return;
  rtdb.ref('rooms/'+save.roomCode).transaction(room=>{
   if(!room||room.host!==save.playerId||Object.keys(room.members||{}).length<2)return;
-  room.status='playing';room.mode=save.mode||'gem';room.state={};room.actions={};room.startedAt=Date.now();return room;
+  room.status='playing';room.mode='rush';room.state={};room.actions={};room.world={tm:90,rw:[0,0],at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
  }).then(res=>{if(!res.committed)alert('Нужно быть создателем комнаты и дождаться хотя бы одного друга')})
- .catch(()=>alert('Не удалось запустить онлайн-бой. Проверь Firebase Rules.'));
+ .catch(e=>{console.error(e);alert('Не удалось запустить онлайн-бой. Проверь Firebase Rules.')});
 }
 function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
  detachRoomListener();
  const members=Object.values(data.members).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  if(members.length<2)return;
- stopOnlineSync();clear();mode=data.mode||'gem';save.mode=mode;map();LBG.visible=false;BGI.visible=false;
+ stopOnlineSync();clear();mode='rush';save.mode=mode;map();LBG.visible=false;BGI.visible=false;
  me=null;U=[];
  members.forEach((p,i)=>{
   const id=p.id,team=i%2,b=BR[p.b]?p.b:'shelly';
@@ -1620,20 +1626,30 @@ function startOnlineMatch(data,spectator=false){
  });
  if(spectator)me=U[0];
  if(!me){alert('Твоего игрока нет в комнате');lobby();return}
- watchingMatch=!!spectator;
- tm=mode==='ko'||mode==='arena'?60:mode==='rush'||mode==='chase'||mode==='among'?90:mode==='solo'||mode==='duo'?180:150;
- mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];if(mode==='ball')newBall();
+ watchingMatch=!!spectator;onlineHostId=data.host||members[0].id;
+ tm=90;mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];
  st='play';lob.classList.add('off');md.classList.add('off');end.classList.add('off');
  onlineMatchCode=data.code;
  const root=rtdb.ref('rooms/'+data.code);
  onlineStateRef=root.child('state');
- if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();st='end';et.textContent=save.lang==='uk'?'Матч завершено':'Матч завершён';es.textContent=save.lang==='uk'?'Перегляд завершено.':'Просмотр завершён.';lob.classList.add('off');end.classList.remove('off')}})}
  onlineStateRef.on('value',snap=>{
   const states=snap.val()||{};
   for(const u of U){if(!u.remote)continue;const v=states[u.id];if(!v)continue;
-   u.x=v.x??u.x;u.y=v.y??u.y;u.a=v.a??u.a;u.hp=v.hp??u.hp;u.dead=v.dead??u.dead;u.amm=v.amm??u.amm;u.sup=v.sup??u.sup;
+   u.x=v.x??u.x;u.y=v.y??u.y;u.a=v.a??u.a;u.hp=v.hp??u.hp;u.dead=v.dead??u.dead;
+   u.amm=v.amm??u.amm;u.sup=v.sup??u.sup;u.resp=v.resp??u.resp;u.gems=v.gems??u.gems;
+   u.shield=v.shield??u.shield;u.b=BR[v.b]?v.b:u.b;
   }
  });
+ onlineWorldRef=root.child('world');
+ onlineWorldRef.on('value',snap=>{
+  const w=snap.val();if(!w||save.playerId===onlineHostId)return;
+  tm=Number.isFinite(w.tm)?w.tm:tm;rw=Array.isArray(w.rw)?w.rw:rw;
+ });
+ onlineResultRef=root.child('result');
+ onlineResultRef.on('value',snap=>{
+  const result=snap.val();if(result&&Number.isInteger(result.winner)&&st==='play')finish(result.winner,true);
+ });
+ if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();st='end';et.textContent=save.lang==='uk'?'Матч завершено':'Матч завершён';es.textContent=save.lang==='uk'?'Перегляд завершено.':'Просмотр завершён.';lob.classList.add('off');end.classList.remove('off')}})}
  onlineActionsRef=root.child('actions');
  onlineActionsRef.on('child_added',snap=>{
   const a=snap.val();if(!a||a.id===save.playerId)return;

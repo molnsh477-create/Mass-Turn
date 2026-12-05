@@ -1441,13 +1441,23 @@ function upd(dt){
  if(onlineAuthority)mt-=dt;
  if(onlineAuthority&&mode==='gem'&&mt<=0&&gems.length<20){mt=2.5; addGem(WW/2,WH/2,R(-110,110),R(-110,110),.6)}
  for(const u of U){
-  if(u.remote)continue;
-  if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt; if(u.resp<=0){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.sup=Math.max(u.sup||0,u.supOnDeath||0); u.supOnDeath=0; u.shield=0; u.healDelay=0; u.inv=u.stun=u.pois=0} continue}
-  u.amm=Math.min(3,u.amm+dt/1.2); u.cd-=dt;
-  if(u.inv>0)u.inv-=dt; if(u.pois>0){u.pois-=dt; hit(u,6*dt,u.ps||u); if(u.dead)continue}
-  if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt); else if(u.hp>0&&u.hp<u.mh){u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt)}
-  if(u.stun>0){u.stun-=dt; continue}
-  if(u.remote){/* position and combat state arrive through Firebase */}else if(u.hum)human(u,dt);else ai(u,dt,tt);
+  if(u.remote){
+   // The host simulates health, healing, poison and respawns for remote players.
+   if(onlineMatchCode&&save.playerId===onlineHostId){
+    if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
+    u.amm=Math.min(3,u.amm+dt/1.2);if(u.inv>0)u.inv-=dt;
+    if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
+    if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
+    if(u.stun>0){u.stun-=dt;continue}
+   }
+   continue;
+  }
+  if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
+  u.amm=Math.min(3,u.amm+dt/1.2);u.cd-=dt;
+  if(u.inv>0)u.inv-=dt;if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
+  if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
+  if(u.stun>0){u.stun-=dt;continue}
+  if(u.hum)human(u,dt);else ai(u,dt,tt);
  }
  if(onlineMatchCode&&me&&!watchingMatch&&performance.now()-onlineLastSend>100){
   onlineLastSend=performance.now();

@@ -258,6 +258,22 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 .club-member{min-height:48px}.club-rank{width:22px;text-align:center;color:#ffe16a}.club-member-av{font-size:25px}.club-member strong{font-size:13px;white-space:nowrap}.club-kick{background:#b52b3c!important}.club-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.club-info-grid>div{display:flex;flex-direction:column;gap:3px;text-align:center;padding:10px;background:#17264a;border-radius:9px;font-size:19px}.club-info-grid b{font-size:18px;color:#ffe16a}.club-info-grid small{font:11px Arial,sans-serif;color:#c4d0eb}.club-back{background:#253c6d!important;font-size:14px!important}
 .mp-quest{display:flex;align-items:center;gap:10px;background:#1b2850;border:2px solid #6178ad;border-radius:10px;padding:10px;margin:7px 0;font:13px Arial,sans-serif}.mp-quest>span{font-size:27px}.mp-quest>div{flex:1;min-width:0}.mp-quest small{color:#d9dff5}.mp-quest button{font-size:11px!important;padding:7px!important}.mp-qbar{height:8px;background:#10102d;border-radius:8px;overflow:hidden;margin:5px 0}.mp-qbar i{display:block;height:100%;background:linear-gradient(90deg,#4de08c,#d9f45c)}
 @media(max-aspect-ratio:1/1){.club-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important}.club-list,.club-member-list{max-height:42dvh}.club-chat{height:38dvh}.club-card button{font-size:11px!important;padding:6px!important}.club-info small{font-size:10px}}
+
+/* MASS PASS horizontal reward road */
+#mpScroll{display:flex;flex-flow:row nowrap;align-items:stretch;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#ffc928 #17183d;padding:12px 14px 18px;touch-action:pan-x pan-y}
+#mpScroll .mp-lanes{display:none}
+#mpScroll .mp-tier{flex:0 0 164px;min-width:164px;display:grid;grid-template-columns:1fr;grid-template-rows:34px minmax(112px,1fr) minmax(112px,1fr);gap:8px;margin:0;scroll-snap-align:center}
+#mpScroll .mp-tier-num{font-size:21px;min-height:30px}
+#mpScroll .mp-reward{min-height:112px;padding:8px 5px}
+#mpScroll .mp-reward:not(.prem)::before{content:'БЕСПЛАТНО';font:900 9px Arial,sans-serif;color:#a8f6c3;letter-spacing:.5px}
+#mpScroll .mp-reward.prem::before{content:'PREMIUM';font:900 9px Arial,sans-serif;color:#ffe17a;letter-spacing:.5px}
+#mpScroll .mp-foot{flex:0 0 100%;min-width:100%;align-self:center}
+@media(max-aspect-ratio:1/1){
+ #mpScroll{padding:10px 10px calc(18px + env(safe-area-inset-bottom,0px));gap:8px}
+ #mpScroll .mp-tier{flex-basis:142px;min-width:142px;grid-template-rows:30px minmax(104px,1fr) minmax(104px,1fr)}
+ #mpScroll .mp-reward{min-height:104px}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

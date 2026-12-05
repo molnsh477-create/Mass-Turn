@@ -330,6 +330,7 @@ const makeShortCode=(n=6)=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const b=n
 if(!save.publicId){save.publicId=makeShortCode(6);try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}}
 if(save.roomCode&&!/^MT[A-Z0-9]{4}$/.test(save.roomCode))save.roomCode=null;
 if(!save.lang)save.lang='ru';
+if(save.mode==='solo')save.mode='gem';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
 const RARITY={rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
@@ -552,13 +553,12 @@ const MODES={
  chase:{n:'Клубный погонь',d:'победи и получи МЕГАБОКС!'},
  arena:{n:'Арена',d:'3×3 на выживание'},
  among:{n:'Among Us',d:'космический отсек — саботаж или выживание'},
- solo:{n:'Соло ШД',d:'10 бойцов · каждый сам за себя · последний выживший'},
- duo:{n:'Дуо ШД',d:'5 команд по 2 бойца · побеждает последняя команда'}
+  duo:{n:'Дуо ШД',d:'5 команд по 2 бойца · побеждает последняя команда'}
 };
 const MI={
  gem:['💎','Кристальная шахта'], ko:['⚔️','Каменный круг'], ball:['⚽','Воксельный стадион'],
  rush:['🎲','Хаотичный остров'], chase:['🎁','Клубный полигон'], arena:['⚔️','Колизей'], among:['🚀','Космический отсек'],
- solo:['☠️','Остров выживания'], duo:['👥','Остров выживания']
+ duo:['👥','Остров выживания']
 };
 
 function setMB(){
@@ -1135,7 +1135,7 @@ function openMassPass(tab){
 }
 
 /* --- РЕЖИМЫ --- */
-const mTime=k=>k=='solo'||k=='duo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
+const mTime=k=>k=='duo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
 function modes(){
  modal('Режимы','<div class="gr">'+Object.keys(MODES).map(k=>`<div class="cd${save.mode==k?' sel':''}" onclick="setMode('${k}')"><i style="font-size:34px;font-style:normal">${MI[k][0]}</i><b>${MODES[k].n}</b><small>${MODES[k].d}</small><span style="font-size:13px;color:#bbb">${k==='solo'?'10 игроков':k==='duo'?'5 дуо-команд':'3×3'} · ⏱ ${mTime(k)}<br>🗺 ${MI[k][1]}</span>${save.mode==k?'<span class="ok">✓ Выбран</span>':''}</div>`).join('')+'</div><button onclick="setMode(save.mode,1)">▶ ИГРАТЬ</button>');
 }
@@ -1157,7 +1157,7 @@ function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&i
 
 
 
-const closeB='<button class="alt" onclick="md.classList.add(\'off\')">Закрыть</button>';
+const closeB='<button class="alt" onclick="md.classList.add(\'off\')">'+(save.lang==='uk'?'Закрити':save.lang==='en'?'Close':save.lang==='tr'?'Kapat':'Закрыть')+'</button>';
 function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</div>`; md.classList.remove('off'); tr.textContent=tr2.textContent=save.tr; co.textContent=save.co}
 
 
@@ -1217,7 +1217,7 @@ function triggerBoxOpening(){
   <h3 style="color:#ffc928;font-size:30px;text-shadow:0 3px 0 #2a1560">🎉 НАГРАДЫ! 🎉</h3>
   <div style="font-size:60px;margin:8px 0;animation:dropAnim .8s ease">📦</div>
   ${rewardText}
-  <button class="alt" style="background:#ffc928;color:#2a1560;border-color:#2a1560;font-size:20px;padding:7px 28px;margin-top:8px" onclick="md.classList.add('off');co.textContent=save.co">Забрать</button>
+  <button class="alt" style="background:#ffc928;color:#2a1560;border-color:#2a1560;font-size:20px;padding:7px 28px;margin-top:8px" onclick="afterBoxClaim();co.textContent=save.co">${save.lang==='uk'?'Забрати':save.lang==='en'?'Claim':save.lang==='tr'?'Al':'Забрать'}</button>
  </div>`;
 }
 
@@ -1232,13 +1232,14 @@ function heroes(){
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
 function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 20 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}
 const UI_LANG={
- ru:{shop:'МАГАЗИН',heroes:'БОЙЦЫ',news:'НОВОСТИ',club:'КЛУБ',friends:'ДРУЗЬЯ',room:'КОМНАТА',camera:'КАМЕРА',play:'ИГРАТЬ',settings:'Настройки',language:'Язык',friendTabs:['Друзья','Запросы','Добавить по ID'],room:'Комната',players:'Игроки',empty:'Свободное место',waiting:'Ожидание игрока',invite:'Позвать',join:'Войти',copy:'Скопировать код',addTwo:'Отправить 2 запроса'},
+ ru:{shop:'МАГАЗИН',heroes:'БОЙЦЫ',news:'НОВОСТИ',club:'КЛУБ',friends:'ДРУЗЬЯ',room:'КОМНАТА',camera:'КАМЕРА',play:'ИГРАТЬ',settings:'Настройки',language:'Язык',watch:'Посмотреть матч',friendTabs:['Друзья','Запросы','Добавить по ID'],room:'Комната',players:'Игроки',empty:'Свободное место',waiting:'Ожидание игрока',invite:'Позвать',join:'Войти',copy:'Скопировать код',addTwo:'Отправить 2 запроса'},
+ uk:{shop:'МАГАЗИН',heroes:'БІЙЦІ',news:'НОВИНИ',club:'КЛУБ',friends:'ДРУЗІ',room:'КІМНАТА',camera:'КАМЕРА',play:'ГРАТИ',settings:'Налаштування',language:'Мова',watch:'Переглянути матч',friendTabs:['Друзі','Запити','Додати за ID'],room:'Кімната',players:'Гравці',empty:'Вільне місце',waiting:'Очікування гравця',invite:'Запросити',join:'Увійти',copy:'Скопіювати код',addTwo:'Надіслати 2 запити'},
  en:{shop:'SHOP',heroes:'HEROES',news:'NEWS',club:'CLUB',friends:'FRIENDS',room:'ROOM',camera:'CAMERA',play:'PLAY',settings:'Settings',language:'Language',friendTabs:['Friends','Requests','Add by ID'],room:'Room',players:'Players',empty:'Open slot',waiting:'Waiting for player',invite:'Invite',join:'Join',copy:'Copy room code',addTwo:'Send 2 requests'},
  tr:{shop:'MAĞAZA',heroes:'KAHRAMANLAR',news:'HABERLER',club:'KULÜP',friends:'ARKADAŞLAR',room:'ODA',camera:'KAMERA',play:'OYNA',settings:'Ayarlar',language:'Dil',friendTabs:['Arkadaşlar','İstekler','ID ile ekle'],room:'Oda',players:'Oyuncular',empty:'Boş yer',waiting:'Oyuncu bekleniyor',invite:'Davet et',join:'Katıl',copy:'Oda kodunu kopyala',addTwo:'2 istek gönder'}
 };
 function applyLanguage(){const t=UI_LANG[save.lang]||UI_LANG.ru;const set=(id,txt)=>{const e=document.getElementById(id);if(e){const icon=e.querySelector('i');e.innerHTML=(icon?icon.outerHTML:'')+txt+(id==='navHeroes'?'<em id="heroCountBadge">'+Object.keys(BR).length+'</em>':id==='navFriends'?'<em id="frBadge">'+(save.reqs?.length||0)+'</em>':'')}};set('navShop',t.shop);set('navHeroes',t.heroes);set('navNews',t.news);set('navClub',t.club);set('navFriends',t.friends);set('navRoom',t.room);set('navCamera',t.camera);const p=document.getElementById('play');if(p)p.textContent=t.play;document.documentElement.lang=save.lang||'ru'}
 function setLanguage(v){save.lang=v;sv();applyLanguage();menu()}
-function menu(){const t=UI_LANG[save.lang]||UI_LANG.ru;const langs=[['ru','Русский'],['en','English'],['tr','Türkçe']];modal(t.settings,`<div class="it" style="flex-direction:column;align-items:stretch"><b>${t.language}</b><select class="langSelect" onchange="setLanguage(this.value)">${langs.map(([v,n])=>`<option value="${v}" ${save.lang===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="it"><div>${save.lang==='en'?'Reset progress':save.lang==='tr'?'İlerlemeyi sıfırla':'Сбросить прогресс'}<small>${save.lang==='en'?'coins, trophies, heroes, club':save.lang==='tr'?'altın, kupa, kahramanlar, kulüp':'монеты, трофеи, бойцы, клуб'}</small></div><button onclick="try{localStorage.removeItem('mass_turn_u')}catch(e){}location.reload()">${save.lang==='en'?'Reset':save.lang==='tr'?'Sıfırla':'Сброс'}</button></div>`)}
+function menu(){const t=UI_LANG[save.lang]||UI_LANG.ru;const langs=[['ru','Русский'],['uk','Українська'],['en','English'],['tr','Türkçe']];modal(t.settings,`<div class="it" style="flex-direction:column;align-items:stretch"><b>${t.language}</b><select class="langSelect" onchange="setLanguage(this.value)">${langs.map(([v,n])=>`<option value="${v}" ${save.lang===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="it"><div>${save.lang==='en'?'Reset progress':save.lang==='tr'?'İlerlemeyi sıfırla':'Сбросить прогресс'}<small>${save.lang==='en'?'coins, trophies, heroes, club':save.lang==='tr'?'altın, kupa, kahramanlar, kulüp':'монеты, трофеи, бойцы, клуб'}</small></div><button onclick="try{localStorage.removeItem('mass_turn_u')}catch(e){}location.reload()">${save.lang==='en'?'Reset':save.lang==='tr'?'Sıfırla':'Сброс'}</button></div>`)}
 
 /* ========== CONTROLS ========== */
 const KK=()=>W<H?Math.max(.85,Math.min(W,H)/450):Math.max(.8,Math.min(W,H)/620);
@@ -1444,11 +1445,12 @@ function upd(dt){
   if(u.stun>0){u.stun-=dt; continue}
   if(u.remote){/* position and combat state arrive through Firebase */}else if(u.hum)human(u,dt);else ai(u,dt,tt);
  }
- if(onlineMatchCode&&me&&performance.now()-onlineLastSend>100){
+ if(onlineMatchCode&&me&&!watchingMatch&&performance.now()-onlineLastSend>100){
   onlineLastSend=performance.now();
   rtdb.ref('rooms/'+onlineMatchCode+'/state/'+save.playerId).set({x:me.x,y:me.y,a:me.a,hp:me.hp,dead:me.dead,amm:me.amm,sup:me.sup,b:me.b,at:Date.now()}).catch(()=>{});
  }
 
+ if(watchingMatch)return;
  for(const b of bul){
   b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt;
   for(const o of obs)if(b.x>o.x&&b.x<o.x+(o.w||T)&&b.y>o.y&&b.y<o.y+(o.h||T))b.l=0;
@@ -1481,7 +1483,7 @@ function upd(dt){
 function render(){
  const tt=performance.now()/1000;
  for(const u of U){
-  const show=!u.dead&&(u.team==0||vis(u,me)); u.g.visible=u.bar.visible=show;
+  const show=!u.dead&&(watchingMatch||u.team==0||vis(u,me)); u.g.visible=u.bar.visible=show;
   u.g.position.set(u.x,0,u.y); u.g.rotation.y=Math.PI/2-u.a;
   u.bar.position.set(u.x,88,u.y); u.bar.quaternion.copy(CM.quaternion); u.fg.scale.x=Math.max(.001,u.hp/u.mh);
   const mvd=Math.hypot(u.x-(u.px==null?u.x:u.px),u.y-(u.py==null?u.y:u.py)); u.px=u.x; u.py=u.y; u.ph=(u.ph||0)+mvd*.14;
@@ -1542,6 +1544,7 @@ function hud(){
  }
  HX.restore();
 
+ if(watchingMatch){HX.save();HX.font='18px sans-serif';HX.textAlign='center';HX.fillStyle='#fff';HX.fillText(save.lang==='uk'?'ПЕРЕГЛЯД МАТЧУ':save.lang==='en'?'SPECTATING':'ПРОСМОТР МАТЧА',W/2,H-24);HX.restore();return}
  /* touch buttons */
  {
   const b=btn(), a=b.a, q=b.s, rd=me.sup>=100; HX.textAlign='center'; HX.globalAlpha=.92;
@@ -1580,11 +1583,12 @@ try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landsc
 
 
 /* ONLINE MATCH SYNC */
-let onlineStateRef=null,onlineActionsRef=null,onlineLastSend=0,onlineMatchCode=null;
+let onlineStateRef=null,onlineActionsRef=null,onlineWatchStatusRef=null,onlineLastSend=0,onlineMatchCode=null,watchingMatch=false;
 function stopOnlineSync(){
  if(onlineStateRef){onlineStateRef.off();onlineStateRef=null}
  if(onlineActionsRef){onlineActionsRef.off();onlineActionsRef=null}
- onlineMatchCode=null;onlineLastSend=0;
+ if(onlineWatchStatusRef){onlineWatchStatusRef.off();onlineWatchStatusRef=null}
+ watchingMatch=false;onlineMatchCode=null;onlineLastSend=0;
 }
 function onlineSendAction(type,angle,sup,td){
  if(!onlineMatchCode||!me)return;
@@ -1598,7 +1602,7 @@ function startRoomMatch(){
  }).then(res=>{if(!res.committed)alert('Нужно быть создателем комнаты и дождаться хотя бы одного друга')})
  .catch(()=>alert('Не удалось запустить онлайн-бой. Проверь Firebase Rules.'));
 }
-function startOnlineMatch(data){
+function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
  detachRoomListener();
  const members=Object.values(data.members).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
@@ -1608,17 +1612,20 @@ function startOnlineMatch(data){
  members.forEach((p,i)=>{
   const id=p.id,team=i%2,b=BR[p.b]?p.b:'shelly';
   const u=mk(team,b,id===save.playerId,i);
-  u.id=id;u.remote=id!==save.playerId;u.name=p.name||'Player';u.publicId=p.publicId||'';
-  if(id===save.playerId)me=u;
+  u.id=id;u.remote=spectator||id!==save.playerId;u.name=p.name||'Player';u.publicId=p.publicId||'';
+  if(!spectator&&id===save.playerId)me=u;
   U.push(u);
  });
+ if(spectator)me=U[0];
  if(!me){alert('Твоего игрока нет в комнате');lobby();return}
+ watchingMatch=!!spectator;
  tm=mode==='ko'||mode==='arena'?60:mode==='rush'||mode==='chase'||mode==='among'?90:mode==='solo'||mode==='duo'?180:150;
  mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];if(mode==='ball')newBall();
  st='play';lob.classList.add('off');md.classList.add('off');end.classList.add('off');
  onlineMatchCode=data.code;
  const root=rtdb.ref('rooms/'+data.code);
  onlineStateRef=root.child('state');
+ if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();modal(save.lang==='uk'?'Матч завершено':'Матч завершён','<div class="nw">'+(save.lang==='uk'?'Цей матч уже завершився.':'Этот матч уже завершился.')+'</div>')}})}
  onlineStateRef.on('value',snap=>{
   const states=snap.val()||{};
   for(const u of U){if(!u.remote)continue;const v=states[u.id];if(!v)continue;
@@ -1743,6 +1750,19 @@ async function leaveRoom(){
  detachRoomListener();save.roomCode=null;save.roomHost=false;sv();rooms();
 }
 function copyRoomCode(){copyText(save.roomCode||'','Код комнаты скопирован!')}
+async function watchMatches(){
+ if(!window.rtdb||!navigator.onLine){modal('👁 '+(save.lang==='uk'?'Перегляд матчів':'Посмотреть матч'),'<div class="nw">Для перегляду потрібне підключення до інтернету.</div>');return}
+ modal('👁 '+(save.lang==='uk'?'Активні матчі':'Активные матчи'),'<div class="nw">'+(save.lang==='uk'?'Шукаємо матчі…':'Ищем активные матчи…')+'</div>');
+ try{
+  const snap=await rtdb.ref('rooms').orderByChild('status').equalTo('playing').limitToLast(20).once('value');
+  const rows=[];snap.forEach(x=>{const v=x.val();if(v&&v.members&&Object.keys(v.members).length>=2)rows.push({code:x.key,...v})});
+  const html=rows.map(v=>`<div class="it"><div><b>${esc(v.code)}</b><small>${esc(MODES[v.mode]?.n||v.mode||'Матч')} · ${Object.keys(v.members).length}/4 ${save.lang==='uk'?'гравців':'игрока'}</small></div><button onclick="watchRoom('${esc(v.code)}')">${save.lang==='uk'?'Дивитися':'Смотреть'}</button></div>`).join('')||'<div class="nw">'+(save.lang==='uk'?'Зараз немає активних матчів.':'Сейчас нет активных матчей.')+'</div>';
+  modal(save.lang==='uk'?'👁 Активні матчі':'👁 Активные матчи',html+'<button class="alt" onclick="watchMatches()">'+(save.lang==='uk'?'Оновити':'Обновить')+'</button>');
+ }catch(e){console.error(e);modal('👁 '+(save.lang==='uk'?'Активні матчі':'Активные матчи'),'<div class="nw">Не удалось загрузить матчи. Проверь Firebase Rules для rooms.</div>')}
+}
+async function watchRoom(code){
+ try{const snap=await rtdb.ref('rooms/'+code).once('value'),data=snap.val();if(!data||data.status!=='playing'){alert('Матч уже завершился или недоступен.');watchMatches();return}data.code=code;startOnlineMatch(data,true)}catch(e){console.error(e);alert('Не удалось открыть матч. Проверь доступ к rooms в Firebase Rules.')}
+}
 
 
 async function acceptFriend(id){

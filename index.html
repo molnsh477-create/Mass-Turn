@@ -259,19 +259,31 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 .mp-quest{display:flex;align-items:center;gap:10px;background:#1b2850;border:2px solid #6178ad;border-radius:10px;padding:10px;margin:7px 0;font:13px Arial,sans-serif}.mp-quest>span{font-size:27px}.mp-quest>div{flex:1;min-width:0}.mp-quest small{color:#d9dff5}.mp-quest button{font-size:11px!important;padding:7px!important}.mp-qbar{height:8px;background:#10102d;border-radius:8px;overflow:hidden;margin:5px 0}.mp-qbar i{display:block;height:100%;background:linear-gradient(90deg,#4de08c,#d9f45c)}
 @media(max-aspect-ratio:1/1){.club-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))!important}.club-list,.club-member-list{max-height:42dvh}.club-chat{height:38dvh}.club-card button{font-size:11px!important;padding:6px!important}.club-info small{font-size:10px}}
 
-/* MASS PASS horizontal reward road */
-#mpScroll{display:flex;flex-flow:row nowrap;align-items:stretch;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#ffc928 #17183d;padding:12px 14px 18px;touch-action:pan-x pan-y}
-#mpScroll .mp-lanes{display:none}
-#mpScroll .mp-tier{flex:0 0 164px;min-width:164px;display:grid;grid-template-columns:1fr;grid-template-rows:34px minmax(112px,1fr) minmax(112px,1fr);gap:8px;margin:0;scroll-snap-align:center}
-#mpScroll .mp-tier-num{font-size:21px;min-height:30px}
-#mpScroll .mp-reward{min-height:112px;padding:8px 5px}
-#mpScroll .mp-reward:not(.prem)::before{content:'БЕСПЛАТНО';font:900 9px Arial,sans-serif;color:#a8f6c3;letter-spacing:.5px}
-#mpScroll .mp-reward.prem::before{content:'PREMIUM';font:900 9px Arial,sans-serif;color:#ffe17a;letter-spacing:.5px}
-#mpScroll .mp-foot{flex:0 0 100%;min-width:100%;align-self:center}
+/* MASS PASS: horizontal progression road (levels left to right) */
+#md .mp-panel #mpScroll{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:stretch;gap:10px;width:100%;min-height:0;flex:1 1 auto;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ scroll-snap-type:x mandatory;scrollbar-width:thin;
+ scrollbar-color:#ffc928 #17183d;padding:12px 14px 18px;
+ touch-action:pan-x;overscroll-behavior-x:contain;
+}
+#md .mp-panel #mpScroll>.mp-lanes{display:none!important}
+#md .mp-panel #mpScroll>.mp-tier{
+ flex:0 0 164px!important;width:164px;min-width:164px;max-width:164px;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:34px minmax(112px,1fr) minmax(112px,1fr)!important;
+ gap:8px;margin:0;scroll-snap-align:start;box-sizing:border-box;
+}
+#md .mp-panel #mpScroll>.mp-tier>.mp-tier-num{font-size:21px;min-height:30px}
+#md .mp-panel #mpScroll>.mp-tier>.mp-reward{min-height:112px;padding:8px 5px;box-sizing:border-box}
+#md .mp-panel #mpScroll>.mp-tier>.mp-reward:not(.prem)::before{content:'БЕСПЛАТНО';font:900 9px Arial,sans-serif;color:#a8f6c3;letter-spacing:.5px}
+#md .mp-panel #mpScroll>.mp-tier>.mp-reward.prem::before{content:'PREMIUM';font:900 9px Arial,sans-serif;color:#ffe17a;letter-spacing:.5px}
+#md .mp-panel #mpScroll>.mp-foot{flex:0 0 100%;min-width:100%;align-self:center}
 @media(max-aspect-ratio:1/1){
- #mpScroll{padding:10px 10px calc(18px + env(safe-area-inset-bottom,0px));gap:8px}
- #mpScroll .mp-tier{flex-basis:142px;min-width:142px;grid-template-rows:30px minmax(104px,1fr) minmax(104px,1fr)}
- #mpScroll .mp-reward{min-height:104px}
+ #md .mp-panel #mpScroll{padding:10px 10px calc(18px + env(safe-area-inset-bottom,0px));gap:8px}
+ #md .mp-panel #mpScroll>.mp-tier{flex-basis:142px!important;width:142px;min-width:142px;max-width:142px;grid-template-rows:30px minmax(104px,1fr) minmax(104px,1fr)!important}
+ #md .mp-panel #mpScroll>.mp-tier>.mp-reward{min-height:104px}
 }
 
 </style>
@@ -1114,7 +1126,7 @@ function openMassPass(tab){
  '<div class="mp-actions"><button class="'+(tab==='rewards'?'':'alt')+'" onclick="openMassPass(\'rewards\')">🎁 НАГРАДЫ ('+ready+')</button><button class="'+(tab==='quests'?'':'alt')+'" onclick="openMassPass(\'quests\')">📋 ЗАДАНИЯ</button></div>'+
  (tab==='quests'?'<div class="mp-scroll"><div class="mp-lane free">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</div>'+quests+'</div>':'<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ ('+ready+')</button>'+(save.passPrem?'<button class="alt" disabled>👑 PREMIUM АКТИВЕН</button>':'<button class="alt" onclick="mpBuy()">👑 PREMIUM · 500 🪙</button>')+'</div><div class="mp-scroll" id="mpScroll"><div class="mp-lanes"><div class="mp-lane free">🎁 БЕСПЛАТНЫЙ ПУТЬ</div><div class="mp-lane premium">👑 PREMIUM ПУТЬ</div></div>'+tiers+'<div class="mp-foot">Играй, выполняй задания, получай XP и забирай награды сезона.</div></div>');
  md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;
- setTimeout(()=>{const e=document.getElementById('mp-tier-'+Math.min(L,MP_MAX)),sc=document.getElementById('mpScroll');if(e&&sc){const top=e.offsetTop-sc.offsetTop;sc.scrollTop=Math.max(0,top-sc.clientHeight*.35)}},80);
+ setTimeout(()=>{const e=document.getElementById('mp-tier-'+Math.min(L,MP_MAX)),sc=document.getElementById('mpScroll');if(e&&sc){sc.scrollLeft=Math.max(0,e.offsetLeft-sc.offsetLeft-sc.clientWidth*.35)}},120);
 }
 
 /* --- РЕЖИМЫ --- */

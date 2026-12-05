@@ -1385,8 +1385,8 @@ function human(u,dt){
   else if(p.a==='auto'){const aa=autoAim(); r={a:aa.a,td:aa.td}}
   else if(p.a==='t') r={a:Math.atan2(p.v.vy,p.v.vx),td:Math.max(40,p.v.m*B.rg)};
   else r={a:u.a,td:B.rg};
-  if(p.k==='a'){if(u.amm>=1&&u.cd<=0) shoot(u,r.a,r.td)}
-  else if(u.sup>=100) ultra(u,r.a,r.td);
+  if(p.k==='a'){if(u.cd<=0&&(u.amm>=1||(mode==='ball'&&ball&&ball.carrier===u)))shoot(u,r.a,r.td)}
+  else if(u.sup>=100)ultra(u,r.a,r.td);
  }
 }
 

@@ -1741,7 +1741,7 @@ async function createRoom(){
  }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }
 async function joinRoomCode(rawCode,fromInvite=false){
- const raw=String(rawCode||'').trim().toUpperCase().replace(/\\s+/g,'');
+ const raw=String(rawCode||'').trim().toUpperCase().replace(/\s+/g,'');
  if(!/^MT-?[A-Z0-9]{4,5}$/.test(raw)){alert('Неверный формат кода. Пример: MT7K2P');return false}
  const candidates=[...new Set([raw,raw.replace(/^MT-/,'MT')])];
  let found=false,lastReason='notfound';

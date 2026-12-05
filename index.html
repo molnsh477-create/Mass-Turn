@@ -863,7 +863,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function copyText(v,msg){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>alert(msg||'Скопировано')).catch(()=>prompt('Скопируй:',v));else prompt('Скопируй:',v)}
 function copyPlayerId(){copyText(save.playerId,'ID скопирован!')}
 function publishMyProfile(){
- if(!window.rtdb)return;
+ if(!rtdb)return;
  rtdb.ref('players/'+save.playerId).update({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',updatedAt:Date.now()}).catch(e=>console.warn('Firebase profile:',e));
 }
 function finishFirstProfile(){const el=document.getElementById('firstPlayerName');const n=(el?.value||'').trim().replace(/[<>]/g,'').slice(0,14);if(n.length<2){alert('Введи имя минимум из 2 символов');return}save.name=n;save.profileReady=true;sv();publishMyProfile();setLH();document.getElementById('profileGate').classList.add('off')}
@@ -1736,7 +1736,7 @@ function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save
 function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}}
 async function createRoom(){
  try{
-  if(!window.rtdb){alert('Firebase не загрузился. Проверь подключение и перезапусти игру.');return}
+  if(!rtdb){alert('Firebase SDK не загрузился. Проверь, не блокирует ли браузер загрузку Firebase.');return}
   detachRoomListener();let code='',ref=null,created=false;
   for(let attempt=0;attempt<5&&!created;attempt++){
    code=roomCodeNew();ref=rtdb.ref('rooms/'+code);
@@ -1753,7 +1753,7 @@ async function createRoom(){
 async function joinRoom(){
  const c=(document.getElementById('joinRoomIn')?.value||'').trim().toUpperCase();
  if(!/^MT[A-Z0-9]{4}$/.test(c)){alert('Код должен состоять из MT и 4 символов, например MT7K2P.');return}
- if(!window.rtdb){alert('Firebase не загрузился. Проверь подключение и перезапусти игру.');return}
+ if(!rtdb){alert('Firebase SDK не загрузился. Проверь, не блокирует ли браузер загрузку Firebase.');return}
  try{
   const ref=rtdb.ref('rooms/'+c),res=await ref.transaction(room=>{
    if(!room||room.status!=='waiting')return;
@@ -1802,7 +1802,7 @@ async function leaveRoom(){
 }
 function copyRoomCode(){copyText(save.roomCode||'','Код комнаты скопирован!')}
 async function watchMatches(){
- if(!window.rtdb||!navigator.onLine){modal('👁 '+(save.lang==='uk'?'Перегляд матчів':'Посмотреть матч'),'<div class="nw">Для перегляду потрібне підключення до інтернету.</div>');return}
+ if(!rtdb){modal('👁 '+(save.lang==='uk'?'Перегляд матчів':'Посмотреть матч'),'<div class="nw">Для перегляду потрібне підключення до інтернету.</div>');return}
  modal('👁 '+(save.lang==='uk'?'Активні матчі':'Активные матчи'),'<div class="nw">'+(save.lang==='uk'?'Шукаємо матчі…':'Ищем активные матчи…')+'</div>');
  try{
   const snap=await rtdb.ref('rooms').orderByChild('status').equalTo('playing').limitToLast(20).once('value');

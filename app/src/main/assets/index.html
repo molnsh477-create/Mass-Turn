@@ -1735,8 +1735,6 @@ async function createRoom(){
    created=!!res.committed;
   }
   if(!created)throw new Error('Не удалось подобрать свободный код. Попробуй ещё раз.');
-  // При обрыве связи удаляем только запись создателя, но сохраняем саму комнату.
-  await ref.child('members/'+save.playerId).onDisconnect().remove();
   save.roomCode=code;save.roomHost=true;sv();rooms();
  }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }

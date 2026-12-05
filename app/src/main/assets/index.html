@@ -1451,8 +1451,15 @@ function upd(dt){
  }
  if(onlineMatchCode&&me&&!watchingMatch&&performance.now()-onlineLastSend>100){
   onlineLastSend=performance.now();
-  rtdb.ref('rooms/'+onlineMatchCode+'/state/'+save.playerId).set({x:me.x,y:me.y,a:me.a,hp:me.hp,dead:me.dead,resp:me.resp,amm:me.amm,sup:me.sup,gems:me.gems,shield:me.shield,b:me.b,at:Date.now()}).catch(()=>{});
-  if(save.playerId===onlineHostId)rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,at:Date.now()}).catch(()=>{});
+  // Each player sends movement only. The host alone publishes health, ammo,
+  // respawns, score and the timer for every participant.
+  rtdb.ref('rooms/'+onlineMatchCode+'/input/'+save.playerId).set({x:me.x,y:me.y,a:me.a,at:Date.now()}).catch(()=>{});
+  if(save.playerId===onlineHostId){
+   const snapshot={};
+   for(const u of U)snapshot[u.id]={x:u.x,y:u.y,a:u.a,hp:u.hp,dead:u.dead,resp:u.resp,amm:u.amm,sup:u.sup,gems:u.gems,shield:u.shield,b:u.b,at:Date.now()};
+   rtdb.ref('rooms/'+onlineMatchCode+'/state').update(snapshot).catch(()=>{});
+   rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,at:Date.now()}).catch(()=>{});
+  }
  }
 
  if(watchingMatch)return;
@@ -1589,9 +1596,10 @@ try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landsc
 
 
 /* ONLINE MATCH SYNC */
-let onlineStateRef=null,onlineActionsRef=null,onlineWatchStatusRef=null,onlineWorldRef=null,onlineResultRef=null,onlineLastSend=0,onlineMatchCode=null,onlineHostId=null,watchingMatch=false;
+let onlineStateRef=null,onlineInputRef=null,onlineActionsRef=null,onlineWatchStatusRef=null,onlineWorldRef=null,onlineResultRef=null,onlineLastSend=0,onlineMatchCode=null,onlineHostId=null,watchingMatch=false;
 function stopOnlineSync(){
  if(onlineStateRef){onlineStateRef.off();onlineStateRef=null}
+ if(onlineInputRef){onlineInputRef.off();onlineInputRef=null}
  if(onlineActionsRef){onlineActionsRef.off();onlineActionsRef=null}
  if(onlineWatchStatusRef){onlineWatchStatusRef.off();onlineWatchStatusRef=null}
  if(onlineWorldRef){onlineWorldRef.off();onlineWorldRef=null}
@@ -1640,6 +1648,17 @@ function startOnlineMatch(data,spectator=false){
    u.shield=v.shield??u.shield;u.b=BR[v.b]?v.b:u.b;
   }
  });
+ // The host accepts only movement/aim input from peers. Health and combat state
+ // are published by the host, so clients cannot overwrite damage or respawns.
+ if(save.playerId===onlineHostId){
+  onlineInputRef=root.child('input');
+  onlineInputRef.on('value',snap=>{
+   const inputs=snap.val()||{};
+   for(const u of U){if(u.id===save.playerId)continue;const v=inputs[u.id];if(!v)continue;
+    u.x=v.x??u.x;u.y=v.y??u.y;u.a=v.a??u.a;
+   }
+  });
+ }
  onlineWorldRef=root.child('world');
  onlineWorldRef.on('value',snap=>{
   const w=snap.val();if(!w||save.playerId===onlineHostId)return;
@@ -1652,9 +1671,13 @@ function startOnlineMatch(data,spectator=false){
  if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();st='end';et.textContent=save.lang==='uk'?'Матч завершено':'Матч завершён';es.textContent=save.lang==='uk'?'Перегляд завершено.':'Просмотр завершён.';lob.classList.add('off');end.classList.remove('off')}})}
  onlineActionsRef=root.child('actions');
  onlineActionsRef.on('child_added',snap=>{
-  const a=snap.val();if(!a||a.id===save.playerId)return;
+  const a=snap.val();if(!a||a.id===save.playerId||watchingMatch)return;
   const u=U.find(x=>x.id===a.id);if(!u)return;
-  if(a.type==='shot'){u.a=a.angle??u.a;if(a.sup)u.sup=0;else u.amm=Math.max(0,u.amm-1);fire(u,u.a,!!a.sup,a.td)}
+  if(a.type==='shot'){
+   u.a=a.angle??u.a;if(a.sup)u.sup=0;else u.amm=Math.max(0,u.amm-1);
+   // Everyone renders the shot; only the host's simulation is authoritative.
+   fire(u,u.a,!!a.sup,a.td);
+  }
  });
 }
 

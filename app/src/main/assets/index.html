@@ -1627,7 +1627,7 @@ function startOnlineMatch(data,spectator=false){
  onlineMatchCode=data.code;
  const root=rtdb.ref('rooms/'+data.code);
  onlineStateRef=root.child('state');
- if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();modal(save.lang==='uk'?'Матч завершено':'Матч завершён','<div class="nw">'+(save.lang==='uk'?'Цей матч уже завершився.':'Этот матч уже завершился.')+'</div>')}})}
+ if(spectator){onlineWatchStatusRef=root.child('status');onlineWatchStatusRef.on('value',snap=>{if(snap.val()==='finished'){stopOnlineSync();st='end';et.textContent=save.lang==='uk'?'Матч завершено':'Матч завершён';es.textContent=save.lang==='uk'?'Перегляд завершено.':'Просмотр завершён.';lob.classList.add('off');end.classList.remove('off')}})}
  onlineStateRef.on('value',snap=>{
   const states=snap.val()||{};
   for(const u of U){if(!u.remote)continue;const v=states[u.id];if(!v)continue;

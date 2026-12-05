@@ -548,7 +548,7 @@ const MODES={
  gem:{n:'Захват кристаллов',d:'держи 10 кристаллов 15 с'},
  ko:{n:'Нокаут',d:'без возрождения · до 2 побед'},
  ball:{n:'Брол-болл',d:'первым забей 3 гола'},
- rush:{n:'RandomRush',d:'новый боец после возрождения'},
+ rush:{n:'Rush',d:'возрождение тем же бойцом'},
  chase:{n:'Клубный погонь',d:'победи и получи МЕГАБОКС!'},
  arena:{n:'Арена',d:'3×3 на выживание'},
  among:{n:'Among Us',d:'космический отсек — саботаж или выживание'},
@@ -1197,7 +1197,7 @@ function heroes(){
  modal('Бойцы',s);
 }
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
-function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 15 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}
+function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 20 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}
 const UI_LANG={
  ru:{shop:'МАГАЗИН',heroes:'БОЙЦЫ',news:'НОВОСТИ',club:'КЛУБ',friends:'ДРУЗЬЯ',room:'КОМНАТА',camera:'КАМЕРА',play:'ИГРАТЬ',settings:'Настройки',language:'Язык',friendTabs:['Друзья','Запросы','Добавить по ID'],room:'Комната',players:'Игроки',empty:'Свободное место',waiting:'Ожидание игрока',invite:'Позвать',join:'Войти',copy:'Скопировать код',addTwo:'Отправить 2 запроса'},
  en:{shop:'SHOP',heroes:'HEROES',news:'NEWS',club:'CLUB',friends:'FRIENDS',room:'ROOM',camera:'CAMERA',play:'PLAY',settings:'Settings',language:'Language',friendTabs:['Friends','Requests','Add by ID'],room:'Room',players:'Players',empty:'Open slot',waiting:'Waiting for player',invite:'Invite',join:'Join',copy:'Copy room code',addTwo:'Send 2 requests'},

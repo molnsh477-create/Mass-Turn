@@ -429,7 +429,7 @@ function aimBuild(id,sup){
  while(AM.children.length)AM.remove(AM.children[0]);
  const B=BR[id], s=sup?B.su:B, col=sup?'#ffd24a':B.sh, rg=B.rg, t=s.t, noop=()=>{};
  const add=(g,c,o,y)=>{const m=new THREE.Mesh(g,amt('#08080b',Math.min(.58,Math.max(.22,o*.58)))); m.position.y=y||0; AM.add(m); return m};
- if(s.aoe||s.heal||s.inv){const r=s.aoe||s.heal||45; add(GC,col,.2).scale.set(r,1,r); add(GR,col,.9,.1).scale.set(r,1,r); const a=add(GP,'#fff',.8,.2); a.scale.set(r*.5,1,5); a.position.x=r*.5; aimU=noop; return}
+ if(s.aoe||s.heal||s.inv||s.pull||s.shield){const r=s.aoe||s.heal||s.pull||s.shield||45; add(GC,col,.2).scale.set(r,1,r); add(GR,col,.9,.1).scale.set(r,1,r); const a=add(GP,'#fff',.8,.2); a.scale.set(r*.5,1,5); a.position.x=r*.5; aimU=noop; return}
  if(t==='lob'||t==='rain'){const r=t==='rain'?90+s.rad:s.rad, ln=add(GP,col,.55), c=add(GC,col,.25,.1), rn=add(GR,col,.95,.2), dt=add(GC,'#fff',.9,.3);
   c.scale.set(r,1,r); rn.scale.set(r,1,r); dt.scale.set(6,1,6);
   aimU=len=>{ln.scale.set(len,1,5); ln.position.x=len/2; c.position.x=rn.position.x=dt.position.x=len}; return}
@@ -1271,7 +1271,7 @@ function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Mat
 const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.inv>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
-function hit(v,d,s){if(v.dead)return; if(v.shield>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.hp-=d; s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3);
+function hit(v,d,s){if(v.dead)return; if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.hp-=d; s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3);
  if(v.hp<=0){v.supOnDeath=v.sup;v.dead=1; v.resp=(mode==='solo'||mode==='duo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5; if((mode==='rush'||mode==='chase')&&s.team!==v.team) rw[s.team]++; for(let i=0;i<v.gems;i++) addGem(v.x,v.y,R(-90,90),R(-90,90),.5); v.gems=0; burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}}
 function aoe(x,y,r,d,src,o){for(const v of U)if(!v.dead&&v.team!=src.team&&Math.hypot(v.x-x,v.y-y)<r){hit(v,d,src); if(o.pois){v.pois=4;v.ps=src} if(o.stun)v.stun=o.stun} burst(x,y,o.pois?'#8cff6a':'#ffb02e',10)}
 const BOMBG=new THREE.SphereGeometry(9,10,8);

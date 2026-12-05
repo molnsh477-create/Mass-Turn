@@ -272,6 +272,10 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
  touch-action:pan-x;overscroll-behavior-x:contain;
 }
 #md .mp-panel #mpScroll>.mp-lanes{display:contents!important}
+#md .mp-panel #mpScroll::before{
+ content:'УРОВЕНЬ';grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;
+ color:#ffe16a;font:900 10px Arial,sans-serif;background:#273d70;border:2px solid #7698db;border-radius:8px;
+}
 #md .mp-panel #mpScroll>.mp-lanes>.mp-lane{
  position:sticky;left:0;z-index:3;display:flex;align-items:center;justify-content:center;
  min-width:96px;width:96px;margin:0;padding:5px 3px;

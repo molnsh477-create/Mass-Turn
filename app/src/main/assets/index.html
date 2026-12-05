@@ -349,7 +349,12 @@ spike:{n:'Спайк',i:'колючие гранаты · иголки',pr:2000,
 edgar:{n:'Эдгар',i:'быстрые удары · вампиризм',pr:2200,hp:120,sp:245,t:'dash',rg:90,d:28,sh:'#3c096c',rarity:'epic',su:{t:'dash',len:280,d:50,heal:100}},
 fang:{n:'Фэнг',i:'удары ногой · дальний ботинок',pr:2400,hp:150,sp:230,p:1,sa:0,rg:340,d:45,sh:'#ffb703',rarity:'mythic',su:{t:'dash',len:350,d:80}},
 buzz:{n:'Базз',i:'торпеда · оглушение',pr:2600,hp:190,sp:225,p:3,sa:.2,rg:280,d:30,sh:'#ff9e00',rarity:'mythic',su:{t:'dash',len:300,d:50,stun:1.5}},
-squeak:{n:'Скуик',i:'липкие бомбы · взрывчатка',pr:2800,hp:115,sp:215,t:'lob',rg:320,d:44,rad:75,sh:'#70e000',rarity:'super_rare',su:{t:'lob',d:130,rad:160}}
+squeak:{n:'Скуик',i:'липкие бомбы · взрывчатка',pr:2800,hp:115,sp:215,t:'lob',rg:320,d:44,rad:75,sh:'#70e000',rarity:'super_rare',su:{t:'lob',d:130,rad:160}},
+riko:{n:'Рико',i:'пробивные заряды · пробивает врагов',pr:3000,hp:135,sp:225,p:1,sa:0,rg:370,d:32,sh:'#00b4d8',rarity:'super_rare',pierce:2,su:{t:'rain',n:6,d:48,rad:72}},
+vela:{n:'Вела',i:'тройной импульс · защитный барьер',pr:3200,hp:155,sp:220,p:3,sa:.28,rg:320,d:24,sh:'#ff4d9d',rarity:'epic',su:{shield:110}},
+mellow:{n:'Мелло',i:'лечебные искры · командное исцеление',pr:3400,hp:145,sp:215,p:2,sa:.2,rg:270,d:18,sh:'#8ee3a1',rarity:'mythic',heal:1,su:{heal:220,hv:115}},
+orbit:{n:'Орбит',i:'энергетические снаряды · магнитная волна',pr:3600,hp:165,sp:210,p:2,sa:.18,rg:330,d:25,sh:'#9b8cff',rarity:'mythic',su:{pull:190,d:55}},
+glitch:{n:'Глитч',i:'цифровые мины · замедляющий взрыв',pr:3800,hp:125,sp:235,t:'lob',rg:310,d:38,rad:65,sh:'#72f2eb',rarity:'legendary',su:{t:'rain',n:7,d:42,rad:95,stun:1.2}}
 };
 
 const PINS=['🔥','😎','❤️','👍','💩','👑','⚡','🎉','💀','😢'];
@@ -423,7 +428,7 @@ const amt=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o
 function aimBuild(id,sup){
  while(AM.children.length)AM.remove(AM.children[0]);
  const B=BR[id], s=sup?B.su:B, col=sup?'#ffd24a':B.sh, rg=B.rg, t=s.t, noop=()=>{};
- const add=(g,c,o,y)=>{const m=new THREE.Mesh(g,amt(c,o)); m.position.y=y||0; AM.add(m); return m};
+ const add=(g,c,o,y)=>{const m=new THREE.Mesh(g,amt('#08080b',Math.min(.58,Math.max(.22,o*.58)))); m.position.y=y||0; AM.add(m); return m};
  if(s.aoe||s.heal||s.inv){const r=s.aoe||s.heal||45; add(GC,col,.2).scale.set(r,1,r); add(GR,col,.9,.1).scale.set(r,1,r); const a=add(GP,'#fff',.8,.2); a.scale.set(r*.5,1,5); a.position.x=r*.5; aimU=noop; return}
  if(t==='lob'||t==='rain'){const r=t==='rain'?90+s.rad:s.rad, ln=add(GP,col,.55), c=add(GC,col,.25,.1), rn=add(GR,col,.95,.2), dt=add(GC,'#fff',.9,.3);
   c.scale.set(r,1,r); rn.scale.set(r,1,r); dt.scale.set(6,1,6);
@@ -673,10 +678,10 @@ function addBrawlerStyle(g,id,L,B){
   p(8,8,8,'#1b4332',0,48,10); // face patch
  }
  else if(id==='edgar'){
-  // emo hoodie + scarf
-  p(30,12,26,'#1a0a2a',0,62,0); p(12,18,10,'#240046',-18,50,0); p(12,18,10,'#240046',18,50,0);
-  p(26,6,18,'#6a2a9a',0,44,2); // scarf
-  p(20,4,6,'#111',0,56,-12); // hood back
+  // Яркий капюшон и длинный розовый шарф, без цилиндра и плаща Мортиса
+  p(34,14,28,'#35145c',0,63,0); p(9,24,9,'#160d25',-19,48,1); p(9,24,9,'#160d25',19,48,1);
+  p(30,8,13,'#ff4d9d',0,44,10); p(8,27,5,'#ff4d9d',-12,29,14); p(8,23,5,'#ff4d9d',12,31,14);
+  p(18,5,4,'#a7f3ff',0,57,15); p(8,5,4,'#f7c6ff',-7,53,15); p(8,5,4,'#f7c6ff',7,53,15);
  }
  else if(id==='fang'){
   // headband + kicking boot look
@@ -697,6 +702,21 @@ function addBrawlerStyle(g,id,L,B){
   p(12,16,10,'#91ff2e',-12,62,0); p(12,16,10,'#91ff2e',12,62,0);
   p(26,10,22,'#a3e850',0,58,0); p(8,10,8,'#e6ff80',0,48,12);
   p(10,6,10,'#70e000',-16,28,0); p(10,6,10,'#70e000',16,28,0); // sticky hands
+ }
+ else if(id==='riko'){
+  p(30,9,27,'#00b4d8',0,64,0); p(8,15,8,'#e0fbff',-15,51,2); p(8,15,8,'#e0fbff',15,51,2); p(18,7,7,'#087e9b',0,42,11); p(8,13,8,'#087e9b',-16,29,0); p(8,13,8,'#087e9b',16,29,0);
+ }
+ else if(id==='vela'){
+  p(34,8,28,'#ff4d9d',0,64,0); p(9,18,8,'#ffd4eb',-18,48,0); p(9,18,8,'#ffd4eb',18,48,0); p(28,6,6,'#fff0f7',0,43,11); p(8,12,8,'#ff4d9d',-15,28,0); p(8,12,8,'#ff4d9d',15,28,0);
+ }
+ else if(id==='mellow'){
+  p(32,10,28,'#8ee3a1',0,64,0); p(9,12,7,'#fff3b0',-13,53,8); p(9,12,7,'#fff3b0',13,53,8); p(18,5,5,'#4a9b78',0,43,12); p(7,14,7,'#8ee3a1',-17,28,0); p(7,14,7,'#8ee3a1',17,28,0);
+ }
+ else if(id==='orbit'){
+  p(30,10,28,'#5144a8',0,64,0); p(8,18,8,'#9b8cff',-17,48,0); p(8,18,8,'#9b8cff',17,48,0); p(24,5,5,'#d9d2ff',0,42,11); p(8,8,8,'#9b8cff',-17,29,0); p(8,8,8,'#9b8cff',17,29,0);
+ }
+ else if(id==='glitch'){
+  p(30,10,28,'#1b6268',0,64,0); p(8,17,8,'#72f2eb',-17,49,0); p(8,17,8,'#72f2eb',17,49,0); p(28,5,5,'#d4ffff',0,42,11); p(7,13,7,'#1b6268',-15,28,0); p(7,13,7,'#1b6268',15,28,0);
  }
  else {
   p(24,8,24,L.hc,0,63,0); p(24,12,5,L.hc,0,57,-12);
@@ -753,7 +773,7 @@ function polish(g,u,B){
 }
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
-const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
+const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
 function clear(){if(ball){S.remove(ball.m);ball=null} for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
@@ -885,9 +905,9 @@ function joinRoom(){const c=(document.getElementById('joinRoomIn')?.value||'').t
 function copyRoomCode(){const c=save.roomCode||'MT-00000';copyText(c,'Код комнаты скопирован!')}
 
 /* --- МАГАЗИН --- */
-let shF='all';
-function shop(t,f){t=typeof t=='string'?t:'b'; if(f)shF=f;
- let s=`<div class="nw" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🪙 ${save.co}</span><button class="mn" onclick="daily()">${save.dly==today()?'Подарок получен ✓':'🎁 Бесплатный подарок'}</button></div>`+tabs([['b','Бойцы'],['x','Боксы'+(save.bx?' ('+save.bx+')':'')]],t,'shop');
+let shF='all',shopTab='b',shopNotice='';
+function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
+ let s=`<div class="nw" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>🪙 ${save.co}</span><button class="mn" onclick="daily()">${save.dly==today()?'Подарок получен ✓':'🎁 Бесплатный подарок'}</button></div>`+tabs([['b','Бойцы'],['x','Боксы'+(save.bx?' ('+save.bx+')':'')]],t,'shop')+(shopNotice?'<div class="nw" style="color:#75efa0">'+shopNotice+'</div>':''); shopNotice='';
  if(t=='b'){
   s+='<div class="tabs" style="flex-wrap:wrap">'+[['all','Все'],...Object.keys(RARITY).map(k=>[k,RARITY[k].n])].map(([k,l])=>`<button class="${k==shF?'on':''}" style="font-size:13px;padding:3px 8px" onclick="shop('b','${k}')">${l}</button>`).join('')+'</div><div class="gr">';
   s+=Object.keys(BR).filter(k=>shF=='all'||BR[k].rarity==shF).sort((a,b)=>BR[a].pr-BR[b].pr).map(k=>{const b=BR[k],o=save.own.includes(k),r=RARITY[b.rarity];return `<div class="cd" style="border-color:${r.c}"><b>${b.n}</b><span style="color:${r.c};font-size:12px">${r.n}</span><small>${b.i}<br>❤ ${b.hp}</small>${o?'<span class="ok">Куплен ✓</span>':`<button onclick="buyBrawler('${k}')"${save.co<b.pr?' style="opacity:.5"':''}>🪙 ${b.pr}</button>`}</div>`}).join('')+'</div>';
@@ -897,11 +917,10 @@ function shop(t,f){t=typeof t=='string'?t:'b'; if(f)shF=f;
  }
  modal('🛒 Магазин',s);
 }
-function daily(){if(save.dly==today()){alert('Приходи завтра!');return} save.dly=today(); save.co+=50; sv(); shop('b')}
-function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); const r=RARITY[b.rarity];
- md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:${r.c};padding:22px"><h3>🎉 Боец куплен!</h3><div style="animation:glowPulse 2s infinite;background:#1b1830;border:4px solid ${r.c};border-radius:14px;padding:10px 26px"><span style="color:${r.c};font-size:16px">✨ ${r.n} ✨</span><h2 style="margin:3px 0;font-size:30px">${b.n}</h2><small style="color:#bbb">${b.i}</small></div><button onclick="shop('b')">В магазин</button><button class="alt" onclick="md.classList.add('off')">Закрыть</button></div>`; md.classList.remove('off'); co.textContent=save.co}
-function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward()}
-function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward()}
+function daily(){if(save.dly==today()){alert('Приходи завтра!');return} save.dly=today(); save.co+=50; sv(); shop(shopTab,shF)}
+function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); shopNotice='🎉 Куплен боец: '+b.n+' · выбран автоматически'; shop('b',shF); co.textContent=save.co}
+function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward(true)}
+function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward(true)}
 
 /* --- CLUBS: live club browser, membership, chat and leadership --- */
 let activeClubRef=null,activeClubChatRef=null,clubSnapshot=null,clubChatItems=[],activeClubTab='chat';
@@ -1109,33 +1128,34 @@ const closeB='<button class="alt" onclick="md.classList.add(\'off\')">Закры
 function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</div>`; md.classList.remove('off'); tr.textContent=tr2.textContent=save.tr; co.textContent=save.co}
 
 
-function openMegaBoxReward(){
+function openMegaBoxReward(returnToShop=false){
+ window.boxReturnToShop=!!returnToShop;
  md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:22px">
   <h3 style="color:#ffc928;font-size:32px;text-shadow:0 3px 0 #2a1560">🎁 МЕГАБОКС!</h3>
   <div style="font-size:80px;margin:16px 0;cursor:pointer;animation:bounceChest 1.2s infinite" onclick="triggerBoxOpening()">📦</div>
   <p style="color:#fff;font-size:18px">Нажми, чтобы открыть!</p>
-  <button class="alt" style="margin-top:8px;background:#7b3fe4" onclick="md.classList.add('off')">Закрыть</button>
+  <button class="alt" style="margin-top:8px;background:#7b3fe4" onclick="afterBoxClaim()">${returnToShop?'Назад в магазин':'Закрыть'}</button>
  </div>`;
  md.classList.remove('off');
 }
+function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
  const rRoll=Math.random()*100; let rewardText='', totalCoins=0, wonKey=null;
- // 60% монеты, 10% редкий, 5% сверхредкий, 3% эпический, 1.5% мифический, 0.5% легендарный, остаток 20% — тоже монеты
+ // 80% монеты, 10% редкий, 6% сверхредкий, 2.5% эпический, 1% мифический, 0.5% легендарный
  let target=null;
- if(rRoll < 60){
+ if(rRoll < 80){
   // монеты
- } else if(rRoll < 70){ // 10%
+ } else if(rRoll < 90){
   target='rare';
- } else if(rRoll < 75){ // 5%
+ } else if(rRoll < 96){
   target='super_rare';
- } else if(rRoll < 78){ // 3%
+ } else if(rRoll < 98.5){
   target='epic';
- } else if(rRoll < 79.5){ // 1.5%
+ } else if(rRoll < 99.5){
   target='mythic';
- } else if(rRoll < 80){ // 0.5%
+ } else {
   target='legendary';
  }
- // 80–100 → монеты
 
  if(!target){
   totalCoins=Math.floor(R(80,250));
@@ -1251,8 +1271,8 @@ function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Mat
 const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.inv>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
-function hit(v,d,s){if(v.dead)return; v.hp-=d; s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3);
- if(v.hp<=0){v.dead=1; v.resp=(mode==='solo'||mode==='duo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5; if((mode==='rush'||mode==='chase')&&s.team!==v.team) rw[s.team]++; for(let i=0;i<v.gems;i++) addGem(v.x,v.y,R(-90,90),R(-90,90),.5); v.gems=0; burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}}
+function hit(v,d,s){if(v.dead)return; if(v.shield>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.hp-=d; s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3);
+ if(v.hp<=0){v.supOnDeath=v.sup;v.dead=1; v.resp=(mode==='solo'||mode==='duo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5; if((mode==='rush'||mode==='chase')&&s.team!==v.team) rw[s.team]++; for(let i=0;i<v.gems;i++) addGem(v.x,v.y,R(-90,90),R(-90,90),.5); v.gems=0; burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}}
 function aoe(x,y,r,d,src,o){for(const v of U)if(!v.dead&&v.team!=src.team&&Math.hypot(v.x-x,v.y-y)<r){hit(v,d,src); if(o.pois){v.pois=4;v.ps=src} if(o.stun)v.stun=o.stun} burst(x,y,o.pois?'#8cff6a':'#ffb02e',10)}
 const BOMBG=new THREE.SphereGeometry(9,10,8);
 function bomb(sx,sy,tx,ty,h0,T,d,rad,src,o,dl){const m=new THREE.Mesh(BOMBG,mat('#222')); m.castShadow=true; S.add(m); bombs.push({sx,sy,tx,ty,h0,t:-(dl||0),T,d,rad,src,o,m})}
@@ -1261,16 +1281,18 @@ function fire(u,a,sup,td){
  if(s.aoe){aoe(u.x,u.y,s.aoe,s.d,u,s); return}
  if(s.heal){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
  if(s.inv){u.inv=s.inv; burst(u.x,u.y,'#5be08a',14); return}
+ if(s.shield){u.shield=Math.max(u.shield||0,s.shield); burst(u.x,u.y,'#9be8ff',18); return}
+ if(s.pull){for(const v of U)if(!v.dead&&v.team!==u.team&&D(u,v)<s.pull){const dx=u.x-v.x,dy=u.y-v.y,dd=Math.max(1,Math.hypot(dx,dy));mv(v,dx/dd*85,dy/dd*85,14);hit(v,s.d,u)}burst(u.x,u.y,'#9b8cff',18);return}
  if(t==='lob'){const dd=Math.min(td||rg,rg); bomb(u.x,u.y,u.x+c*dd,u.y+sn*dd,0,.6,s.d,s.rad,u,s); return}
  if(t==='rain'){const dd=Math.min(td||rg,rg),cx=u.x+c*dd,cy=u.y+sn*dd; for(let i=0;i<s.n;i++){const x=cx+R(-90,90),y=cy+R(-90,90); bomb(x,y,x,y,320,.5,s.d,s.rad,u,s,i*.12)} return}
  if(t==='dash'){const len=s.len||rg,hs=new Set(); for(let m=0;m<len;m+=10){mv(u,c*10,sn*10,14); for(const v of U)if(!v.dead&&v.team!=u.team&&!hs.has(v)&&D(u,v)<32){hs.add(v); hit(v,s.d,u)}} if(s.heal)u.hp=Math.min(u.mh,u.hp+s.heal); burst(u.x,u.y,'#9a9aff',10); return}
  const n=s.p||1, rk=t==='rocket', spd=rk?460:560;
  for(let i=0;i<n;i++){const an=a+(n>1?(i/(n-1)-.5)*s.sa:0);
-  const o={x:u.x,y:u.y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,l:rg/spd,d:s.d,t:u.team,o:u,h:b.heal,k:s.k,pois:b.pois&&!sup,ex:rk?s.rad:0};
+  const o={x:u.x,y:u.y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,l:rg/spd,d:s.d,t:u.team,o:u,h:b.heal,k:s.k,pois:b.pois&&!sup,ex:rk?s.rad:0,pierce:s.pierce||b.pierce||0,hitIds:[]};
   o.m=new THREE.Mesh(BG,mb(b.heal?'#7dff9a':rk?'#ff7a3c':b.pois?'#6aff9a':'#ffd84a')); if(rk)o.m.scale.setScalar(2); S.add(o.m); bul.push(o)}
 }
 const shoot=(u,a,td)=>{u.amm--; u.cd=.35; u.a=a; u.inv=0; fire(u,a,0,td); if(u===me)onlineSendAction('shot',a,0,td)};
-const ultra=(u,a,td)=>{u.sup=0; u.a=a; fire(u,a,1,td); if(u===me)onlineSendAction('shot',a,1,td)};
+const ultra=(u,a,td)=>{u.sup=0;u.supOnDeath=0; u.a=a; fire(u,a,1,td); if(u===me)onlineSendAction('shot',a,1,td)};
 
 function human(u,dt){
  const B=BR[u.b]; AIMS=null;
@@ -1336,7 +1358,7 @@ function upd(dt){
  mt-=dt; if(mode==='gem'&&mt<=0&&gems.length<20){mt=2.5; addGem(WW/2,WH/2,R(-110,110),R(-110,110),.6)}
  for(const u of U){
   if(u.remote)continue;
-  if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt; if(u.resp<=0){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.inv=u.stun=u.pois=0; if(mode==='rush'){u.b=rbr(); u.mh=u.hp=BR[u.b].hp; rmUnit(u); mkUnit(u)}} continue}
+  if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt; if(u.resp<=0){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.sup=Math.max(u.sup||0,u.supOnDeath||0); u.supOnDeath=0; u.shield=0; u.inv=u.stun=u.pois=0} continue}
   u.amm=Math.min(3,u.amm+dt/1.2); u.cd-=dt;
   if(u.inv>0)u.inv-=dt; if(u.pois>0){u.pois-=dt; u.hp-=6*dt; if(u.hp<=0){hit(u,0,u.ps||u); continue}}
   if(u.stun>0){u.stun-=dt; continue}
@@ -1350,9 +1372,9 @@ function upd(dt){
  for(const b of bul){
   b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt;
   for(const o of obs)if(b.x>o.x&&b.x<o.x+(o.w||T)&&b.y>o.y&&b.y<o.y+(o.h||T))b.l=0;
-  for(const u of U)if(b.l>0&&!u.dead&&Math.hypot(b.x-u.x,b.y-u.y)<18){
+  for(const u of U)if(b.l>0&&!u.dead&&!(b.hitIds&&b.hitIds.includes(u))&&Math.hypot(b.x-u.x,b.y-u.y)<18){
    if(u.team==b.t){if(b.h&&u!==b.o){u.hp=Math.min(u.mh,u.hp+b.d*1.3); b.o.sup=Math.min(100,b.o.sup+3); b.l=0}}
-   else{b.l=0; if(!b.ex){hit(u,b.d,b.o); if(b.pois){u.pois=3; u.ps=b.o}} if(b.k)mv(u,b.vx*.05,b.vy*.05,14)}
+   else{if(!b.ex){hit(u,b.d,b.o); if(b.pois){u.pois=3; u.ps=b.o}} if(b.k)mv(u,b.vx*.05,b.vy*.05,14); if(b.pierce>0){b.pierce--;b.hitIds.push(u)}else b.l=0}
   }
   if(ball&&b.l>0&&Math.hypot(b.x-ball.x,b.y-ball.y)<18){ball.vx+=b.vx*.3; ball.vy+=b.vy*.3; b.l=0}
   if(b.l<=0){S.remove(b.m); if(b.ex)aoe(b.x,b.y,b.ex,b.d,b.o,{})} else b.m.position.set(b.x,30,b.y);
@@ -1363,7 +1385,12 @@ function upd(dt){
  gems=gems.filter(g=>!g.t);
  for(const p of parts){p.x+=p.vx*dt; p.y+=p.vy*dt; p.z=Math.max(2,p.z+p.vz*dt); p.vz-=420*dt; p.l-=dt; p.m.position.set(p.x,p.z,p.y); if(p.l<=0)S.remove(p.m)} parts=parts.filter(p=>p.l>0);
  G=[0,0]; for(const u of U)if(!u.dead)G[u.team]+=u.gems;
- if(mode==='gem'){for(let t=0;t<2;t++){if(G[t]>=10){if(cdn[t]<0)cdn[t]=15; cdn[t]-=dt; if(cdn[t]<=0)return finish(t)} else cdn[t]=-1} if(tm<=0)finish(G[0]>G[1]?0:G[1]>G[0]?1:-1)}
+ if(mode==='gem'){
+  for(let t=0;t<2;t++){if(G[t]>=10){if(cdn[t]<0)cdn[t]=15;cdn[t]=Math.max(0,cdn[t]-dt)}else cdn[t]=-1}
+  const expired=[0,1].filter(t=>cdn[t]===0);
+  if(expired.length){const leader=G[0]===G[1]?-1:G[0]>G[1]?0:1;return finish(leader>=0?leader:expired[0])}
+  if(tm<=0)return finish(G[0]>G[1]?0:G[1]>G[0]?1:-1);
+ }
  else if(mode==='ko') koLogic();
  else if(mode==='solo'||mode==='duo') showdownLogic();
  else if(mode==='ball') ballLogic(dt);

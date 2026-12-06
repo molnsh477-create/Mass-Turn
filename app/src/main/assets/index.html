@@ -333,7 +333,7 @@ if(!save.lang)save.lang='ru';
 if(save.mode==='solo')save.mode='gem';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
-const RARITY={rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
+const RARITY={wooden:{n:'Деревянный',c:'#b9824b'},rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
 
 const BR={
 shelly:{n:'Шелли',i:'дробовик · мощный залп',pr:0,hp:130,sp:215,p:5,sa:.5,rg:250,d:14,sh:'#a855ff',rarity:'rare',su:{p:9,sa:1.3,d:20,k:1}},
@@ -355,7 +355,15 @@ riko:{n:'Рикс',i:'пробивные заряды · пробивает вр
 vela:{n:'Вела',i:'тройной импульс · защитный барьер',pr:3200,hp:155,sp:220,p:3,sa:.28,rg:320,d:24,sh:'#ff4d9d',rarity:'epic',su:{shield:110}},
 mellow:{n:'Мелло',i:'лечебные искры · командное исцеление',pr:3400,hp:145,sp:215,p:2,sa:.2,rg:270,d:18,sh:'#8ee3a1',rarity:'mythic',heal:1,su:{heal:220,hv:115}},
 orbit:{n:'Орбит',i:'энергетические снаряды · магнитная волна',pr:3600,hp:165,sp:210,p:2,sa:.18,rg:330,d:25,sh:'#9b8cff',rarity:'mythic',su:{pull:190,d:55}},
-glitch:{n:'Глитч',i:'цифровые мины · оглушающая серия',pr:3800,hp:125,sp:235,t:'lob',rg:310,d:38,rad:65,sh:'#72f2eb',rarity:'legendary',su:{t:'rain',n:7,d:42,rad:95,stun:1.2}}
+glitch:{n:'Глитч',i:'цифровые мины · оглушающая серия',pr:3800,hp:125,sp:235,t:'lob',rg:310,d:38,rad:65,sh:'#72f2eb',rarity:'legendary',su:{t:'rain',n:7,d:42,rad:95,stun:1.2}},
+log:{n:'Брус',i:'крепкий танк · удар бревном',pr:650,hp:290,sp:185,p:1,sa:0,rg:95,d:34,sh:'#a66a35',rarity:'wooden',su:{aoe:145,d:85}},
+splinter:{n:'Щепка',i:'быстрый боец · веер щепок',pr:700,hp:125,sp:250,p:5,sa:.7,rg:210,d:11,sh:'#d69a55',rarity:'wooden',su:{p:9,sa:1.1,d:16}},
+resin:{n:'Смола',i:'липкие сгустки · большая лужа',pr:750,hp:145,sp:205,t:'lob',rg:290,d:32,rad:68,sh:'#8b5a2b',rarity:'wooden',su:{t:'lob',d:95,rad:125}},
+stump:{n:'Пень',i:'тяжёлый удар · круговая волна',pr:850,hp:310,sp:175,p:1,sa:0,rg:90,d:42,sh:'#79502d',rarity:'wooden',su:{aoe:175,d:105}},
+acorn:{n:'Жёлудь',i:'точные выстрелы · двойной залп',pr:900,hp:135,sp:225,p:2,sa:.18,rg:350,d:19,sh:'#c58a3d',rarity:'wooden',su:{p:5,sa:.35,d:23}},
+root:{n:'Корешок',i:'рывок корнями · стремительная атака',pr:950,hp:175,sp:235,t:'dash',rg:105,d:31,sh:'#6f8b3d',rarity:'wooden',su:{t:'dash',len:310,d:66,heal:35}},
+leaf:{n:'Листик',i:'поддержка · лечащая волна',pr:1000,hp:155,sp:215,p:1,sa:0,rg:270,d:12,sh:'#55ad55',rarity:'wooden',heal:1,su:{heal:190,hv:135}},
+branch:{n:'Сучок',i:'семенные ракеты · взрывной залп',pr:1100,hp:160,sp:205,t:'rocket',rg:330,d:39,rad:52,sh:'#9b7544',rarity:'wooden',su:{t:'rain',n:5,d:38,rad:55}}
 };
 
 const PINS=['🔥','😎','❤️','👍','💩','👑','⚡','🎉','💀','😢'];
@@ -505,7 +513,15 @@ spike:{bc:'#3db870',pc:'#2d6a4f',hc:'#1b4332',sk:'#e8f0c0'},
 edgar:{bc:'#4a0a7a',pc:'#240046',hc:'#10002b',sk:'#d0a080'},
 fang:{bc:'#ffb000',pc:'#e07000',hc:'#c49060',sk:'#e8c090'},
 buzz:{bc:'#ff9a00',pc:'#cc6600',hc:'#332200',sk:'#e0b080'},
-squeak:{bc:'#70e000',pc:'#38b000',hc:'#004b23',sk:'#b0ff60'}
+squeak:{bc:'#70e000',pc:'#38b000',hc:'#004b23',sk:'#b0ff60'},
+log:{bc:'#a66a35',pc:'#70451f',hc:'#4a2c16',sk:'#d5a16d'},
+splinter:{bc:'#d69a55',pc:'#8c5b2e',hc:'#5b371b',sk:'#edbd8a'},
+resin:{bc:'#8b5a2b',pc:'#51351f',hc:'#302015',sk:'#c98c58'},
+stump:{bc:'#79502d',pc:'#4d321d',hc:'#302015',sk:'#b8794a'},
+acorn:{bc:'#c58a3d',pc:'#80521f',hc:'#593718',sk:'#e3b47a'},
+root:{bc:'#6f8b3d',pc:'#435528',hc:'#293719',sk:'#c99a6c'},
+leaf:{bc:'#55ad55',pc:'#2e7138',hc:'#24502b',sk:'#d7aa7a'},
+branch:{bc:'#9b7544',pc:'#5c4328',hc:'#382719',sk:'#c99362'}
 };
 const FT={};
 function faceMat(id){
@@ -784,9 +800,9 @@ function polish(g,u,B){
  else if(B.p>1){box(6,6,22,'#2a2a30',0,-20,18,R2); gl(7,7,3,B.sh,0,-20,30,R2)}
  else if(idIsTank(id)){for(const q of[-1,1]){const a=q<0?u.aL:R2; box(13,13,13,'#c89060',0,-26,0,a); gl(14,4,14,B.sh,0,-22,0,a)}}
  if(B.heal){gl(3,10,1,'#7dff9a',0,28,8.6); gl(10,3,1,'#7dff9a',0,28,8.6)}
- if(B.rarity==='legendary'||B.rarity==='mythic'||B.rarity==='epic'){const h=new THREE.Mesh(new THREE.TorusGeometry(10,1.6,6,18),mb(rc)); h.rotation.x=Math.PI/2; h.position.y=88; g.add(h)}
+ if(B.rarity==='legendary'||B.rarity==='mythic'||B.rarity==='epic'||B.rarity==='wooden'){const h=new THREE.Mesh(new THREE.TorusGeometry(10,1.6,6,18),mb(rc)); h.rotation.x=Math.PI/2; h.position.y=88; g.add(h)}
 }
-function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'}
+function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
 const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
 function clear(){if(ball){S.remove(ball.m);ball=null} for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
@@ -916,7 +932,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
   s+='<div class="tabs" style="flex-wrap:wrap">'+[['all','Все'],...Object.keys(RARITY).map(k=>[k,RARITY[k].n])].map(([k,l])=>`<button class="${k==shF?'on':''}" style="font-size:13px;padding:3px 8px" onclick="shop('b','${k}')">${l}</button>`).join('')+'</div><div class="gr">';
   s+=Object.keys(BR).filter(k=>shF=='all'||BR[k].rarity==shF).sort((a,b)=>BR[a].pr-BR[b].pr).map(k=>{const b=BR[k],o=save.own.includes(k),r=RARITY[b.rarity];return `<div class="cd" style="border-color:${r.c}"><b>${b.n}</b><span style="color:${r.c};font-size:12px">${r.n}</span><small>${b.i}<br>❤ ${b.hp}</small>${o?'<span class="ok">Куплен ✓</span>':`<button onclick="buyBrawler('${k}')"${save.co<b.pr?' style="opacity:.5"':''}>🪙 ${b.pr}</button>`}</div>`}).join('')+'</div>';
  } else {
-  s+=`<div class="it"><div>📦 Мегабокс<small>80% монеты · 10% редкий · 6% сверхредкий · 2.5% эпический · 1% мифический · 0.5% легендарный</small></div><button onclick="megaBoxShop()"${save.co<100?' style="opacity:.5"':''}>🪙 100</button></div>
+  s+=`<div class="it"><div>📦 Мегабокс<small>70% монеты · 12% деревянный · 8% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 1% легендарный</small></div><button onclick="megaBoxShop()"${save.co<100?' style="opacity:.5"':''}>🪙 100</button></div>
   <div class="it"><div>🎁 Твои боксы: ${save.bx}<small>Из Mass Pass и наград</small></div><button onclick="openBx()"${save.bx?'':' style="opacity:.5"'}>Открыть</button></div>`;
  }
  modal('🛒 Магазин',s);
@@ -1164,17 +1180,19 @@ function openMegaBoxReward(returnToShop=false){
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
  const rRoll=Math.random()*100; let rewardText='', totalCoins=0, wonKey=null;
- // 80% монеты, 10% редкий, 6% сверхредкий, 2.5% эпический, 1% мифический, 0.5% легендарный
+ // 70% монеты, 12% деревянный, 8% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 1% легендарный
  let target=null;
- if(rRoll < 80){
+ if(rRoll < 70){
   // монеты
+ } else if(rRoll < 82){
+  target='wooden';
  } else if(rRoll < 90){
   target='rare';
- } else if(rRoll < 96){
+ } else if(rRoll < 95){
   target='super_rare';
- } else if(rRoll < 98.5){
+ } else if(rRoll < 97.5){
   target='epic';
- } else if(rRoll < 99.5){
+ } else if(rRoll < 99){
   target='mythic';
  } else {
   target='legendary';

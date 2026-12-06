@@ -1757,43 +1757,29 @@ async function createRoom(){
  }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }
 async function joinRoomCode(rawCode,fromInvite=false){
- const raw=String(rawCode||'').trim().toUpperCase().replace(/\s+/g,'');
- if(!/^MT-?[A-Z0-9]{4,5}$/.test(raw)){alert('Неверный формат кода. Пример: MT7K2P');return false}
- const candidates=[...new Set([raw,raw.replace(/^MT-/,'MT')])];
- let found=false,lastReason='notfound';
- for(const code of candidates){
-  const ref=rtdb.ref('rooms/'+code),snap=await ref.once('value');
-  if(!snap.exists())continue;
-  found=true;let current=snap.val()||{};
-  if(current.status!=='waiting'){lastReason='closed';continue}
-  const membersRef=ref.child('members');
-  const res=await membersRef.transaction(members=>{
-   const next=members||{};
-   if(!next[save.playerId]&&Object.keys(next).length>=4)return;
-   next[save.playerId]=roomProfile();
-   return next;
+ const code=String(rawCode||'').trim().toUpperCase().replace(/[\\s-]+/g,'');
+ if(!/^MT[A-Z0-9]{4,5}$/.test(code)){alert('Неверный формат кода. Пример: MT7K2P');return false}
+ const ref=rtdb.ref('rooms/'+code),membersRef=ref.child('members');
+ let result;
+ try{
+  result=await ref.transaction(room=>{
+   if(!room||room.status!=='waiting')return;
+   const members={...(room.members||{})};
+   if(!members[save.playerId]&&Object.keys(members).length>=4)return;
+   members[save.playerId]=roomProfile();
+   return {...room,members,updatedAt:Date.now()};
   });
-  if(!res.committed){
-   const latest=(await ref.once('value')).val();
-   if(!latest){lastReason='notfound';continue}
-   if(latest.status!=='waiting'){lastReason='closed';continue}
-   if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){lastReason='full';continue}
-   lastReason='retry';continue;
-  }
-  current=(await ref.once('value')).val()||current;
-  if(current.status!=='waiting'){
-   await membersRef.child(save.playerId).remove().catch(()=>{});
-   lastReason='closed';continue;
-  }
-  await membersRef.child(save.playerId).onDisconnect().remove();
-  detachRoomListener();save.roomCode=code;save.roomHost=(current.host===save.playerId);sv();rooms();return true;
+ }catch(e){throw new Error('Firebase не смог подключить игрока: '+(e?.message||'ошибка базы'))}
+ if(!result.committed){
+  const latest=(await ref.once('value')).val();
+  if(!latest){alert('Комната с таким кодом не найдена. Проверь код у создателя.');return false}
+  if(latest.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
+  if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){alert('В комнате уже заняты все 4 места.');return false}
+  alert('Не удалось занять место. Попробуй войти ещё раз.');return false;
  }
- if(!found)alert('Комната с таким кодом не найдена. Проверь код у создателя.');
- else if(lastReason==='full')alert('В комнате действительно заняты все 4 места.');
- else if(lastReason==='closed')alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');
- else if(lastReason==='retry')alert('Не удалось занять место из-за одновременного подключения. Нажми «Войти» ещё раз.');
- else alert('Не удалось войти. Проверь подключение и попробуй ещё раз.');
- return false;
+ try{await membersRef.child(save.playerId).onDisconnect().remove()}
+ catch(e){await membersRef.child(save.playerId).remove().catch(()=>{});throw new Error('Не удалось настроить переподключение: '+(e?.message||'ошибка Firebase'))}
+ detachRoomListener();save.roomCode=code;save.roomHost=(result.snapshot.val()?.host===save.playerId);sv();rooms();return true;
 }
 async function joinRoom(){
  const c=document.getElementById('joinRoomIn')?.value||'';
@@ -1833,12 +1819,25 @@ async function inviteFriend(id){
  }catch(e){console.error('inviteFriend:',e);alert('Не удалось отправить приглашение: '+(e?.message||'проверь Firebase Rules'))}
 }
 async function leaveRoom(){
- stopOnlineSync();
  const code=save.roomCode;if(!code)return;
+ stopOnlineSync();
  try{
-  const ref=rtdb.ref('rooms/'+code),snap=await ref.once('value'),data=snap.val();
-  if(data){if(data.host===save.playerId)await ref.remove();else await ref.child('members/'+save.playerId).remove()}
- }catch(e){console.warn(e)}
+  const memberRef=rtdb.ref('rooms/'+code+'/members/'+save.playerId);
+  await memberRef.onDisconnect().cancel().catch(()=>{});
+  await rtdb.ref('rooms/'+code).transaction(room=>{
+   if(!room)return;
+   const members={...(room.members||{})};
+   delete members[save.playerId];
+   const ids=Object.keys(members);
+   if(!ids.length)return null;
+   let host=room.host;
+   if(host===save.playerId){
+    const next=ids.map(id=>members[id]).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0))[0];
+    host=next.id;
+   }
+   return {...room,host,members,updatedAt:Date.now()};
+  });
+ }catch(e){console.warn('leaveRoom:',e);alert('Не удалось корректно выйти из комнаты: '+(e?.message||'ошибка Firebase'))}
  detachRoomListener();save.roomCode=null;save.roomHost=false;sv();rooms();
 }
 function copyRoomCode(){copyText(save.roomCode||'','Код комнаты скопирован!')}

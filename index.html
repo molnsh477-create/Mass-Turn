@@ -1637,7 +1637,7 @@ function startRoomMatch(){
 function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
  detachRoomListener();
- const members=Object.values(data.members).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+ const members=Object.values(data.members).filter(p=>p&&typeof p==='object'&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  if(members.length<2)return;
  stopOnlineSync();clear();mode='rush';save.mode=mode;map();LBG.visible=false;BGI.visible=false;
  me=null;U=[];

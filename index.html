@@ -1762,6 +1762,12 @@ async function joinRoomCode(rawCode,fromInvite=false){
  const ref=rtdb.ref('rooms/'+code),membersRef=ref.child('members');
  let result;
  try{
+  // Сначала загружаем актуальную комнату: без этого transaction может получить
+  // локальный null и отмениться, хотя комната реально существует на сервере.
+  const initial=(await ref.once('value')).val();
+  if(!initial){alert('Комната с таким кодом не найдена. Проверь код у создателя.');return false}
+  if(initial.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
+  if(Object.keys(initial.members||{}).length>=4&&!initial.members?.[save.playerId]){alert('В комнате уже заняты все 4 места.');return false}
   result=await ref.transaction(room=>{
    if(!room||room.status!=='waiting')return;
    const members={...(room.members||{})};
@@ -1775,7 +1781,7 @@ async function joinRoomCode(rawCode,fromInvite=false){
   if(!latest){alert('Комната с таким кодом не найдена. Проверь код у создателя.');return false}
   if(latest.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
   if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){alert('В комнате уже заняты все 4 места.');return false}
-  alert('Не удалось занять место. Попробуй войти ещё раз.');return false;
+  alert('Firebase отменил подключение. Обнови комнату и попробуй ещё раз.');return false;
  }
  try{await membersRef.child(save.playerId).onDisconnect().remove()}
  catch(e){await membersRef.child(save.playerId).remove().catch(()=>{});throw new Error('Не удалось настроить переподключение: '+(e?.message||'ошибка Firebase'))}

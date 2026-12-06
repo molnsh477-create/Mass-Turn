@@ -1706,19 +1706,30 @@ function onlineSendAction(type,angle,sup,td){
  try{rtdb.ref('rooms/'+onlineMatchCode+'/actions').push({id:save.playerId,type,angle,sup,td,at:Date.now()})}catch(e){}
 }
 function startRoomMatch(){
- if(!save.roomCode)return;
- rtdb.ref('rooms/'+save.roomCode).transaction(room=>{
-  if(!room||room.host!==save.playerId||Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).length<2)return;
-  room.status='playing';room.mode='rush';room.state={};room.actions={};room.world={tm:90,rw:[0,0],at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
- }).then(res=>{if(!res.committed)alert('Нужно быть создателем комнаты и дождаться хотя бы одного друга')})
- .catch(e=>{console.error(e);alert('Не удалось запустить онлайн-бой. Проверь Firebase Rules.')});
+ if(!save.roomCode||!rtdb)return;
+ const code=save.roomCode;
+ rtdb.ref('rooms/'+code).transaction(room=>{
+  if(!room||room.host!==save.playerId||room.status!=='waiting'||Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).length<2)return;
+  room.status='playing';room.mode='rush';room.state={};room.input={};room.actions={};room.world={tm:90,rw:[0,0],at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
+ }).then(res=>{
+  if(!res.committed){alert('Не удалось начать: проверь, что ты создатель и друг уже подключился.');return}
+  const data=res.snapshot&&res.snapshot.val();
+  if(data&&st==='lobby')startOnlineMatch({...data,code});
+ }).catch(e=>{console.error(e);alert('Не удалось запустить онлайн-бой: '+(e?.message||'ошибка Firebase'))});
 }
 function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
  detachRoomListener();
  const members=Object.values(data.members).filter(p=>p&&typeof p==='object'&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  if(members.length<2)return;
- stopOnlineSync();clear();mode='rush';save.mode=mode;map();LBG.visible=false;BGI.visible=false;
+ stopOnlineSync();clear();mode='rush';save.mode=mode;
+ // Все участники строят одну и ту же арену по коду комнаты.
+ const savedRandom=Math.random;let mapSeed=0;
+ for(const ch of String(data.code||'MASS-TURN'))mapSeed=(mapSeed*31+ch.charCodeAt(0))>>>0;
+ if(!mapSeed)mapSeed=1;
+ Math.random=()=>{mapSeed=(mapSeed*1664525+1013904223)>>>0;return mapSeed/4294967296};
+ try{map()}finally{Math.random=savedRandom}
+ LBG.visible=false;BGI.visible=false;
  me=null;U=[];
  members.forEach((p,i)=>{
   const id=p.id,team=i%2,b=BR[p.b]?p.b:'shelly';

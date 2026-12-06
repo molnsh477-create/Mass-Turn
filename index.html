@@ -1629,7 +1629,7 @@ function onlineSendAction(type,angle,sup,td){
 function startRoomMatch(){
  if(!save.roomCode)return;
  rtdb.ref('rooms/'+save.roomCode).transaction(room=>{
-  if(!room||room.host!==save.playerId||Object.keys(room.members||{}).length<2)return;
+  if(!room||room.host!==save.playerId||Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).length<2)return;
   room.status='playing';room.mode='rush';room.state={};room.actions={};room.world={tm:90,rw:[0,0],at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
  }).then(res=>{if(!res.committed)alert('Нужно быть создателем комнаты и дождаться хотя бы одного друга')})
  .catch(e=>{console.error(e);alert('Не удалось запустить онлайн-бой. Проверь Firebase Rules.')});
@@ -1757,7 +1757,7 @@ async function createRoom(){
  }catch(e){console.error('createRoom:',e);alert('Не удалось создать комнату: '+(e?.message||'ошибка Firebase')+'. Проверь правила Realtime Database.')}
 }
 async function joinRoomCode(rawCode,fromInvite=false){
- const code=String(rawCode||'').trim().toUpperCase().replace(/[\\s-]+/g,'');
+ const code=String(rawCode||'').trim().toUpperCase().replace(/[\s-]+/g,'');
  if(!/^MT[A-Z0-9]{4,5}$/.test(code)){alert('Неверный формат кода. Пример: MT7K2P');return false}
  const ref=rtdb.ref('rooms/'+code),membersRef=ref.child('members');
  try{
@@ -1822,7 +1822,7 @@ async function inviteFriend(id){
   const roomRef=rtdb.ref('rooms/'+save.roomCode),snap=await roomRef.once('value'),room=snap.val();
   if(!room||room.status!=='waiting'){alert('Комната уже закрыта или бой начался. Создай новую комнату.');return}
   const members=room.members||{};
-  if(!members[id]&&Object.keys(members).length>=4){alert('В комнате уже заняты все 4 места.');return}
+  if(!members[id]&&Object.values(members).filter(p=>p&&typeof p==='object'&&p.id).length>=4){alert('В комнате уже заняты все 4 места.');return}
   await rtdb.ref('roomInvites/'+id).push({code:save.roomCode,from:save.playerId,name:save.name||'Player',createdAt:Date.now()});
   alert('Приглашение отправлено!');
  }catch(e){console.error('inviteFriend:',e);alert('Не удалось отправить приглашение: '+(e?.message||'проверь Firebase Rules'))}
@@ -1837,7 +1837,7 @@ async function leaveRoom(){
    if(!room)return;
    const members={...(room.members||{})};
    delete members[save.playerId];
-   const ids=Object.keys(members);
+   const ids=Object.keys(members).filter(id=>members[id]&&typeof members[id]==='object'&&members[id].id);
    if(!ids.length)return null;
    let host=room.host;
    if(host===save.playerId){
@@ -1855,8 +1855,8 @@ async function watchMatches(){
  modal('👁 '+(save.lang==='uk'?'Активні матчі':'Активные матчи'),'<div class="nw">'+(save.lang==='uk'?'Шукаємо матчі…':'Ищем активные матчи…')+'</div>');
  try{
   const snap=await rtdb.ref('rooms').orderByChild('status').equalTo('playing').limitToLast(20).once('value');
-  const rows=[];snap.forEach(x=>{const v=x.val();if(v&&v.members&&Object.keys(v.members).length>=2)rows.push({code:x.key,...v})});
-  const html=rows.map(v=>`<div class="it"><div><b>${esc(v.code)}</b><small>${esc(MODES[v.mode]?.n||v.mode||'Матч')} · ${Object.keys(v.members).length}/4 ${save.lang==='uk'?'гравців':'игрока'}</small></div><button onclick="watchRoom('${esc(v.code)}')">${save.lang==='uk'?'Дивитися':'Смотреть'}</button></div>`).join('')||'<div class="nw">'+(save.lang==='uk'?'Зараз немає активних матчів.':'Сейчас нет активных матчей.')+'</div>';
+  const rows=[];snap.forEach(x=>{const v=x.val();if(v&&v.members&&Object.values(v.members).filter(p=>p&&typeof p==='object'&&p.id).length>=2)rows.push({code:x.key,...v})});
+  const html=rows.map(v=>`<div class="it"><div><b>${esc(v.code)}</b><small>${esc(MODES[v.mode]?.n||v.mode||'Матч')} · ${Object.values(v.members).filter(p=>p&&typeof p==='object'&&p.id).length}/4 ${save.lang==='uk'?'гравців':'игрока'}</small></div><button onclick="watchRoom('${esc(v.code)}')">${save.lang==='uk'?'Дивитися':'Смотреть'}</button></div>`).join('')||'<div class="nw">'+(save.lang==='uk'?'Зараз немає активних матчів.':'Сейчас нет активных матчей.')+'</div>';
   modal(save.lang==='uk'?'👁 Активні матчі':'👁 Активные матчи',html+'<button class="alt" onclick="watchMatches()">'+(save.lang==='uk'?'Оновити':'Обновить')+'</button>');
  }catch(e){console.error(e);modal('👁 '+(save.lang==='uk'?'Активні матчі':'Активные матчи'),'<div class="nw">Не удалось загрузить матчи. Проверь Firebase Rules для rooms.</div>')}
 }

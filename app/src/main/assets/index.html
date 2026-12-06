@@ -1760,28 +1760,34 @@ async function joinRoomCode(rawCode,fromInvite=false){
  const code=String(rawCode||'').trim().toUpperCase().replace(/[\s-]+/g,'');
  if(!/^MT[A-Z0-9]{4,5}$/.test(code)){alert('Неверный формат кода. Пример: MT7K2P');return false}
  const ref=rtdb.ref('rooms/'+code),membersRef=ref.child('members');
- let result;
+ let result=null,lastRoom=null;
  try{
-  // Сначала загружаем актуальную комнату: без этого transaction может получить
-  // локальный null и отмениться, хотя комната реально существует на сервере.
-  const initial=(await ref.once('value')).val();
-  if(!initial){alert('Комната с таким кодом не найдена. Проверь код у создателя.');return false}
-  if(initial.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
-  if(Object.keys(initial.members||{}).length>=4&&!initial.members?.[save.playerId]){alert('В комнате уже заняты все 4 места.');return false}
-  result=await ref.transaction(room=>{
-   if(!room||room.status!=='waiting')return;
-   const members={...(room.members||{})};
-   if(!members[save.playerId]&&Object.keys(members).length>=4)return;
-   members[save.playerId]=roomProfile();
-   return {...room,members,updatedAt:Date.now()};
-  });
+  // Повторяем только безопасную транзакцию вступления. Это помогает при
+  // одновременном обновлении комнаты и кратковременном конфликте записей.
+  for(let attempt=0;attempt<5;attempt++){
+   lastRoom=(await ref.once('value')).val();
+   if(!lastRoom){alert('Комната с таким кодом не найдена. Попроси друга создать новую.');return false}
+   if(lastRoom.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
+   const beforeMembers=lastRoom.members||{};
+   if(!beforeMembers[save.playerId]&&Object.keys(beforeMembers).length>=4){alert('В комнате уже заняты все 4 места.');return false}
+   result=await ref.transaction(room=>{
+    if(!room||room.status!=='waiting')return;
+    const members={...(room.members||{})};
+    if(!members[save.playerId]&&Object.keys(members).length>=4)return;
+    members[save.playerId]=roomProfile();
+    return {...room,members,updatedAt:Date.now()};
+   },null,false);
+   if(result.committed)break;
+   await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+  }
  }catch(e){throw new Error('Firebase не смог подключить игрока: '+(e?.message||'ошибка базы'))}
- if(!result.committed){
+ if(!result?.committed){
   const latest=(await ref.once('value')).val();
-  if(!latest){alert('Комната с таким кодом не найдена. Проверь код у создателя.');return false}
-  if(latest.status!=='waiting'){alert('Бой уже начался или комната закрыта. Попроси друга создать новую.');return false}
+  if(!latest){alert('Комната с таким кодом не найдена.');return false}
+  if(latest.status!=='waiting'){alert('Бой уже начался или комната закрыта.');return false}
   if(Object.keys(latest.members||{}).length>=4&&!latest.members?.[save.playerId]){alert('В комнате уже заняты все 4 места.');return false}
-  alert('Firebase отменил подключение. Обнови комнату и попробуй ещё раз.');return false;
+  console.error('Room join transaction did not commit after retries',{code,playerId:save.playerId,room:latest});
+  alert('Firebase пока не подтвердил вход. Приглашение сохранено — попробуй ещё раз через несколько секунд.');return false;
  }
  try{await membersRef.child(save.playerId).onDisconnect().remove()}
  catch(e){await membersRef.child(save.playerId).remove().catch(()=>{});throw new Error('Не удалось настроить переподключение: '+(e?.message||'ошибка Firebase'))}
@@ -1879,13 +1885,22 @@ async function syncFriendsFromFirebase(){
 function listenRoomInvites(){
  try{
   const seen=new Set();
-  rtdb.ref('roomInvites/'+save.playerId).on('child_added',snap=>{
+  rtdb.ref('roomInvites/'+save.playerId).on('child_added',async snap=>{
    const inv=snap.val();if(!inv||!inv.code||seen.has(snap.key))return;
    seen.add(snap.key);
-   if(confirm((inv.name||'Друг')+' приглашает тебя в комнату '+inv.code+'. Войти?')){
-    joinRoomCode(inv.code,true).catch(e=>{console.error('accept room invite:',e);alert('Не удалось принять приглашение: '+(e?.message||'ошибка Firebase'))});
+   const accepted=confirm((inv.name||'Друг')+' приглашает тебя в комнату '+inv.code+'. Войти?');
+   if(!accepted){
+    snap.ref.remove().catch(e=>console.warn('remove declined invite:',e));
+    return;
    }
-   snap.ref.remove().catch(e=>console.warn('remove invite:',e));
+   try{
+    const joined=await joinRoomCode(inv.code,true);
+    if(joined)snap.ref.remove().catch(e=>console.warn('remove accepted invite:',e));
+    else console.warn('Invite kept because room join was not completed:',snap.key);
+   }catch(e){
+    console.error('accept room invite:',e);
+    alert('Не удалось принять приглашение. Оно сохранено: '+(e?.message||'ошибка Firebase'));
+   }
   });
  }catch(e){console.warn('Room invites:',e)}
 }

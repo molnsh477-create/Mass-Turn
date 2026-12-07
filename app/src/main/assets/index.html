@@ -938,7 +938,7 @@ function polish(g,u,B){
 }
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
-const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};
+const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,inv:0,invis:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};
 function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[];ballBushCover=[];for(const c of crates)for(const m of c.meshes||[])S.remove(m);for(const p of powerCubes)S.remove(p.m);crates=[];powerCubes=[];gasEdge=0;gasClock=0; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
@@ -1443,7 +1443,7 @@ function useBattlePin(p){activePin=p; pinTracker=3; md.classList.add('off')}
 function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Math.min(WH-r,e.y+dy));
  for(const o of obs){const cx=Math.max(o.x,Math.min(e.x,o.x+(o.w||T))),cy=Math.max(o.y,Math.min(e.y,o.y+(o.h||T))); let ex=e.x-cx,ey=e.y-cy,d=Math.hypot(ex,ey); if(d<r){if(!d){ex=1;d=1} e.x+=ex/d*(r-d); e.y+=ey/d*(r-d)}}}
 const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
-const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.inv>0);
+const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.invis>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
 function killUnit(v,s){if(!v||v.dead)return;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
 function hit(v,d,s){if(!v||v.dead||v.inv>0)return; d=Math.max(0,Number(d)||0); if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.healDelay=3; v.hp=Math.max(0,v.hp-d); if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3); if(v.hp<=0)killUnit(v,s)}
@@ -1454,7 +1454,7 @@ function fire(u,a,sup,td){
  const b=BR[u.b], s=sup?b.su:b, t=s.t, rg=b.rg, c=Math.cos(a), sn=Math.sin(a);
  if(s.aoe){aoe(u.x,u.y,s.aoe,s.d*(1+(u.powerCubes||0)*.1),u,s); return}
  if(s.heal){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
- if(s.inv){u.inv=s.inv; burst(u.x,u.y,'#5be08a',14); return}
+ if(s.inv){u.invis=s.inv; burst(u.x,u.y,'#5be08a',14); return}
  if(s.shield){u.shield=Math.max(u.shield||0,s.shield); burst(u.x,u.y,'#9be8ff',18); return}
  if(s.pull){for(const v of U)if(!v.dead&&v.team!==u.team&&D(u,v)<s.pull){const dx=u.x-v.x,dy=u.y-v.y,dd=Math.max(1,Math.hypot(dx,dy));mv(v,dx/dd*85,dy/dd*85,14);hit(v,s.d*(1+(u.powerCubes||0)*.1),u)}burst(u.x,u.y,'#9b8cff',18);return}
  if(t==='lob'){const dd=Math.min(td||rg,rg); bomb(u.x,u.y,u.x+c*dd,u.y+sn*dd,0,.6,s.d*(1+(u.powerCubes||0)*.1),s.rad,u,s); return}
@@ -1482,7 +1482,7 @@ function human(u,dt){
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0), my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  if(joy){mx=joy.vx; my=joy.vy}
  const l=Math.hypot(mx,my); if(l>1){mx/=l; my/=l} if(l>.1) u.a=Math.atan2(my,mx);
- const kk=u.inv>0?1.35:1; mv(u,mx*B.sp*kk*dt,my*B.sp*kk*dt,14);
+ const kk=u.invis>0?1.35:1; mv(u,mx*B.sp*kk*dt,my*B.sp*kk*dt,14);
 
  const mw=()=>{RC.setFromCamera({x:mouse.x/W*2-1,y:-mouse.y/H*2+1},CM); const p=new THREE.Vector3(); if(RC.ray.intersectPlane(PL,p)) return{a:Math.atan2(p.z-u.y,p.x-u.x),td:Math.hypot(p.z-u.y,p.x-u.x)}; return{a:u.a,td:B.rg}};
  const autoAim=()=>{let bestA=u.a,bestDist=B.rg*1.3,found=false; for(const v of U)if(!v.dead&&v.team!=u.team&&vis(v,u)){const d=D(u,v); if(d<bestDist){bestDist=d; bestA=Math.atan2(v.y-u.y,v.x-u.x); found=true}} return{a:bestA,td:bestDist,found}};
@@ -1535,7 +1535,7 @@ function showdownLogic(){
  if(mode==='solo'){for(const u of U)if(u.dead&&!u.place)u.place=aliveTeams.length+1;if(aliveTeams.length<=1){const winner=aliveTeams[0]??-1;for(const u of U)if(!u.place)u.place=1;return finish(winner)}if(tm<=0){const alive=U.filter(u=>!u.dead),best=Math.max(-1,...alive.map(u=>u.hp));const top=alive.filter(u=>u.hp===best);for(const u of U)if(!u.place)u.place=1;return finish(top.length===1?top[0].team:-1)}}
  else{for(const t of teams)if(!aliveTeams.includes(t)){for(const u of U)if(u.team===t&&!u.place)u.place=aliveTeams.length+1}if(aliveTeams.length<=1){const winner=aliveTeams[0]??-1;for(const u of U)if(u.team===winner)u.place=1;return finish(winner)}if(tm<=0){const score={};for(const u of U)if(!u.dead)score[u.team]=(score[u.team]||0)+u.hp;const best=Math.max(...Object.values(score));const winners=Object.keys(score).filter(t=>score[t]===best);return finish(winners.length===1?Number(winners[0]):-1)}}
 }
-function resetRound(){for(const u of U){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.cd=0; u.inv=u.stun=u.pois=0} for(const b of bul)S.remove(b.m); bul=[]; if(mode==='ball')newBall(); else tm=60}
+function resetRound(){for(const u of U){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.cd=0; u.inv=u.invis=u.stun=u.pois=0} for(const b of bul)S.remove(b.m); bul=[]; if(mode==='ball')newBall(); else tm=60}
 function startBallOvertime(){
  if(ballOvertime)return;ballOvertime=true;tm=60;
  for(const m of ballCoverMeshes)if(MG)MG.remove(m);
@@ -1594,17 +1594,17 @@ function upd(dt){
   if(u.remote){
    // The host simulates health, healing, poison and respawns for remote players.
    if(onlineMatchCode&&save.playerId===onlineHostId){
-    if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
-    u.amm=Math.min(3,u.amm+dt/1.2);if(u.inv>0)u.inv-=dt;
+    if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.invis=0;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.invis=u.stun=u.pois=0}continue}
+    u.amm=Math.min(3,u.amm+dt/1.2);if(u.inv>0)u.inv-=dt;if(u.invis>0)u.invis=Math.max(0,u.invis-dt);
     if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
     if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
     if(u.stun>0){u.stun-=dt;continue}
    }
    continue;
   }
-  if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
+  if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.invis=0;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.invis=u.stun=u.pois=0}continue}
   u.amm=Math.min(3,u.amm+dt/1.2);u.cd-=dt;
-  if(u.inv>0)u.inv-=dt;if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
+  if(u.inv>0)u.inv-=dt;if(u.invis>0)u.invis=Math.max(0,u.invis-dt);if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
   if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
   if(u.stun>0){u.stun-=dt;continue}
   if(u.hum)human(u,dt);else ai(u,dt,tt);
@@ -1616,7 +1616,7 @@ function upd(dt){
   rtdb.ref('rooms/'+onlineMatchCode+'/input/'+save.playerId).set({x:me.x,y:me.y,a:me.a,at:Date.now()}).catch(()=>{});
   if(save.playerId===onlineHostId){
    const snapshot={};
-   for(const u of U)snapshot[u.id]={x:u.x,y:u.y,a:u.a,hp:u.hp,dead:u.dead,resp:u.resp,amm:u.amm,sup:u.sup,gems:u.gems,shield:u.shield,b:u.b,at:Date.now()};
+   for(const u of U)snapshot[u.id]={x:u.x,y:u.y,a:u.a,hp:u.hp,dead:u.dead,resp:u.resp,amm:u.amm,sup:u.sup,gems:u.gems,shield:u.shield,inv:u.inv,invis:u.invis,b:u.b,at:Date.now()};
    rtdb.ref('rooms/'+onlineMatchCode+'/state').update(snapshot).catch(()=>{});
    rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,ballOvertime,ball:mode==='ball'&&ball?{x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,carrier:ball.carrier?.id||null,superKick:!!ball.superKick,kickLock:ball.kickLock||0}:null,at:Date.now()}).catch(()=>{});
   }
@@ -1819,7 +1819,7 @@ function startOnlineMatch(data,spectator=false){
   for(const u of U){if(!u.remote)continue;const v=states[u.id];if(!v)continue;
    u.x=v.x??u.x;u.y=v.y??u.y;u.a=v.a??u.a;u.hp=v.hp??u.hp;u.dead=v.dead??u.dead;
    u.amm=v.amm??u.amm;u.sup=v.sup??u.sup;u.resp=v.resp??u.resp;u.gems=v.gems??u.gems;
-   u.shield=v.shield??u.shield;u.b=BR[v.b]?v.b:u.b;
+   u.shield=v.shield??u.shield;u.inv=v.inv??u.inv;u.invis=v.invis??u.invis;u.b=BR[v.b]?v.b:u.b;
   }
  });
  // The host accepts only movement/aim input from peers. Health and combat state

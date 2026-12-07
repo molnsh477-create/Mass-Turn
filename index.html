@@ -359,7 +359,7 @@ const rtdb = firebase.database();
 <div class="ov" id="lob">
  <div class="tp">
   <div class="pf" onclick="openProfile()"><div class="av" id="avatarDisplay">🤠</div><div><b id="nameDisplay">Sponny123</b><div class="tro">🏆 <span id="tr"></span></div></div><div class="bdg">☠</div></div>
-  <div class="cur"><span class="pl">⭐ 842</span><span class="pl">🪙 <span id="co"></span></span><span class="pl">🟢 120</span><button class="mn" onclick="menu()">☰</button></div>
+  <div class="cur"><span class="pl">⭐ 842</span><span class="pl">🪙 <span id="co"></span></span><span class="pl">💎 <span id="gemCount">120</span></span><button class="mn" onclick="menu()">☰</button></div>
  </div>
  <div class="mid">
   <div class="col">
@@ -901,7 +901,7 @@ function setLH(){
 function updatePassUI(){
  mpInit();const lvl=save.passLevel||0;document.getElementById('passLvlBadge').textContent=lvl;
  const prFill=document.getElementById('passBarFill'),prSpan=document.getElementById('passBarText');
- if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,(lvl/60)*100))+'%';prSpan.textContent=lvl+'/60'}
+ if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,(lvl/60)*100))+'%';prSpan.textContent=lvl+'/60'}const ge=document.getElementById('gemCount');if(ge)ge.textContent=save.gems||0;
 }
 function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add(m); gems.push({x,y,vx,vy,l,m})}
 
@@ -1182,7 +1182,7 @@ function mpInit(){
  save.mpKeys=save.mpKeys||{resource:0,brawler:0,skin:0,buffie:0};for(const k of ['resource','brawler','skin','buffie'])save.mpKeys[k]=Math.max(0,Number(save.mpKeys[k])||0);
  save.gems=Math.max(0,Number(save.gems??120)||0);save.mpTailXp=Math.max(0,Number(save.mpTailXp)||0);save.mpTailReady=Math.max(0,Number(save.mpTailReady)||0);
  save.mpBank=Math.min(500,Math.max(0,Number(save.mpBank??500)||0));save.mpBankAt=Number(save.mpBankAt)||Date.now();const regen=Math.floor((Date.now()-save.mpBankAt)/21600000);if(regen>0){save.mpBank=Math.min(500,save.mpBank+regen*50);save.mpBankAt+=regen*21600000}
- if(!save.mpTierZero){save.mpKeys.resource++;save.mpTierZero=1}
+ if(!save.mpTierZero){save.mpKeys.resource++;if(!save.passClaimed.includes(0))save.passClaimed.push(0);save.mpTierZero=1}
  const day=mpTodayKey();if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0,plusDaily:0};save.mpQuestClaimed=[]}
  save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0,plusDaily:0};for(const k of ['matches','wins','coins','plusDaily'])save.mpQuest[k]=Math.max(0,Number(save.mpQuest[k])||0);save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
  save.mpSeasonQuest=save.mpSeasonQuest||{matches:0,wins:0,coins:0};for(const k of ['matches','wins','coins'])save.mpSeasonQuest[k]=Math.max(0,Number(save.mpSeasonQuest[k])||0);save.mpSeasonClaimed=Array.isArray(save.mpSeasonClaimed)?save.mpSeasonClaimed:[];
@@ -1195,8 +1195,8 @@ function mpGrant(r){if(r.key){save.mpKeys[r.key]=(save.mpKeys[r.key]||0)+r.v}els
 function mpGet(i,p){mpInit();const arr=p===2?save.passClaimedPlus:p===1?save.passClaimedP:save.passClaimed;if(arr.includes(i)||i>save.passLevel||(p===1&&!save.passPrem)||(p===2&&!save.passPlus))return 0;arr.push(i);mpGrant(mpReward(i,p));return 1}
 function mpOne(i,p){if(mpGet(i,p)){sv();openMassPass('rewards')}}
 function mpAll(){let n=0;for(let i=0;i<=60;i++)for(let p=0;p<3;p++)n+=mpGet(i,p);sv();if(!n)alert('Пока нечего забирать!');openMassPass('rewards')}
-function mpBuy(){mpInit();if(save.passPrem)return alert('Premium уже открыт');if(save.co<500)return alert('Нужно 500 монет');save.co-=500;save.passPrem=1;save.mpKeys.resource++;sv();openMassPass('rewards')}
-function mpBuyPlus(){mpInit();if(save.passPlus)return alert('Plus уже открыт');const cost=save.passPrem?500:1000;if(save.co<cost)return alert('Нужно '+cost+' монет');save.co-=cost;save.passPrem=1;save.passPlus=1;save.mpKeys.buffie++;mpAddXP(Math.floor(mpTotalNeed()*.2),'plus-boost');sv();openMassPass('rewards')}
+function mpBuy(){mpInit();if(save.passPrem)return alert('Premium уже открыт');if(save.co<500)return alert('Нужно 500 монет');save.co-=500;save.passPrem=1;if(!save.passClaimedP.includes(0)){save.mpKeys.resource++;save.passClaimedP.push(0)}sv();openMassPass('rewards')}
+function mpBuyPlus(){mpInit();if(save.passPlus)return alert('Plus уже открыт');const cost=save.passPrem?500:1000;if(save.co<cost)return alert('Нужно '+cost+' монет');save.co-=cost;save.passPrem=1;save.passPlus=1;if(!save.passClaimedP.includes(0)){save.mpKeys.resource++;save.passClaimedP.push(0)}if(!save.passClaimedPlus.includes(0)){save.mpKeys.buffie++;save.passClaimedPlus.push(0)}mpAddXP(Math.floor(mpTotalNeed()*.2),'plus-boost');sv();openMassPass('rewards')}
 function mpBuyLevel(){mpInit();if(save.passLevel>=60)return alert('После 60-го уровня бонусные награды за гемы не покупаются');if(save.gems<30)return alert('Нужно 30 гемов');save.gems-=30;mpAddXP(mpNeed(save.passLevel+1)-save.passXp,'gems');sv();openMassPass('rewards')}
 const MP_QUESTS=[{id:'matches',name:'Сыграй 2 боя',goal:2,xp:180,ico:'🎮'},{id:'wins',name:'Одержи 1 победу',goal:1,xp:220,ico:'🏆'},{id:'coins',name:'Заработай 150 монет',goal:150,xp:150,ico:'🪙'},{id:'plusDaily',name:'Задание Plus: сыграй 1 бой',goal:1,xp:180,ico:'👑',plus:true}];
 const MP_SEASON_QUESTS=[{id:'matches',name:'Сыграй 20 боёв',goal:20,xp:600,ico:'🎮'},{id:'wins',name:'Одержи 10 побед',goal:10,xp:800,ico:'🏆'},{id:'coins',name:'Заработай 2000 монет',goal:2000,xp:700,ico:'🪙'}];

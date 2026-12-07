@@ -928,7 +928,7 @@ function start(){
    const angles=[-Math.PI/2,-Math.PI/2+Math.PI*2/5,-Math.PI/2+Math.PI*4/5,-Math.PI/2+Math.PI*6/5,-Math.PI/2+Math.PI*8/5];
    const p=mk(0,rb(),0,1);p.name='Bot 2';U.push(p);
    for(let team=1;team<5;team++)for(let j=0;j<2;j++){const u=mk(team,rb(),0,team*2+j);u.name='Bot '+(team*2+j+1);U.push(u)}
-   U.forEach(u=>{const t=u.team,a=angles[t],side=(u===me||u===p)?-1:(U.filter(v=>v.team===t).indexOf(u)?1:-1);u.x=u.sx=WW/2+Math.cos(a)*850+Math.cos(a+Math.PI/2)*side*35;u.y=u.sy=WH/2+Math.sin(a)*850+Math.sin(a+Math.PI/2)*side*35;u.a=a+Math.PI;u.g.position.set(u.x,0,u.y)})
+   U.forEach(u=>{const t=u.team,a=angles[t],side=(u===me||u===p)?-1:(U.filter(v=>v.team===t).indexOf(u)?1:-1);u.x=u.sx=WW/2+Math.cos(a)*850+Math.cos(a+Math.PI/2)*(U.filter(v=>v.team===t).indexOf(u)===0?-35:35);u.y=u.sy=WH/2+Math.sin(a)*850+Math.sin(a+Math.PI/2)*(U.filter(v=>v.team===t).indexOf(u)===0?-35:35);u.a=a+Math.PI;u.g.position.set(u.x,0,u.y)})
   }
   spawnShowdownCrates(30);
  }else{U.push(mk(0,rb(),0,1),mk(0,rb(),0,2),mk(1,rb(),0,0),mk(1,rb(),0,1),mk(1,rb(),0,2))}
@@ -1478,6 +1478,7 @@ function ai(u,dt,tt){
  const B=BR[u.b]; let tg=null,bd=1e9;
  for(const v of U)if(!v.dead&&v.team!=u.team){const d=D(u,v); if(d<bd&&vis(v,u)){bd=d; tg=v}}
  let tx=WW/2,ty=WH/2,gd=1e9; for(const g of gems){const d=D(u,g); if(d<gd){gd=d; tx=g.x; ty=g.y}}
+ if((mode==='solo'||mode==='duo')&&powerCubes.length){let best=null,bdc=1e9;for(const c of powerCubes){const d=D(u,c);if(d<bdc){bdc=d;best=c}}if(best&&(!tg||bd>180)){tx=best.x;ty=best.y}}
  if(u.gems>=4){tx=u.team?WW-130:130; ty=WH/2}
  if(mode==='ball'&&ball){
   if(ball.carrier===u){tx=u.team?80:WW-80;ty=WH/2+(WH/2-u.y)*.12}
@@ -1556,6 +1557,7 @@ function ballLogic(dt){
 function upd(dt){
  const tt=performance.now()/1000,onlineAuthority=!onlineMatchCode||save.playerId===onlineHostId;
  if(onlineAuthority)tm-=dt;
+ if((mode==='solo'||mode==='duo')&&onlineAuthority){gasClock+=dt;if(gasClock>=6){gasClock-=6;gasEdge=Math.min(WW/2-80,gasEdge+T)}}
  if(pinTracker>0){pinTracker-=dt; if(pinTracker<=0)activePin=null}
  if(onlineAuthority)mt-=dt;
  if(onlineAuthority&&mode==='gem'&&mt<=0&&gems.length<20){mt=2.5; addGem(WW/2,WH/2,R(-110,110),R(-110,110),.6)}
@@ -1563,7 +1565,7 @@ function upd(dt){
   if(u.remote){
    // The host simulates health, healing, poison and respawns for remote players.
    if(onlineMatchCode&&save.playerId===onlineHostId){
-    if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
+    if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
     u.amm=Math.min(3,u.amm+dt/1.2);if(u.inv>0)u.inv-=dt;
     if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
     if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
@@ -1571,7 +1573,7 @@ function upd(dt){
    }
    continue;
   }
-  if(u.dead){if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
+  if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.stun=u.pois=0}continue}
   u.amm=Math.min(3,u.amm+dt/1.2);u.cd-=dt;
   if(u.inv>0)u.inv-=dt;if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
   if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
@@ -1594,7 +1596,7 @@ function upd(dt){
  if(watchingMatch)return;
  for(const b of bul){
   b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt;
-  for(const o of obs)if(b.x>o.x&&b.x<o.x+(o.w||T)&&b.y>o.y&&b.y<o.y+(o.h||T))b.l=0;
+  for(const o of obs)if(b.x>o.x&&b.x<o.x+(o.w||T)&&b.y>o.y&&b.y<o.y+(o.h||T)){if(o.crate){o.hp-=b.d;if(o.hp<=0)destroyShowdownCrate(o)}b.l=0}
   for(const u of U)if(b.l>0&&!u.dead&&!(b.hitIds&&b.hitIds.includes(u))&&Math.hypot(b.x-u.x,b.y-u.y)<18){
    if(u.team==b.t){if(b.h&&u!==b.o){u.hp=Math.min(u.mh,u.hp+b.d*1.3); b.o.sup=Math.min(100,b.o.sup+3); b.l=0}}
    else{if(!b.ex){hit(u,b.d,b.o); if(b.pois){u.pois=3; u.ps=b.o}} if(b.k)mv(u,b.vx*.05,b.vy*.05,14); if(b.pierce>0){b.pierce--;b.hitIds.push(u)}else b.l=0}
@@ -1606,6 +1608,7 @@ function upd(dt){
  bombs=bombs.filter(b=>!b.dn); bul=bul.filter(b=>b.l>0);
  for(const g of gems){if(g.l>0){g.l-=dt; g.x+=g.vx*dt; g.y+=g.vy*dt; g.vx*=.95; g.vy*=.95} else for(const u of U)if(!u.dead&&D(u,g)<24){u.gems++; g.t=1; S.remove(g.m); break}}
  gems=gems.filter(g=>!g.t);
+ if(mode==='solo'||mode==='duo')for(const c of [...powerCubes]){const u=U.find(v=>!v.dead&&D(v,c)<26);if(u)pickShowdownCube(u,c)}
  for(const p of parts){p.x+=p.vx*dt; p.y+=p.vy*dt; p.z=Math.max(2,p.z+p.vz*dt); p.vz-=420*dt; p.l-=dt; p.m.position.set(p.x,p.z,p.y); if(p.l<=0)S.remove(p.m)} parts=parts.filter(p=>p.l>0);
  G=[0,0]; for(const u of U)if(!u.dead)G[u.team]+=u.gems;
  if(onlineMatchCode&&!onlineAuthority)return;
@@ -1655,23 +1658,23 @@ function hud(){
    if(u.dead) continue;
    tempV.set(u.x,95,u.y); tempV.project(CM);
    const x=(tempV.x*.5+.5)*W, y=(tempV.y*-.5+.5)*H;
-   if(tempV.z<1&&x>=0&&x<=W&&y>=0&&y<=H&&u.gems>0){
+   if(tempV.z<1&&x>=0&&x<=W&&y>=0&&y<=H&&(u.gems>0||u.name)){
     HX.save(); HX.font="bold 18px 'Lilita One',Impact,sans-serif"; HX.textAlign='center';
     HX.fillStyle='#e6c8ff'; HX.strokeStyle='#1a0933'; HX.lineWidth=4;
-    HX.strokeText(`💎 x${u.gems}`,x,y-10); HX.fillText(`💎 x${u.gems}`,x,y-10); HX.restore();
+    if(u.gems){HX.strokeText(`💎 x${u.gems}`,x,y-10);HX.fillText(`💎 x${u.gems}`,x,y-10)}if(u!==me&&u.name){const label=save.tr>=1000&&u.team!==me.team?'???':u.name;HX.font='bold 13px sans-serif';HX.fillStyle='#fff';HX.strokeStyle='#211';HX.lineWidth=3;HX.strokeText(label,x,y-28);HX.fillText(label,x,y-28)}HX.restore();
    }
   }
  }
  if(st==='lobby'||!me) return;
  HX.save(); HX.translate(0,SAT); HX.textAlign='center'; HX.lineWidth=5; HX.strokeStyle='#2a1560'; HX.fillStyle='#fff';
  HX.font="24px 'Lilita One',Impact,sans-serif";
- const t1=mode==='gem'?`💎 ${G[0]}  ·  ${G[1]} 💎`:mode==='ko'?`Раунды ${rw[0]} : ${rw[1]}`:mode==='chase'?`🎁 ${rw[0]} : ${rw[1]}`:mode==='among'?`🚀 ${rw[0]} : ${rw[1]}`:mode==='rush'?`⚡ ${rw[0]} : ${rw[1]} (до 10)`:`⚽ ${rw[0]} : ${rw[1]}`;
+ const t1=(mode==='solo'||mode==='duo')?`☠️ Команд: ${new Set(U.filter(u=>!u.dead).map(u=>u.team)).size} · ⚡ Кубы ${me.powerCubes||0} · Газ ${gasEdge/T|0}/60`:mode==='gem'?`💎 ${G[0]}  ·  ${G[1]} 💎`:mode==='ko'?`Раунды ${rw[0]} : ${rw[1]}`:mode==='chase'?`🎁 ${rw[0]} : ${rw[1]}`:mode==='among'?`🚀 ${rw[0]} : ${rw[1]}`:mode==='rush'?`⚡ ${rw[0]} : ${rw[1]} (до 10)`:`⚽ ${rw[0]} : ${rw[1]}`;
  HX.strokeText(t1,W/2,36); HX.fillText(t1,W/2,36);
  const m=Math.max(0,tm|0), cd=cdn[0]>0?cdn[0]:cdn[1]>0?cdn[1]:0;
  const t2=mode==='ball'&&ballOvertime?'ОВЕРТАЙМ · '+(m/60|0)+':'+String(m%60).padStart(2,'0'):cd?'Победа через '+Math.ceil(cd):(m/60|0)+':'+String(m%60).padStart(2,'0');
  HX.font="18px 'Lilita One',Impact,sans-serif"; HX.fillStyle=cdn[1]>0?'#ff7a7a':cdn[0]>0?'#7ab0ff':'#fff';
  HX.strokeText(t2,W/2,60); HX.fillText(t2,W/2,60);
- if(me.dead){HX.font="26px 'Lilita One',Impact,sans-serif"; HX.fillStyle='#fff'; HX.fillText(mode==='ko'?'Ты выбыл':'Возрождение: '+Math.ceil(me.resp),W/2,H/2)}
+ if(me.dead){HX.font="26px 'Lilita One',Impact,sans-serif"; HX.fillStyle='#fff'; HX.fillText(mode==='ko'||mode==='solo'?'Ты выбыл':mode==='duo'?'Возрождение напарника: '+Math.ceil(me.resp):'Возрождение: '+Math.ceil(me.resp),W/2,H/2)}
  if(W<H) HX.translate(0,50);
  const r=Math.min(1,me.sup/100); HX.fillStyle='#0008'; HX.fillRect(12,12,160,16); HX.fillStyle='#ffc928'; HX.fillRect(12,12,160*r,16);
  HX.font='13px sans-serif'; HX.textAlign='left'; HX.fillStyle='#fff'; HX.fillText(r>=1?'СУПЕР готов (Q / ПКМ)':'Супер '+(me.sup|0)+'%',16,24);

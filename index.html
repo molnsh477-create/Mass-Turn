@@ -636,7 +636,7 @@ function faceMat(id){
 /* ========== GAME STATE ========== */
 let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0];
 let keys={}, mouse={x:0,y:0}, joy=null, lt=0, lh=null, LH=[WW/2,WH/2+190];
-let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0;
+let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0, ballOvertime=false, ballCoverMeshes=[];
 let pend=null, A1=null, A2=null, mAim=null;
 const rbr=()=>Object.keys(BR)[Math.random()*Object.keys(BR).length|0];
 
@@ -681,7 +681,8 @@ function ballKick(u,superKick){
 
 /* ========== MAP ========== */
 function map(){
- if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[];
+ if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[];
+ const coverBox=(...args)=>{const m=box(...args);if(mode==='ball')ballCoverMeshes.push(m);return m};
  const ok=(x,y,w)=>Math.hypot(x+w/2-WW/2,y+w/2-WH/2)>150 && Math.hypot(x+w/2-LH[0],y+w/2-LH[1])>110 && !(x<260&&Math.abs(y-WH/2)<180) && !(x>WW/2-w-10&&x<WW/2+10);
  if(mode==='among'){
   for(let i=0;i<12;i++){const x=200+i*95,y=250+(i%2)*300; obs.push({x,y,w:60,h:60,k:1})}
@@ -692,10 +693,10 @@ function map(){
  }
  for(const o of obs){
   const c=o.x+(o.w||T)/2, z=o.y+(o.h||T)/2;
-  if(o.k){box(o.w||T,T,o.h||T,mode==='among'?'#4a4a5e':'#9a6a3a',c,T/2,z,MG); box((o.w||T)+2,6,(o.h||T)+2,mode==='among'?'#222233':'#5e3c1c',c,T-2,z,MG)}
-  else{box(14,24,14,'#6b4a2a',c,12,z,MG); box(T,T*.8,T,'#2f8a2a',c,24+T*.4,z,MG); box(T*.55,T*.5,T*.55,'#43b03a',c,24+T*.8+8,z,MG)}
+  if(o.k){coverBox(o.w||T,T,o.h||T,mode==='among'?'#4a4a5e':'#9a6a3a',c,T/2,z,MG); coverBox((o.w||T)+2,6,(o.h||T)+2,mode==='among'?'#222233':'#5e3c1c',c,T-2,z,MG)}
+  else{coverBox(14,24,14,'#6b4a2a',c,12,z,MG); coverBox(T,T*.8,T,'#2f8a2a',c,24+T*.4,z,MG); coverBox(T*.55,T*.5,T*.55,'#43b03a',c,24+T*.8+8,z,MG)}
  }
- for(const b of bush){const c=b.x+40,z=b.y+40; box(80,36,80,mode==='among'?'#222a3a':'#2fa63a',c,18,z,MG); box(36,14,36,'#43c04a',c-18,38,z-18,MG); box(36,14,36,'#43c04a',c+18,38,z+18,MG)}
+ for(const b of bush){const c=b.x+40,z=b.y+40; coverBox(80,36,80,mode==='among'?'#222a3a':'#2fa63a',c,18,z,MG); coverBox(36,14,36,'#43c04a',c-18,38,z-18,MG); coverBox(36,14,36,'#43c04a',c+18,38,z+18,MG)}
  if(mode==='gem'||mode==='arena'||mode==='chase'||mode==='among'){box(60,16,60,'#2a1560',WW/2,8,WH/2,MG); box(36,56,36,'#a855ff',WW/2,40,WH/2,MG); box(16,34,16,'#e6c8ff',WW/2+6,34,WH/2-6,MG); const pl=new THREE.PointLight('#a855ff',1.4,380); pl.position.set(WW/2,60,WH/2); MG.add(pl)}
  box(150,2,200,'#3a5ad6',75,1,WH/2,MG); box(150,2,200,'#d63a3a',WW-75,1,WH/2,MG);
  box(80,10,80,'#7b3fe4',LH[0],5,LH[1],MG);
@@ -884,7 +885,7 @@ function polish(g,u,B){
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
 const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
-function clear(){if(ball){S.remove(ball.m);ball=null} for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
+function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[]; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
  const u={b:save.br,team:0,hum:1}; mkUnit(u); S.remove(u.bar); lh=u.g;
@@ -1414,7 +1415,8 @@ function fire(u,a,sup,td){
 }
 const shoot=(u,a,td)=>{
  u.a=a;
- if(mode==='ball'&&ball&&ball.carrier===u){ballKick(u,false);u.cd=.28;return}
+ if(mode==='ball'&&ball&&ball.carrier===u){if(u.amm<1||u.cd>0)return;u.amm--;u.cd=.35;ballKick(u,false);return}
+ if(u.amm<1||u.cd>0)return;
  u.amm--;u.cd=.35;u.inv=0;fire(u,a,0,td);if(u===me)onlineSendAction('shot',a,0,td)
 };
 const ultra=(u,a,td)=>{
@@ -1481,23 +1483,29 @@ function showdownLogic(){
  if(tm<=0){const counts={}; alive.forEach(u=>counts[u.team]=(counts[u.team]||0)+u.hp); const best=Math.max(...Object.values(counts)); const winners=Object.keys(counts).filter(k=>counts[k]===best); finish(winners.length===1?Number(winners[0]):-1)}
 }
 function resetRound(){for(const u of U){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.cd=0; u.inv=u.stun=u.pois=0} for(const b of bul)S.remove(b.m); bul=[]; if(mode==='ball')newBall(); else tm=60}
+function startBallOvertime(){
+ if(ballOvertime)return;ballOvertime=true;tm=60;
+ for(const m of ballCoverMeshes)if(MG)MG.remove(m);
+ ballCoverMeshes=[];obs=[];bush=[];
+ burst(WW/2,WH/2,'#ffe16a',28);
+}
+function ballTimeExpired(){
+ if(tm>0||st!=='play')return;
+ if(!ballOvertime&&rw[0]===rw[1]){startBallOvertime();return}
+ finish(rw[0]>rw[1]?0:rw[1]>rw[0]?1:-1);
+}
 function koLogic(){const a=[0,0],hp=[0,0]; for(const u of U)if(!u.dead){a[u.team]++; hp[u.team]+=u.hp} G=a;
  let w=-2; if(!a[0]&&!a[1])w=-1; else if(!a[1])w=0; else if(!a[0])w=1; else if(tm<=0)w=hp[0]>hp[1]?0:hp[1]>hp[0]?1:-1;
  if(w>-2){if(w>=0)rw[w]++; if(rw[0]>=2||rw[1]>=2) return finish(rw[0]>=2?0:1); resetRound()}}
 function ballLogic(dt){
  const b=ball;if(!b)return;
+ ballTimeExpired();if(st!=='play')return;
  if(b.kickLock>0)b.kickLock-=dt;
  if(b.carrier){
   const u=b.carrier;
   if(u.dead||!U.includes(u)){b.carrier=null}
-  else{
-   const d=34;b.x=u.x+Math.cos(u.a)*d;b.y=u.y+Math.sin(u.a)*d;
-   b.vx=0;b.vy=0;b.m.position.set(b.x,39,b.y);
-   if(tm<=0)finish(rw[0]>rw[1]?0:rw[1]>rw[0]?1:-1);
-   return
-  }
+  else{const d=34;b.x=u.x+Math.cos(u.a)*d;b.y=u.y+Math.sin(u.a)*d;b.vx=0;b.vy=0;b.m.position.set(b.x,39,b.y);return}
  }
- // A loose ball can be collected by walking close to it.
  if((b.kickLock||0)<=0){
   let pick=null,dist=34;
   for(const u of U)if(!u.dead){const d=D(u,b);if(d<dist){dist=d;pick=u}}
@@ -1507,16 +1515,14 @@ function ballLogic(dt){
  if(sp>cap){b.vx*=cap/sp;b.vy*=cap/sp}
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;
  if(Math.abs(ny-WH/2)<112&&(nx<=20||nx>=WW-20)){
-  const w=nx<=20?1:0;rw[w]++;
-  burst(b.x,b.y,w?'#ff5555':'#5590ff',22);
+  const w=nx<=20?1:0;rw[w]++;burst(b.x,b.y,w?'#ff5555':'#5590ff',22);
   if(rw[w]>=3)return finish(w);
   resetRound();return
  }
- const ox=b.x,oy=b.y;mv(b,b.vx*dt,b.vy*dt,13);
+ mv(b,b.vx*dt,b.vy*dt,13);
  if(Math.abs(b.x-nx)>.5)b.vx*=-.55;
  if(Math.abs(b.y-ny)>.5)b.vy*=-.55;
  const f=Math.pow(b.superKick?.58:.35,dt);b.vx*=f;b.vy*=f;
- if(tm<=0)finish(rw[0]>rw[1]?0:rw[1]>rw[0]?1:-1)
 }
 
 function upd(dt){
@@ -1553,7 +1559,7 @@ function upd(dt){
    const snapshot={};
    for(const u of U)snapshot[u.id]={x:u.x,y:u.y,a:u.a,hp:u.hp,dead:u.dead,resp:u.resp,amm:u.amm,sup:u.sup,gems:u.gems,shield:u.shield,b:u.b,at:Date.now()};
    rtdb.ref('rooms/'+onlineMatchCode+'/state').update(snapshot).catch(()=>{});
-   rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,at:Date.now()}).catch(()=>{});
+   rtdb.ref('rooms/'+onlineMatchCode+'/world').set({tm,rw,ballOvertime,ball:mode==='ball'&&ball?{x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,carrier:ball.carrier?.id||null,superKick:!!ball.superKick,kickLock:ball.kickLock||0}:null,at:Date.now()}).catch(()=>{});
   }
  }
 
@@ -1634,7 +1640,7 @@ function hud(){
  const t1=mode==='gem'?`💎 ${G[0]}  ·  ${G[1]} 💎`:mode==='ko'?`Раунды ${rw[0]} : ${rw[1]}`:mode==='chase'?`🎁 ${rw[0]} : ${rw[1]}`:mode==='among'?`🚀 ${rw[0]} : ${rw[1]}`:mode==='rush'?`⚡ ${rw[0]} : ${rw[1]} (до 10)`:`⚽ ${rw[0]} : ${rw[1]}`;
  HX.strokeText(t1,W/2,36); HX.fillText(t1,W/2,36);
  const m=Math.max(0,tm|0), cd=cdn[0]>0?cdn[0]:cdn[1]>0?cdn[1]:0;
- const t2=cd?'Победа через '+Math.ceil(cd):(m/60|0)+':'+String(m%60).padStart(2,'0');
+ const t2=mode==='ball'&&ballOvertime?'ОВЕРТАЙМ · '+(m/60|0)+':'+String(m%60).padStart(2,'0'):cd?'Победа через '+Math.ceil(cd):(m/60|0)+':'+String(m%60).padStart(2,'0');
  HX.font="18px 'Lilita One',Impact,sans-serif"; HX.fillStyle=cdn[1]>0?'#ff7a7a':cdn[0]>0?'#7ab0ff':'#fff';
  HX.strokeText(t2,W/2,60); HX.fillText(t2,W/2,60);
  if(me.dead){HX.font="26px 'Lilita One',Impact,sans-serif"; HX.fillStyle='#fff'; HX.fillText(mode==='ko'?'Ты выбыл':'Возрождение: '+Math.ceil(me.resp),W/2,H/2)}
@@ -1710,7 +1716,7 @@ function startRoomMatch(){
  const code=save.roomCode;
  rtdb.ref('rooms/'+code).transaction(room=>{
   if(!room||room.host!==save.playerId||room.status!=='waiting'||Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).length<2||!Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).every(p=>p.ready))return;
-  room.status='playing';room.mode='rush';room.state={};room.input={};room.actions={};room.world={tm:90,rw:[0,0],at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
+  room.status='playing';room.mode=save.mode||'gem';room.state={};room.input={};room.actions={};room.world={tm:room.mode==='ball'?150:90,rw:[0,0],ballOvertime:false,at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
  }).then(res=>{
   if(!res.committed){alert('Не удалось начать: проверь, что ты создатель и друг уже подключился.');return}
   const data=res.snapshot&&res.snapshot.val();
@@ -1724,11 +1730,13 @@ function startOnlineMatch(data,spectator=false){
  if(members.length<2)return;
  stopOnlineSync();clear();mode='rush';save.mode=mode;
  // Все участники строят одну и ту же арену по коду комнаты.
+ mode=data.mode||'rush';save.mode=mode;ballOvertime=false;
  const savedRandom=Math.random;let mapSeed=0;
  for(const ch of String(data.code||'MASS-TURN'))mapSeed=(mapSeed*31+ch.charCodeAt(0))>>>0;
  if(!mapSeed)mapSeed=1;
  Math.random=()=>{mapSeed=(mapSeed*1664525+1013904223)>>>0;return mapSeed/4294967296};
  try{map()}finally{Math.random=savedRandom}
+ if(mode==='ball')newBall();
  LBG.visible=false;BGI.visible=false;
  me=null;U=[];
  members.forEach((p,i)=>{
@@ -1741,7 +1749,7 @@ function startOnlineMatch(data,spectator=false){
  if(spectator)me=U[0];
  if(!me){alert('Твоего игрока нет в комнате');lobby();return}
  watchingMatch=!!spectator;onlineHostId=data.host||members[0].id;
- tm=90;mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];
+ tm=mode==='ball'?150:90;mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];
  st='play';lob.classList.add('off');md.classList.add('off');end.classList.add('off');
  onlineMatchCode=data.code;
  const root=rtdb.ref('rooms/'+data.code);
@@ -1769,6 +1777,8 @@ function startOnlineMatch(data,spectator=false){
  onlineWorldRef.on('value',snap=>{
   const w=snap.val();if(!w||save.playerId===onlineHostId)return;
   tm=Number.isFinite(w.tm)?w.tm:tm;rw=Array.isArray(w.rw)?w.rw:rw;
+  if(mode==='ball'&&w.ball){if(!ball)newBall();ball.x=w.ball.x??ball.x;ball.y=w.ball.y??ball.y;ball.vx=w.ball.vx??0;ball.vy=w.ball.vy??0;ball.superKick=!!w.ball.superKick;ball.kickLock=w.ball.kickLock||0;ball.carrier=U.find(x=>x.id===w.ball.carrier)||null}
+  if(mode==='ball'&&w.ballOvertime&&!ballOvertime)startBallOvertime();
  });
  onlineResultRef=root.child('result');
  onlineResultRef.on('value',snap=>{
@@ -1783,6 +1793,10 @@ function startOnlineMatch(data,spectator=false){
    u.a=a.angle??u.a;if(a.sup)u.sup=0;else u.amm=Math.max(0,u.amm-1);
    // Everyone renders the shot; only the host's simulation is authoritative.
    fire(u,u.a,!!a.sup,a.td);
+  }else if(a.type==='ballKick'&&mode==='ball'&&ball){
+   u.a=a.angle??u.a;if(a.sup){u.sup=0;u.supOnDeath=0}else u.amm=Math.max(0,u.amm-1);
+   if(save.playerId!==onlineHostId)ball.carrier=u;
+   if(ball.carrier===u)ballKick(u,!!a.sup);
   }
  });
 }

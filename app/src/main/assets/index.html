@@ -889,56 +889,79 @@ function addBrawlerStyle(g,id,L,B){
 }
 function addBrawlerBody(g,id,L,B,bw,bh){
  const add=(geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
- const sphere=new THREE.SphereGeometry(1,14,12), cyl=(r1,r2,h,n=12)=>new THREE.CylinderGeometry(r1,r2,h,n), boxg=new THREE.BoxGeometry(1,1,1);
- const bc=L.bc;
+ const sp=new THREE.SphereGeometry(1,16,12), cy=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n), bx=new THREE.BoxGeometry(1,1,1), co=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n), tor=(r,t)=>new THREE.TorusGeometry(r,t,7,18);
+ const c=L.bc, dark=L.hc||'#25202e', trim=B.sh;
+ // У каждого бойца своя форма корпуса и собственный силуэт
  switch(id){
-  case 'shelly': add(cyl(13,15,27),bc,0,29,0,1,1,0.72); add(sphere,'#d9a47a',-17,36,0,.55,.7,.7); add(sphere,'#d9a47a',17,36,0,.55,.7,.7); break;
-  case 'colt': add(cyl(10,13,29),bc,0,29,0,1,1,0.8); add(boxg,'#e8c0a0',0,17,0,1.1,.18,.9); break;
-  case 'poco': add(cyl(12,14,26),bc,0,29,0,1,1,.8); for(let y of[22,29,36])add(cyl(13,13,2,12),'#f5e6c8',0,y,0,1,1,.85); break;
-  case 'primo': add(sphere,bc,0,30,0,1.35,1.12,.8); add(sphere,bc,-17,39,0,.55,.7,.7); add(sphere,bc,17,39,0,.55,.7,.7); break;
-  case 'dyna': add(sphere,bc,0,28,0,1.12,.95,.9); break;
-  case 'leon': add(sphere,bc,0,29,0,1,.95,.9); break;
-  case 'mort': add(cyl(8,16,30),bc,0,29,0,1,1,.8); break;
-  case 'crow': add(sphere,bc,0,29,0,.95,1.05,.75); add(sphere,'#111',0,48,0,.8,.7,.8); break;
-  case 'brock': add(cyl(11,14,30),bc,0,29,0,1,1,.82); add(boxg,'#444',0,33,-12,.9,.9,.35); break;
-  case 'frank': add(boxg,bc,0,30,0,1.35,1.35,.95); break;
-  case 'spike': add(cyl(13,15,30,10),bc,0,29,0,1,1,.85); add(sphere,bc,0,45,0,.9,.8,.85); break;
-  case 'edgar': add(cyl(9,13,29),bc,0,29,0,1,1,.75); break;
-  case 'fang': add(cyl(11,14,29),bc,0,29,0,1,1,.8); break;
-  case 'buzz': add(cyl(16,16,20,16),bc,0,28,0,1,1,.8); break;
-  case 'squeak': add(sphere,bc,0,29,0,1.1,1.05,.9); break;
-  case 'riko': add(cyl(12,12,28,8),bc,0,29,0,1,1,.8); break;
-  case 'vela': add(sphere,bc,0,29,0,1,.95,.8); break;
-  case 'mellow': add(sphere,bc,0,29,0,1,.95,.9); break;
-  case 'orbit': add(cyl(12,15,28,8),bc,0,29,0,1,1,.8); break;
-  case 'glitch': add(boxg,bc,0,29,0,1.05,1.1,.85); break;
-  case 'log': case 'stump': add(cyl(14,17,30,10),bc,0,29,0,1,1,.9); add(cyl(12,12,2,10),'#e4bd83',0,45,0,1,1,.9); break;
-  case 'splinter': add(cyl(10,13,28,8),bc,0,29,0,1,1,.8); break;
-  case 'resin': add(sphere,bc,0,29,0,1.05,1,.9); break;
-  case 'acorn': add(sphere,bc,0,29,0,.95,1,.9); break;
-  case 'root': add(cyl(12,14,29,7),bc,0,29,0,1,1,.8); break;
-  case 'leaf': add(sphere,bc,0,29,0,1,.95,.8); break;
-  case 'branch': add(cyl(12,14,29,7),bc,0,29,0,1,1,.8); break;
-  default: add(boxg,bc,0,29,0,bw/26,bh/26,.85);
+ case 'shelly': add(cy(13,16,29),c,0,29,0,1,.95,.76); add(sp,c,-16,40,0,.48,.62,.7); add(sp,c,16,40,0,.48,.62,.7); add(tor,trim,0,39,0,.9,.16,.8); break;
+ case 'colt': add(bx,c,0,29,0,.88,1.2,.68); add(bx,'#e6b18b',0,17,0,1.15,.14,.78); add(bx,dark,0,42,-2,.9,.18,.7); break;
+ case 'poco': add(cy(13,15,27),c,0,29,0,1,1,.78); [20,28,36].forEach(y=>add(cy(14,14,2,12),'#f4e4c5',0,y,0,1,1,.84)); add(sp,trim,0,40,0,.32,.32,.2); break;
+ case 'primo': add(sp,c,0,29,0,1.35,1.16,.86); add(sp,c,-17,42,0,.6,.7,.7); add(sp,c,17,42,0,.6,.7,.7); add(cy(17,17,5,12),dark,0,15,0,1,1,.8); break;
+ case 'dyna': add(sp,c,0,29,0,1.12,.9,.82); add(cy(8,12,10,8),dark,-15,43,0,1,1,1); add(cy(8,12,10,8),dark,15,43,0,1,1,1); break;
+ case 'leon': add(sp,c,0,29,0,1.02,1.05,.78); add(co(17,16,8),trim,0,45,-1,1,.55,.8); add(sp,'#e7cf48',-16,23,0,.35,.35,.35); break;
+ case 'mort': add(cy(8,17,32,8),c,0,29,0,1,1,.82); add(co(16,16,5),dark,0,43,0,1,.8,.8); add(tor,trim,0,20,0,.8,.13,.8); break;
+ case 'crow': add(sp,c,0,29,0,.92,1.14,.76); add(co(13,20,5),'#111820',0,48,4,1,1,.6); add(co(8,13,3),'#e6b52e',0,44,13,1,1,.5); break;
+ case 'brock': add(bx,c,0,29,0,.9,1.12,.72); add(bx,dark,0,43,-9,1.15,.35,.4); add(cy(5,7,12,8),trim,0,13,-8,1,1,1); break;
+ case 'frank': add(bx,c,0,30,0,1.35,1.4,.9); add(bx,dark,0,44,-1,1.15,.2,.8); add(bx,trim,0,15,0,1.2,.22,.9); break;
+ case 'spike': add(cy(14,16,30,9),c,0,29,0,1,1,.85); for(let q=0;q<5;q++){const an=q*Math.PI*2/5;add(co(5,13,5),trim,Math.cos(an)*13,35,Math.sin(an)*9,1,1,1)} break;
+ case 'edgar': add(cy(9,14,30,8),c,0,29,0,1,1,.72); add(bx,dark,0,45,-1,1.5,.38,.8); add(bx,trim,0,19,9,1.3,.2,.25); break;
+ case 'fang': add(cy(12,15,27,6),c,0,29,0,1,1,.82); add(bx,trim,0,16,0,1.35,.2,.95); add(sp,dark,0,42,-2,.7,.25,.6); break;
+ case 'buzz': add(cy(16,16,22,16),c,0,28,0,1,1,.82); add(cy(14,14,7,16),trim,0,42,0,1,1,.9); add(bx,dark,0,17,0,1.3,.22,.9); break;
+ case 'squeak': add(sp,c,0,29,0,1.18,1.08,.9); add(sp,trim,-14,40,0,.35,.4,.35); add(sp,trim,14,40,0,.35,.4,.35); break;
+ case 'riko': add(cy(12,12,29,8),c,0,29,0,1,1,.8); add(sp,trim,0,43,0,.65,.65,.65); add(tor,dark,0,23,0,.9,.12,.8); break;
+ case 'vela': add(sp,c,0,29,0,1.05,.95,.78); add(tor,trim,0,30,0,1.2,.22,.9); add(sp,'#ffe3f1',-15,42,0,.35,.35,.35); break;
+ case 'mellow': add(sp,c,0,29,0,1.08,1.05,.9); add(sp,trim,0,45,0,.35,.45,.35); add(tor,'#d7ffe2',0,29,0,1.25,.12,.9); break;
+ case 'orbit': add(co(18,35,6),c,0,29,0,1,1,.85); add(tor,trim,0,30,0,1.1,.14,.8); add(sp,'#d9d4ff',0,43,0,.38,.38,.38); break;
+ case 'glitch': add(bx,c,0,29,0,1.05,1.08,.82); add(bx,trim,-15,34,0,.28,.9,.9); add(bx,'#e9ffff',15,24,0,.25,.55,.9); break;
+ case 'log': add(cy(15,19,31,10),c,0,29,0,1,1,.9); add(cy(13,13,3,10),'#e7bd85',0,46,0,1,1,.9); add(cy(9,9,2,10,dark),0,47,0,1,1,.9); break;
+ case 'splinter': add(co(18,34,5),c,0,29,0,1,1,.82); add(co(7,20,5),trim,-12,44,0,1,1,.8); add(co(7,20,5),trim,12,44,0,1,1,.8); break;
+ case 'resin': add(sp,c,0,29,0,1.1,1.04,.9); add(sp,'#c5a0e8',0,45,0,.52,.42,.52); add(sp,'#e4c8ff',-14,20,7,.28,.32,.28); break;
+ case 'stump': add(cy(17,19,32,8),c,0,29,0,1,1,.9); add(cy(14,14,4,8),'#e4bd83',0,47,0,1,1,.9); add(cy(8,8,2,8,dark),0,49,0,1,1,.9); break;
+ case 'acorn': add(co(18,34,8),c,0,29,0,1,1,.9); add(cy(7,8,6,8),dark,0,48,0,1,1,1); add(sp,trim,0,15,0,.5,.3,.5); break;
+ case 'root': add(cy(11,16,30,7),c,0,29,0,1,1,.82); for(let q=-1;q<=1;q++)add(co(5,22,5),trim,q*13,20,0,1,1,1); break;
+ case 'leaf': add(sp,c,0,29,0,1.12,.82,.55); add(co(14,27,4),trim,0,47,0,1,1,.45); add(sp,'#c9f2a1',-13,25,5,.3,.3,.25); break;
+ case 'branch': add(cy(10,15,31,7),c,0,29,0,1,1,.75); add(cy(4,5,22,6),trim,-13,39,0,1,1,1); add(cy(4,5,22,6),trim,13,39,0,1,1,1); break;
+ default: add(bx,c,0,29,0,bw/26,bh/26,.85);
  }
 }
 function makeBrawlerHead(u,L){
- const id=u.b, c=faceMat(id), add=(geo)=>{const m=new THREE.Mesh(geo,c);m.position.set(0,54,0);m.castShadow=true;return m};
+ const id=u.b, B=BR[id], group=new THREE.Group(); group.position.y=54;
+ const c=faceMat(id), add=(geo,matl=c,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,matl);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;group.add(m);return m};
+ const sp=new THREE.SphereGeometry(1,16,12), bx=new THREE.BoxGeometry(1,1,1), cy=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n), co=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n);
+ // Непохожие головы и узнаваемые авторские головные детали
  switch(id){
-  case 'crow': return add(new THREE.SphereGeometry(13,12,10));
-  case 'spike': return add(new THREE.SphereGeometry(13,12,10));
-  case 'squeak': return add(new THREE.IcosahedronGeometry(13,1));
-  case 'frank': return add(new THREE.BoxGeometry(25,25,24));
-  case 'poco': return add(new THREE.SphereGeometry(12,12,10));
-  case 'buzz': return add(new THREE.CylinderGeometry(11,13,22,10));
-  case 'log': case 'stump': return add(new THREE.CylinderGeometry(12,12,20,10));
-  case 'resin': return add(new THREE.SphereGeometry(13,12,10));
-  case 'acorn': return add(new THREE.DodecahedronGeometry(13,0));
-  case 'root': case 'branch': return add(new THREE.ConeGeometry(13,24,7));
-  case 'orbit': case 'glitch': case 'riko': return add(new THREE.OctahedronGeometry(13,0));
-  default: return add(new THREE.BoxGeometry(22,22,22));
+ case 'shelly': add(sp,c,0,0,0,13,13,11); add(sp,mat('#54217d'),-7,10,-1,7,5,7); add(sp,mat('#54217d'),7,10,-1,7,5,7); break;
+ case 'colt': add(bx,c,0,0,0,21,23,18); add(bx,mat('#8b4d2b'),0,13,-1,23,5,18); add(sp,mat('#b87845'),-12,-3,0,4,7,4); add(sp,mat('#b87845'),12,-3,0,4,7,4); break;
+ case 'poco': add(sp,c,0,0,0,13,13,10); add(co(12,9,12),mat('#17151a'),0,12,0,1,1,.9); add(bx,mat('#f6e9cc'),0,-5,9,17,6,2); break;
+ case 'primo': add(sp,c,0,0,0,14,13,12); add(cy(12,12,6,12),mat('#171717'),0,-2,10,1,1,.25); break;
+ case 'dyna': add(sp,c,0,0,0,12,12,11); add(sp,mat('#e5d4a8'),-10,9,0,5,5,5); add(sp,mat('#e5d4a8'),10,9,0,5,5,5); break;
+ case 'leon': add(sp,c,0,0,0,13,13,11); add(co(14,14,6),mat('#4bbd68'),0,12,-1,1,1,.8); break;
+ case 'mort': add(sp,c,0,0,0,12,13,10); add(co(15,18,5),mat('#34204f'),0,12,-2,1,1,.7); break;
+ case 'crow': add(sp,c,0,0,0,13,14,10); add(co(7,15,3),mat('#e4b52e'),0,-1,10,1,1,.5); add(co(12,20,5),mat('#111820'),0,16,-2,1,1,.7); break;
+ case 'brock': add(sp,c,0,0,0,13,13,11); add(cy(10,10,5,10),mat('#342c27'),0,13,-1,1,1,.7); break;
+ case 'frank': add(bx,c,0,0,0,24,25,22); add(bx,mat('#c8c8b8'),0,13,-1,26,5,23); break;
+ case 'spike': add(sp,c,0,0,0,13,13,12); for(let q=0;q<7;q++){const a=q*Math.PI*2/7;add(co(4,10,5),mat('#287a4b'),Math.cos(a)*10,Math.sin(a)*10,0,1,1,1)} break;
+ case 'edgar': add(sp,c,0,0,0,12,13,10); add(bx,mat('#24102f'),0,9,-2,27,8,17); add(bx,mat('#24102f'),-10,-2,0,7,18,12); break;
+ case 'fang': add(sp,c,0,0,0,13,12,11); add(bx,mat('#e4a000'),0,12,0,24,5,19); break;
+ case 'buzz': add(cy(11,13,21,10),c,0,0,0,1,1,.9); add(bx,mat('#ffcc40'),0,8,10,15,5,2); break;
+ case 'squeak': add(new THREE.IcosahedronGeometry(13,1),c); add(sp,mat('#b4ff70'),-11,9,0,5,5,5); add(sp,mat('#b4ff70'),11,9,0,5,5,5); break;
+ case 'riko': add(new THREE.OctahedronGeometry(13,0),c); add(cy(4,4,18,8),mat('#e8faff'),0,0,12,1,1,.3); break;
+ case 'vela': add(sp,c,0,0,0,13,12,11); add(co(13,17,5),mat('#ff9bc8'),0,13,0,1,1,.7); break;
+ case 'mellow': add(sp,c,0,0,0,13,12,11); add(sp,mat('#c9ffe0'),0,13,0,5,6,5); break;
+ case 'orbit': add(new THREE.OctahedronGeometry(13,0),c); add(torHead(),mat('#c9c3ff'),0,0,0,1,1,.7); break;
+ case 'glitch': add(bx,c,0,0,0,22,22,19); add(bx,mat('#9affff'),-12,3,0,4,15,18); add(bx,mat('#1d4148'),12,-3,0,4,12,18); break;
+ case 'log': case 'stump': add(cy(12,12,20,10),c); add(cy(13,13,3,10),mat('#e4bd83'),0,10,0,1,1,.9); break;
+ case 'splinter': add(co(13,25,5),c); add(co(5,12,5),mat('#f1c58d'),-9,9,0); add(co(5,12,5),mat('#f1c58d'),9,9,0); break;
+ case 'resin': add(sp,c,0,0,0,13,12,11); add(sp,mat('#cba4ef'),0,10,0,7,4,6); break;
+ case 'acorn': add(new THREE.DodecahedronGeometry(13,0),c); add(cy(5,6,7,8),mat('#67411e'),0,13,0); break;
+ case 'root': add(co(13,24,7),c); add(co(5,12,5),mat('#78964b'),-10,8,0); add(co(5,12,5),mat('#78964b'),10,8,0); break;
+ case 'leaf': add(sp,c,0,0,0,14,10,8); add(co(10,20,4),mat('#70c66b'),0,12,0); break;
+ case 'branch': add(cy(9,11,20,7),c); add(co(5,13,5),mat('#bd965e'),-10,11,0); add(co(5,13,5),mat('#bd965e'),10,11,0); break;
+ default: add(bx,c,0,0,0,22,22,22);
  }
+ return group;
 }
+function torHead(){return new THREE.TorusGeometry(10,2,6,16)}
 function mkUnit(u){
  const g=new THREE.Group(), B=BR[u.b], L=LK[u.b]||LK.shelly;
  const sk=L.sk||'#d9a47a', sm=mat(sk), hm=mat(L.hc);
@@ -958,7 +981,7 @@ function mkUnit(u){
  // default weapon stub on right hand
  box(5,5,14,'#555',0,-18,10,u.aR); box(4,4,5,B.sh,0,-18,20,u.aR);
  // head
- const hd=makeBrawlerHead(u,L); g.add(hd);
+ const hd=makeBrawlerHead(u,L); u.headMesh=hd; g.add(hd);
  // unique style
  addBrawlerStyle(g,u.b,L,B); polish(g,u,B);
  // team ring
@@ -989,7 +1012,7 @@ function polish(g,u,B){
 }
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
-const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,inv:0,invis:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};
+const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,phase:Object.keys(BR).indexOf(b)*.47,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,inv:0,invis:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};
 function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[];ballBushCover=[];for(const c of crates)for(const m of c.meshes||[])S.remove(m);for(const p of powerCubes)S.remove(p.m);crates=[];powerCubes=[];gasEdge=0;gasClock=0; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
@@ -1709,10 +1732,10 @@ function render(){
  const tt=performance.now()/1000;
  for(const u of U){
   const show=!u.dead&&(watchingMatch||u.team==0||vis(u,me)); u.g.visible=u.bar.visible=show;
-  u.g.position.set(u.x,0,u.y); u.g.rotation.y=Math.PI/2-u.a;
+  u.g.position.set(u.x,Math.sin(tt*2.2+(u.phase||0))*1.25,u.y); u.g.rotation.y=Math.PI/2-u.a;
   u.bar.position.set(u.x,88,u.y); u.bar.quaternion.copy(CM.quaternion); u.fg.scale.x=Math.max(.001,u.hp/u.mh);
   const mvd=Math.hypot(u.x-(u.px==null?u.x:u.px),u.y-(u.py==null?u.y:u.py)); u.px=u.x; u.py=u.y; u.ph=(u.ph||0)+mvd*.14;
-  const sw=Math.sin(u.ph)*.9*Math.min(1,mvd/2.5); u.lL.rotation.x=sw; u.lR.rotation.x=-sw; u.aL.rotation.x=-sw*.8; u.aR.rotation.x=u.cd>.05?-1.25:sw*.8;
+  const moving=Math.min(1,mvd/2.5), sw=Math.sin(u.ph)*.9*moving; u.lL.rotation.x=sw; u.lR.rotation.x=-sw; u.aL.rotation.x=-sw*.8+Math.sin(tt*2+(u.phase||0))*.035*(1-moving); u.aR.rotation.x=u.cd>.05?-1.25:sw*.8+Math.sin(tt*2.3+(u.phase||0))*.04*(1-moving); if(u.headMesh){u.headMesh.rotation.z=Math.sin(tt*1.7+(u.phase||0))*.025;u.headMesh.rotation.x=u.cd>.05?-.08:Math.sin(tt*1.3+(u.phase||0))*.012;}
  }
  for(const g of gems){g.m.position.set(g.x,24+Math.sin(tt*4+g.x)*3,g.y); g.m.rotation.y=tt*2}
  if(ball){ball.m.position.set(ball.x,ball.carrier?39:14,ball.y);ball.m.rotation.y+=.04}

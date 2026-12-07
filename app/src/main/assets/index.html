@@ -402,7 +402,7 @@ function makePlayerId(){
  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
  return 'MT-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 }
-let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',avatar:'🤠',passLevel:1,passClaimed:[],camMode:0,club:null,clubChat:[],lang:'ru'};
+let save={tr:0,co:2750,br:'shelly',own:['shelly'],mode:'gem',name:'Sponny123',avatar:'🤠',passLevel:0,passClaimed:[],camMode:0,club:null,clubChat:[],lang:'ru'};
 try{Object.assign(save,JSON.parse(localStorage.getItem('mass_turn_u')||'{}'))}catch(e){}
 if(!save.playerId)save.playerId=makePlayerId();
 const makeShortCode=(n=6)=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const b=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<n;i++)b[i]=Math.random()*256;return Array.from(b,x=>a[x%a.length]).join('')};
@@ -899,9 +899,9 @@ function setLH(){
  updatePassUI(); document.getElementById('heroCountBadge').textContent=Object.keys(BR).length;
 }
 function updatePassUI(){
- const lvl=save.passLevel||1; document.getElementById('passLvlBadge').textContent=lvl;
- const prFill=document.getElementById('passBarFill'), prSpan=document.getElementById('passBarText');
- if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,((lvl-1)/29)*100))+'%'; prSpan.textContent=lvl+'/30'}
+ mpInit();const lvl=save.passLevel||0;document.getElementById('passLvlBadge').textContent=lvl;
+ const prFill=document.getElementById('passBarFill'),prSpan=document.getElementById('passBarText');
+ if(prFill&&prSpan){prFill.style.width=Math.min(100,Math.max(3,(lvl/60)*100))+'%';prSpan.textContent=lvl+'/60'}
 }
 function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add(m); gems.push({x,y,vx,vy,l,m})}
 
@@ -1040,7 +1040,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
  }
  modal('🛒 Магазин',s);
 }
-function daily(){if(save.dly==today()){alert('Приходи завтра!');return} save.dly=today(); save.co+=50; mpTrackCoins(50); sv(); shop(shopTab,shF)}
+function daily(){if(save.dly==today()){alert('Приходи завтра!');return}save.dly=today();const gift=save.passPrem?100:50;save.co+=gift;mpTrackCoins(gift);sv();shop(shopTab,shF)}
 function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); shopNotice='🎉 Куплен боец: '+b.n+' · выбран автоматически'; shop('b',shF); co.textContent=save.co}
 function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward(true)}
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward(true)}
@@ -1170,77 +1170,57 @@ function sendChatMessage(){
 }
 function sendPin(p){if(!clubKey())return;rtdb.ref('clubs/'+clubKey()+'/chat').push({id:save.playerId,name:save.name||'Player',avatar:save.avatar||'🙂',text:p,at:Date.now()}).catch(()=>alert('Не удалось отправить пин.'))}
 
-/* --- MASS PASS: 30 tiers, free/premium rewards and daily quests --- */
-const MP_MAX=30,MP_XP_PER_LEVEL=100;
-function mpTodayKey(){
- const d=new Date();
- return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
+/* --- MASS PASS: 60 tiers, Battle XP and vault --- */
+const MP_MAX=60,MP_TAIL_XP=2800;
+function mpTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mpNeed(n){return n===1?50:n<=8?200:200+Math.round((n-8)*19)}
+function mpTotalNeed(){let n=0;for(let i=1;i<=60;i++)n+=mpNeed(i);return n}
 function mpInit(){
- save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];
- save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];
- if(!save.mpV2Init){save.passLevel=Math.max(0,(Number(save.passLevel)||1)-1);save.mpV2Init=1}
- save.passLevel=Math.max(0,Math.min(MP_MAX,Number(save.passLevel)||0));
- save.passXp=Math.max(0,Number(save.passXp)||0);
- save.passPrem=!!save.passPrem;
- const day=mpTodayKey();
- if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0};save.mpQuestClaimed=[]}
- save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0};
- for(const k of ['matches','wins','coins'])save.mpQuest[k]=Math.max(0,Number(save.mpQuest[k])||0);
- save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
+ save.passClaimed=Array.isArray(save.passClaimed)?save.passClaimed:[];save.passClaimedP=Array.isArray(save.passClaimedP)?save.passClaimedP:[];save.passClaimedPlus=Array.isArray(save.passClaimedPlus)?save.passClaimedPlus:[];
+ if(!save.mp60Init){const old=Math.max(0,Number(save.passLevel)||0);save.passLevel=Math.min(60,old*2);save.passXp=Math.max(0,Number(save.passXp)||0)*2;save.passClaimed=save.passClaimed.map(x=>Number(x)*2);save.passClaimedP=save.passClaimedP.map(x=>Number(x)*2);save.mp60Init=1}
+ save.passLevel=Math.max(0,Math.min(60,Number(save.passLevel)||0));save.passXp=Math.max(0,Number(save.passXp)||0);save.passPrem=!!save.passPrem;save.passPlus=!!save.passPlus;
+ save.mpKeys=save.mpKeys||{resource:0,brawler:0,skin:0,buffie:0};for(const k of ['resource','brawler','skin','buffie'])save.mpKeys[k]=Math.max(0,Number(save.mpKeys[k])||0);
+ save.gems=Math.max(0,Number(save.gems??120)||0);save.mpTailXp=Math.max(0,Number(save.mpTailXp)||0);save.mpTailReady=Math.max(0,Number(save.mpTailReady)||0);
+ save.mpBank=Math.min(500,Math.max(0,Number(save.mpBank??500)||0));save.mpBankAt=Number(save.mpBankAt)||Date.now();const regen=Math.floor((Date.now()-save.mpBankAt)/21600000);if(regen>0){save.mpBank=Math.min(500,save.mpBank+regen*50);save.mpBankAt+=regen*21600000}
+ if(!save.mpTierZero){save.mpKeys.resource++;save.mpTierZero=1}
+ const day=mpTodayKey();if(save.mpQuestDay!==day){save.mpQuestDay=day;save.mpQuest={matches:0,wins:0,coins:0,plusDaily:0};save.mpQuestClaimed=[]}
+ save.mpQuest=save.mpQuest||{matches:0,wins:0,coins:0,plusDaily:0};for(const k of ['matches','wins','coins','plusDaily'])save.mpQuest[k]=Math.max(0,Number(save.mpQuest[k])||0);save.mpQuestClaimed=Array.isArray(save.mpQuestClaimed)?save.mpQuestClaimed:[];
+ save.mpSeasonQuest=save.mpSeasonQuest||{matches:0,wins:0,coins:0};for(const k of ['matches','wins','coins'])save.mpSeasonQuest[k]=Math.max(0,Number(save.mpSeasonQuest[k])||0);save.mpSeasonClaimed=Array.isArray(save.mpSeasonClaimed)?save.mpSeasonClaimed:[];
 }
-function mpTrackCoins(amount){
- mpInit();
- const earned=Math.max(0,Number(amount)||0);
- if(earned>0)save.mpQuest.coins=(Number(save.mpQuest.coins)||0)+earned;
-}
-function mpAddProgress(win,coins){
- mpInit();
- const xp=20+(win?20:0);save.passXp+=xp;
- while(save.passXp>=MP_XP_PER_LEVEL&&save.passLevel<MP_MAX){save.passXp-=MP_XP_PER_LEVEL;save.passLevel++}
- if(save.passLevel>=MP_MAX)save.passXp=Math.min(save.passXp,MP_XP_PER_LEVEL);
- save.mpQuest.matches=(Number(save.mpQuest.matches)||0)+1;
- if(win)save.mpQuest.wins=(Number(save.mpQuest.wins)||0)+1;
- mpTrackCoins(coins);
- sv();
-}
-function mpReward(i,p){
- const rewards=[{type:'coins',v:80},{type:'box',v:1},{type:'coins',v:120},{type:'coins',v:160},{type:'box',v:2},{type:'coins',v:200},{type:'box',v:1},{type:'coins',v:240},{type:'coins',v:280},{type:'box',v:2}];
- const r=rewards[(i-1)%rewards.length];return p?{type:r.type,v:r.type==='coins'?r.v*2:r.v+1}:r;
-}
-function mpGet(i,p){
- mpInit();const a=p?save.passClaimedP:save.passClaimed,r=mpReward(i,p);
- if(a.includes(i)||i>save.passLevel||(p&&!save.passPrem))return 0;
- a.push(i);if(r.type==='coins')save.co=(save.co||0)+r.v;else save.bx=(save.bx||0)+r.v;return 1;
-}
-function mpOne(i,p){if(!mpGet(i,p))return;sv();openMassPass('rewards')}
-function mpAll(){mpInit();let n=0;for(let i=1;i<=MP_MAX;i++){n+=mpGet(i,0);n+=mpGet(i,1)}sv();if(!n)alert('Пока нечего забирать — повышай уровень Mass Pass!');openMassPass('rewards')}
-function mpBuy(){mpInit();if(save.passPrem){alert('Premium уже открыт!');return}if((save.co||0)<500){alert('Нужно 500 монет');return}save.co-=500;save.passPrem=1;sv();openMassPass('rewards')}
-const MP_QUESTS=[{id:'matches',name:'Сыграй 3 боя',goal:3,reward:100,ico:'🎮'},{id:'wins',name:'Одержи 2 победы',goal:2,reward:150,ico:'🏆'},{id:'coins',name:'Заработай 300 монет',goal:300,reward:200,ico:'🪙'}];
-function mpClaimQuest(id){
- mpInit();const q=MP_QUESTS.find(x=>x.id===id);if(!q||save.mpQuestClaimed.includes(id)||Number(save.mpQuest[id]||0)<q.goal)return;
- save.mpQuestClaimed.push(id);save.co=(save.co||0)+q.reward;sv();openMassPass('quests');
-}
+function mpTrackCoins(n){mpInit();n=Math.max(0,Number(n)||0);save.mpQuest.coins+=n;save.mpSeasonQuest.coins+=n}
+function mpAddXP(n,source){mpInit();let left=Math.max(0,Math.floor(Number(n)||0));if(!left)return 0;const earned=left;while(left&&save.passLevel<60){const need=mpNeed(save.passLevel+1),take=Math.min(left,need-save.passXp);save.passXp+=take;left-=take;if(save.passXp>=need){save.passXp-=need;save.passLevel++}}if(save.passLevel>=60){save.passXp=0;save.mpTailXp+=left;while(save.mpTailXp>=2800){save.mpTailXp-=2800;save.mpTailReady++}}save.mpLastSource=source||'game';updatePassUI();return earned}
+function mpAddProgress(win,coins){mpInit();let xp=Math.min(save.mpBank,win?100:50);save.mpBank-=xp;if(save.xpDoubler>0){const extra=Math.min(save.xpDoubler,xp);save.xpDoubler-=extra;xp+=extra}mpAddXP(xp,'match');save.mpQuest.matches++;save.mpSeasonQuest.matches++;if(save.passPlus)save.mpQuest.plusDaily++;if(win){save.mpQuest.wins++;save.mpSeasonQuest.wins++}mpTrackCoins(coins);sv()}
+function mpReward(i,p){if(i===0)return p===2?{key:'buffie',v:1}:{key:'resource',v:1};if(p===2)return i%10===0?{key:'buffie',v:1}:i%5===0?{key:'skin',v:1}:{box:1};if(p===1)return i%12===0?{key:'brawler',v:1}:i%8===0?{key:'skin',v:1}:i%4===0?{key:'resource',v:1}:{box:1};return i%10===0?{key:'resource',v:1}:i%3===0?{box:1}:{coins:100+i*5}}
+function mpGrant(r){if(r.key){save.mpKeys[r.key]=(save.mpKeys[r.key]||0)+r.v}else if(r.box)save.bx=(save.bx||0)+r.box;else save.co=(save.co||0)+r.coins}
+function mpGet(i,p){mpInit();const arr=p===2?save.passClaimedPlus:p===1?save.passClaimedP:save.passClaimed;if(arr.includes(i)||i>save.passLevel||(p===1&&!save.passPrem)||(p===2&&!save.passPlus))return 0;arr.push(i);mpGrant(mpReward(i,p));return 1}
+function mpOne(i,p){if(mpGet(i,p)){sv();openMassPass('rewards')}}
+function mpAll(){let n=0;for(let i=0;i<=60;i++)for(let p=0;p<3;p++)n+=mpGet(i,p);sv();if(!n)alert('Пока нечего забирать!');openMassPass('rewards')}
+function mpBuy(){mpInit();if(save.passPrem)return alert('Premium уже открыт');if(save.co<500)return alert('Нужно 500 монет');save.co-=500;save.passPrem=1;save.mpKeys.resource++;sv();openMassPass('rewards')}
+function mpBuyPlus(){mpInit();if(save.passPlus)return alert('Plus уже открыт');const cost=save.passPrem?500:1000;if(save.co<cost)return alert('Нужно '+cost+' монет');save.co-=cost;save.passPrem=1;save.passPlus=1;save.mpKeys.buffie++;mpAddXP(Math.floor(mpTotalNeed()*.2),'plus-boost');sv();openMassPass('rewards')}
+function mpBuyLevel(){mpInit();if(save.passLevel>=60)return alert('После 60-го уровня бонусные награды за гемы не покупаются');if(save.gems<30)return alert('Нужно 30 гемов');save.gems-=30;mpAddXP(mpNeed(save.passLevel+1)-save.passXp,'gems');sv();openMassPass('rewards')}
+const MP_QUESTS=[{id:'matches',name:'Сыграй 2 боя',goal:2,xp:180,ico:'🎮'},{id:'wins',name:'Одержи 1 победу',goal:1,xp:220,ico:'🏆'},{id:'coins',name:'Заработай 150 монет',goal:150,xp:150,ico:'🪙'},{id:'plusDaily',name:'Задание Plus: сыграй 1 бой',goal:1,xp:180,ico:'👑',plus:true}];
+const MP_SEASON_QUESTS=[{id:'matches',name:'Сыграй 20 боёв',goal:20,xp:600,ico:'🎮'},{id:'wins',name:'Одержи 10 побед',goal:10,xp:800,ico:'🏆'},{id:'coins',name:'Заработай 2000 монет',goal:2000,xp:700,ico:'🪙'}];
+function mpClaimQuest(id,season){mpInit();const q=(season?MP_SEASON_QUESTS:MP_QUESTS).find(x=>x.id===id),progress=season?save.mpSeasonQuest:save.mpQuest,claimed=season?save.mpSeasonClaimed:save.mpQuestClaimed;if(!q||claimed.includes(id)||(q.plus&&!save.passPlus)||progress[id]<q.goal)return;claimed.push(id);mpAddXP(q.xp,season?'season-quest':'daily-quest');sv();openMassPass('quests')}
+function mpTailClaim(){mpInit();if(!save.mpTailReady)return;save.mpTailReady--;const r=Math.random();mpGrant(r<.35?{box:2}:r<.58?{key:'resource',v:1}:r<.73?{key:'brawler',v:1}:r<.86?{key:'skin',v:1}:r<.94?{key:'buffie',v:1}:{box:3});sv();openMassPass('rewards')}
+function mpUseResource(t){mpInit();if(!save.mpKeys.resource)return;save.mpKeys.resource--;if(t==='coins')save.co+=2000;if(t==='power')save.powerPoints=(save.powerPoints||0)+2000;if(t==='bling')save.bling=(save.bling||0)+5000;sv();openMassPass('vault')}
+function mpBrawlerCost(r){return r==='epic'?1:r==='mythic'?2:r==='legendary'?4:r==='ultra_legendary'?6:0}
+function mpBrawlerVault(){const rows=Object.keys(BR).filter(k=>!save.own.includes(k)&&mpBrawlerCost(BR[k].rarity)>0);md.innerHTML='<div class="pn mp-panel"><div class="mp-head"><div class="mp-season">🧬 КЛЮЧ БОЙЦА</div></div><div class="mp-scroll">'+(rows.map(k=>'<div class="it"><div><b>'+esc(BR[k].n)+'</b><small>'+esc(RARITY[BR[k].rarity]?.n||BR[k].rarity)+' · ключей: '+mpBrawlerCost(BR[k].rarity)+'</small></div><button onclick="mpUnlockBrawler(\\''+k+'\\')">ОТКРЫТЬ</button></div>').join('')||'<div class="nw">Нет доступных бойцов этой редкости.</div>')+'<button class="alt" onclick="openMassPass(\\'vault\\')">НАЗАД</button></div></div>';md.classList.remove('off')}
+function mpUnlockBrawler(k){const b=BR[k],cost=b&&mpBrawlerCost(b.rarity);if(!cost||save.own.includes(k)||save.mpKeys.brawler<cost)return alert('Не хватает ключей нужной редкости');save.mpKeys.brawler-=cost;save.own.push(k);save.br=k;sv();setLH();mpBrawlerVault()}
+function mpUseSkinKey(old){const cost=old?2:1;if(save.mpKeys.skin<cost)return;save.mpKeys.skin-=cost;save.skinUnlocks=save.skinUnlocks||[];save.skinUnlocks.push((old?'Архивный':'Сезонный')+' скин №'+(save.skinUnlocks.length+1));sv();alert('Косметический предмет добавлен в коллекцию');openMassPass('vault')}
+function mpUseBuffie(){const names=['Усиление атаки','Усиление здоровья','Ускорение','Усиление Супера'];if(!save.mpKeys.buffie)return;md.innerHTML='<div class="pn mp-panel"><div class="mp-head"><div class="mp-season">✨ КЛЮЧ БАФФИ</div></div><div class="mp-scroll">'+names.map((n,i)=>'<button onclick="mpTakeBuffie('+i+')">'+n+'</button>').join('')+'<button class="alt" onclick="openMassPass(\\'vault\\')">НАЗАД</button></div></div>';md.classList.remove('off')}
+function mpTakeBuffie(i){const names=['Усиление атаки','Усиление здоровья','Ускорение','Усиление Супера'];if(!save.mpKeys.buffie)return;save.mpKeys.buffie--;save.buffies=save.buffies||[];save.buffies.push(names[i]||names[0]);sv();openMassPass('vault')}
+function mpVaultUI(){const k=save.mpKeys;return '<div class="mp-lane free">🔐 КЛЮЧИ НЕ СГОРАЮТ МЕЖДУ СЕЗОНАМИ</div><div class="mp-quest"><span>🪙</span><div><b>Ключ ресурсов ×'+k.resource+'</b><small>2000 монет · 2000 очков силы · 5000 блингов</small></div><button onclick="mpUseResource(\\'coins\\')">МОНЕТЫ</button><button onclick="mpUseResource(\\'power\\')">ОЧКИ</button><button onclick="mpUseResource(\\'bling\\')">БЛИНГИ</button></div><div class="mp-quest"><span>🧬</span><div><b>Ключ бойца ×'+k.brawler+'</b><small>Эпический 1 · Мифический 2 · Легендарный 4 · Ультралегендарный 6</small></div><button onclick="mpBrawlerVault()">ВЫБРАТЬ</button></div><div class="mp-quest"><span>🎨</span><div><b>Ключ скина ×'+k.skin+'</b><small>Сезонный — 1 · архивный — 2</small></div><button onclick="mpUseSkinKey(0)">СЕЗОН</button><button onclick="mpUseSkinKey(1)">АРХИВ</button></div><div class="mp-quest"><span>✨</span><div><b>Ключ Баффи ×'+k.buffie+'</b><small>Только Plus</small></div><button onclick="mpUseBuffie()">ВЫБРАТЬ</button></div><div class="nw">Очки силы: '+(save.powerPoints||0)+' · Блинги: '+(save.bling||0)+' · Косметика: '+(save.skinUnlocks||[]).length+' · Баффи: '+(save.buffies||[]).length+'</div>'}
 function openMassPass(tab){
- mpInit();tab=tab||'rewards';const L=save.passLevel,xp=save.passXp,percent=Math.round((L-1+xp/MP_XP_PER_LEVEL)/MP_MAX*100);
- let ready=0;for(let i=1;i<=L;i++){if(!save.passClaimed.includes(i))ready++;if(save.passPrem&&!save.passClaimedP.includes(i))ready++}
- const reward=(i,p)=>{
-  const r=mpReward(i,p),a=p?save.passClaimedP:save.passClaimed,got=a.includes(i),unlocked=i<=L&&(!p||save.passPrem);
-  const ico=r.type==='box'?'🎁':'🪙',label=r.type==='box'?'Бокс':'Монеты',qty=r.type==='box'?'×'+r.v:'+'+r.v;
-  const action=got?'<span class="claimed">✓ ПОЛУЧЕНО</span>':unlocked?'<button onclick="mpOne('+i+','+(p?1:0)+')">ЗАБРАТЬ</button>':'<span class="locked">🔒 '+(i>L?'ЗАКРЫТО':'НУЖЕН PREMIUM')+'</span>';
-  return '<div class="mp-reward '+(p?'prem':'')+'"><span class="ico">'+ico+'</span><b>'+label+'</b><span class="qty">'+qty+'</span>'+action+'</div>';
- };
- const freeTiers=Array.from({length:MP_MAX},(_,k)=>{const i=k+1,done=save.passClaimed.includes(i);return '<div class="mp-tier '+(i===L?'current ':'')+(i>L?'locked':'')+'" id="mp-free-tier-'+i+'"><div class="mp-tier-num">'+(done?'✓':i)+'</div>'+reward(i,0)+'</div>'}).join('');
- const premiumTiers=Array.from({length:MP_MAX},(_,k)=>{const i=k+1,done=save.passClaimedP.includes(i);return '<div class="mp-tier '+(i===L?'current ':'')+(i>L?'locked':'')+'" id="mp-prem-tier-'+i+'"><div class="mp-tier-num">'+(done?'✓':i)+'</div>'+reward(i,1)+'</div>'}).join('');
- const tiers='<div class="mp-lanes"><div class="mp-track"><div class="mp-track-title free">🎁 ОБЫЧНЫЙ MASS PASS · 30 УРОВНЕЙ</div>'+freeTiers+'</div><div class="mp-track"><div class="mp-track-title premium">👑 PREMIUM MASS PASS · 30 УРОВНЕЙ</div>'+premiumTiers+'</div></div>';
- const quests=MP_QUESTS.map(q=>{const value=Math.min(q.goal,Number(save.mpQuest[q.id]||0)),done=save.mpQuestClaimed.includes(q.id),ready=value>=q.goal&&!done;return '<div class="mp-quest"><span>'+q.ico+'</span><div><b>'+q.name+'</b><div class="mp-qbar"><i style="width:'+(value/q.goal*100)+'%"></i></div><small>'+value+'/'+q.goal+' · Награда: '+q.reward+' 🪙</small></div>'+(done?'<strong>✓</strong>':ready?'<button onclick="mpClaimQuest(\''+q.id+'\')">ЗАБРАТЬ</button>':'<strong>🔒</strong>')+'</div>'}).join('');
- const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS</div><div class="mp-sub">СЕЗОН 01 · УРОВЕНЬ '+L+' ИЗ '+MP_MAX+' · '+xp+'/'+MP_XP_PER_LEVEL+' XP</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+percent+'% · '+(MP_MAX-L)+' УРОВНЕЙ ДО ФИНИША</span></div></div>'+
- '<div class="mp-actions"><button class="'+(tab==='rewards'?'':'alt')+'" onclick="openMassPass(\'rewards\')">🎁 НАГРАДЫ ('+ready+')</button><button class="'+(tab==='quests'?'':'alt')+'" onclick="openMassPass(\'quests\')">📋 ЗАДАНИЯ</button></div>'+
- (tab==='quests'?'<div class="mp-scroll"><div class="mp-lane free">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</div>'+quests+'</div>':'<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ ('+ready+')</button>'+(save.passPrem?'<button class="alt" disabled>👑 PREMIUM АКТИВЕН</button>':'<button class="alt" onclick="mpBuy()">👑 PREMIUM · 500 🪙</button>')+'</div><div class="mp-scroll" id="mpScroll">'+tiers+'<div class="mp-foot">Играй, выполняй задания, получай XP и забирай награды сезона.</div></div>');
- md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;
- setTimeout(()=>{const e=document.getElementById('mp-free-tier-'+Math.min(L,MP_MAX)),sc=document.getElementById('mpScroll');if(e&&sc){sc.scrollTop=Math.max(0,e.offsetTop-sc.offsetTop-90)}},120);
+ mpInit();tab=tab||'rewards';const L=save.passLevel,need=L<60?mpNeed(L+1):2800,xp=L<60?save.passXp:save.mpTailXp,percent=Math.round(L/60*100);
+ const reward=(i,p)=>{const r=mpReward(i,p),arr=p===2?save.passClaimedPlus:p===1?save.passClaimedP:save.passClaimed,got=arr.includes(i),allowed=i<=L&&(p===0||p===1&&save.passPrem||p===2&&save.passPlus),keyName={resource:'Ключ ресурсов',brawler:'Ключ бойца',skin:'Ключ скина',buffie:'Ключ Баффи'},ico=r.key?({resource:'🪙',brawler:'🧬',skin:'🎨',buffie:'✨'}[r.key]):r.box?'🎁':'🪙',label=r.key?keyName[r.key]:r.box?'Улучшенный бокс':'Монеты',qty=r.key?'×'+r.v:r.box?'×'+r.box:'+'+r.coins,act=got?'<span class="claimed">✓ ПОЛУЧЕНО</span>':allowed?'<button onclick="mpOne('+i+','+p+')">ЗАБРАТЬ</button>':'<span class="locked">🔒 '+(i>L?'ЗАКРЫТО':p===1?'PREMIUM':'PLUS')+'</span>';return '<div class="mp-reward '+(p?'prem':'')+'"><span class="ico">'+ico+'</span><b>'+label+'</b><span class="qty">'+qty+'</span>'+act+'</div>'};
+ const lane=(p,title)=>'<div class="mp-track"><div class="mp-track-title '+(p?'premium':'free')+'">'+title+'</div>'+Array.from({length:61},(_,i)=>'<div class="mp-tier '+(i===L?'current ':'')+(i>L?'locked':'')+'"><div class="mp-tier-num">'+i+'</div>'+reward(i,p)+'</div>').join('')+'</div>';
+ const daily=MP_QUESTS.filter(q=>!q.plus||save.passPlus).map(q=>{const v=Math.min(q.goal,save.mpQuest[q.id]||0),done=save.mpQuestClaimed.includes(q.id),ready=v>=q.goal&&!done;return '<div class="mp-quest"><span>'+q.ico+'</span><div><b>'+q.name+'</b><div class="mp-qbar"><i style="width:'+v/q.goal*100+'%"></i></div><small>'+v+'/'+q.goal+' · '+q.xp+' Battle XP</small></div>'+(done?'<strong>✓</strong>':ready?'<button onclick="mpClaimQuest(\\''+q.id+'\\')">ЗАБРАТЬ</button>':'<strong>🔒</strong>')+'</div>'}).join('');
+ const season=MP_SEASON_QUESTS.map(q=>{const v=Math.min(q.goal,save.mpSeasonQuest[q.id]||0),done=save.mpSeasonClaimed.includes(q.id),ready=v>=q.goal&&!done;return '<div class="mp-quest"><span>'+q.ico+'</span><div><b>'+q.name+'</b><div class="mp-qbar"><i style="width:'+v/q.goal*100+'%"></i></div><small>'+v+'/'+q.goal+' · '+q.xp+' Battle XP</small></div>'+(done?'<strong>✓</strong>':ready?'<button onclick="mpClaimQuest(\\''+q.id+'\\',1)">ЗАБРАТЬ</button>':'<strong>🔒</strong>')+'</div>'}).join('');
+ const tail='<div class="mp-lane premium">🏆 БОНУСНЫЕ НАГРАДЫ · '+save.mpTailXp+'/2800 XP · ГОТОВО: '+save.mpTailReady+'</div><div class="mp-quest"><span>🎁</span><div><b>Улучшенный приз Starr</b><small>Каждые 2800 XP после 60-го уровня</small></div><button onclick="mpTailClaim()" '+(save.mpTailReady?'':'disabled')+'>ЗАБРАТЬ</button></div>';
+ const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS · СЕЗОН 2026</div><div class="mp-sub">УРОВЕНЬ '+L+'/60 · '+xp+'/'+need+' XP · БАНК '+save.mpBank+'/500 · 💎 '+save.gems+'</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+percent+'% · '+(60-L)+' УРОВНЕЙ ДО ФИНИША</span></div></div><div class="mp-actions"><button class="'+(tab==='rewards'?'':'alt')+'" onclick="openMassPass(\\'rewards\\')">🎁 НАГРАДЫ</button><button class="'+(tab==='quests'?'':'alt')+'" onclick="openMassPass(\\'quests\\')">📋 ЗАДАНИЯ</button><button class="'+(tab==='vault'?'':'alt')+'" onclick="openMassPass(\\'vault\\')">🔐 ТАЙНИК</button></div>'+
+ (tab==='quests'?'<div class="mp-scroll"><div class="mp-lane free">📅 ЕЖЕДНЕВНЫЕ · СБРОС ЧЕРЕЗ 24 ЧАСА</div>'+daily+'<div class="mp-lane premium">📜 СЕЗОННЫЕ · НЕ СГОРАЮТ ДО КОНЦА СЕЗОНА</div>'+season+'</div>':tab==='vault'?'<div class="mp-scroll">'+mpVaultUI()+'</div>':'<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ</button><button class="alt" onclick="mpBuyLevel()" '+(L>=60?'disabled':'')+'>⚡ +1 УРОВЕНЬ · 30 💎</button></div><div class="mp-actions"><button class="alt" onclick="mpBuy()">'+(save.passPrem?'✓ PREMIUM':'👑 PREMIUM · 500 🪙')+'</button><button class="alt" onclick="mpBuyPlus()">'+(save.passPlus?'✓ PLUS':'✨ PLUS · '+(save.passPrem?500:1000)+' 🪙')+'</button></div><div class="mp-scroll" id="mpScroll"><div class="mp-lanes">'+lane(0,'🎁 БЕСПЛАТНАЯ ДОРОЖКА')+lane(1,'👑 PREMIUM · ПЛАТНАЯ ДОРОЖКА')+'</div><div class="mp-track"><div class="mp-track-title premium">✨ PLUS · ДОПОЛНИТЕЛЬНАЯ ВЕТКА</div>'+Array.from({length:61},(_,i)=>'<div class="mp-tier"><div class="mp-tier-num">'+i+'</div>'+reward(i,2)+'</div>').join('')+'</div>'+tail+'<div class="mp-foot">Ключи сохраняются между сезонами. Опыт из матчей списывается из банка, задания дают XP отдельно.</div></div>');
+ md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;updatePassUI();
 }
-
 /* --- РЕЖИМЫ --- */
 const mTime=k=>k=='duo'||k=='solo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
 const modeName=k=>save.lang==='uk'?({gem:'Захоплення кристалів',ko:'Нокаут',ball:'Броулбол',rush:'Rush',chase:'Клубне полювання',arena:'Арена',among:'Among Us',solo:'Соло ШД',duo:'Дуо ШД'}[k]||MODES[k].n):MODES[k].n;
@@ -1256,7 +1236,7 @@ function openProfile(){
  const modeRows=Object.entries(modes).map(([k,v])=>'<div class="it"><b>'+esc(MODES[k]?.n||k)+'</b><small>'+v.matches+' матч. · '+v.wins+' побед · '+v.losses+' пораж. · '+v.draws+' ничьих</small></div>').join('')||'<div class="nw">Сыграй матчи, чтобы появилась статистика.</div>';
  const fighterRows=Object.entries(fighters).map(([k,v])=>'<div class="it"><b>'+esc(BR[k]?.n||k)+'</b><small>'+v.matches+' матч. · '+v.wins+' побед · '+v.losses+' пораж.</small></div>').join('')||'<div class="nw">Статистика бойцов появится после матчей.</div>';
  modal('👤 Профиль игрока',`<div class="it"><div style="font-size:32px">${save.avatar||'🤠'}</div><div style="flex:1"><b>${esc(save.name||'Player')}</b><small>ID: ${esc(save.publicId||'—')}</small></div></div>
- <div class="gr"><div class="nw">🏆 Кубки<strong style="display:block;font-size:25px">${save.tr||0}</strong></div><div class="nw">🪙 Монеты<strong style="display:block;font-size:25px">${save.co||0}</strong></div><div class="nw">⭐ Mass Pass<strong style="display:block;font-size:25px">${save.passLevel||1}/20</strong></div><div class="nw">🎮 Матчи<strong style="display:block;font-size:25px">${z.matches||0}</strong></div><div class="nw">🏅 Победы<strong style="display:block;font-size:25px">${z.wins||0}</strong></div><div class="nw">❌ Поражения<strong style="display:block;font-size:25px">${z.losses||0}</strong></div><div class="nw">🤝 Ничьи<strong style="display:block;font-size:25px">${z.draws||0}</strong></div><div class="nw">📈 Процент побед<strong style="display:block;font-size:25px">${pct}%</strong></div><div class="nw">🔥 Серия сейчас<strong style="display:block;font-size:25px">${z.streak||0}</strong></div><div class="nw">🏆 Лучшая серия<strong style="display:block;font-size:25px">${z.bestStreak||0}</strong></div><div class="nw">👥 Друзья<strong style="display:block;font-size:25px">${(save.friends||[]).length}</strong></div><div class="nw">🧩 Бойцы<strong style="display:block;font-size:25px">${(save.own||[]).length}</strong></div></div>
+ <div class="gr"><div class="nw">🏆 Кубки<strong style="display:block;font-size:25px">${save.tr||0}</strong></div><div class="nw">🪙 Монеты<strong style="display:block;font-size:25px">${save.co||0}</strong></div><div class="nw">⭐ Mass Pass<strong style="display:block;font-size:25px">${save.passLevel||0}/60</strong></div><div class="nw">🎮 Матчи<strong style="display:block;font-size:25px">${z.matches||0}</strong></div><div class="nw">🏅 Победы<strong style="display:block;font-size:25px">${z.wins||0}</strong></div><div class="nw">❌ Поражения<strong style="display:block;font-size:25px">${z.losses||0}</strong></div><div class="nw">🤝 Ничьи<strong style="display:block;font-size:25px">${z.draws||0}</strong></div><div class="nw">📈 Процент побед<strong style="display:block;font-size:25px">${pct}%</strong></div><div class="nw">🔥 Серия сейчас<strong style="display:block;font-size:25px">${z.streak||0}</strong></div><div class="nw">🏆 Лучшая серия<strong style="display:block;font-size:25px">${z.bestStreak||0}</strong></div><div class="nw">👥 Друзья<strong style="display:block;font-size:25px">${(save.friends||[]).length}</strong></div><div class="nw">🧩 Бойцы<strong style="display:block;font-size:25px">${(save.own||[]).length}</strong></div></div>
  <h3 style="font-size:21px">📊 Статистика по режимам</h3>${modeRows}<h3 style="font-size:21px">🥊 Статистика по бойцам</h3>${fighterRows}
  <h3 style="font-size:21px">Настройки профиля</h3><div class="it" style="flex-direction:column;align-items:flex-start"><label style="color:#ffc928">Имя</label><input type="text" id="inputName" value="${esc(save.name||'Player')}" maxlength="14" style="width:100%;box-sizing:border-box;padding:8px;background:#1b1830;color:#fff;border:2px solid #5a2db0;border-radius:8px;font-family:inherit"></div>
  <div class="it" style="flex-direction:column;align-items:flex-start"><label style="color:#ffc928">Аватар</label><div style="display:flex;gap:7px;font-size:28px;flex-wrap:wrap">${avs.map(a=>`<span onclick="setAvatar('${a}')" style="padding:3px 7px;background:#1b1830;border-radius:8px;border:2px solid ${save.avatar===a?'#ffc928':'transparent'}">${a}</span>`).join('')}</div></div><button onclick="saveProfile()" class="alt">Сохранить профиль</button>`);

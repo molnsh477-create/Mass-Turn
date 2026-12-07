@@ -887,6 +887,58 @@ function addBrawlerStyle(g,id,L,B){
   p(24,8,24,L.hc,0,63,0); p(24,12,5,L.hc,0,57,-12);
  }
 }
+function addBrawlerBody(g,id,L,B,bw,bh){
+ const add=(geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+ const sphere=new THREE.SphereGeometry(1,14,12), cyl=(r1,r2,h,n=12)=>new THREE.CylinderGeometry(r1,r2,h,n), boxg=new THREE.BoxGeometry(1,1,1);
+ const bc=L.bc;
+ switch(id){
+  case 'shelly': add(cyl(13,15,27),bc,0,29,0,1,1,0.72); add(sphere,'#d9a47a',-17,36,0,.55,.7,.7); add(sphere,'#d9a47a',17,36,0,.55,.7,.7); break;
+  case 'colt': add(cyl(10,13,29),bc,0,29,0,1,1,0.8); add(boxg,'#e8c0a0',0,17,0,1.1,.18,.9); break;
+  case 'poco': add(cyl(12,14,26),bc,0,29,0,1,1,.8); for(let y of[22,29,36])add(cyl(13,13,2,12),'#f5e6c8',0,y,0,1,1,.85); break;
+  case 'primo': add(sphere,bc,0,30,0,1.35,1.12,.8); add(sphere,bc,-17,39,0,.55,.7,.7); add(sphere,bc,17,39,0,.55,.7,.7); break;
+  case 'dyna': add(sphere,bc,0,28,0,1.12,.95,.9); break;
+  case 'leon': add(sphere,bc,0,29,0,1,.95,.9); break;
+  case 'mort': add(cyl(8,16,30),bc,0,29,0,1,1,.8); break;
+  case 'crow': add(sphere,bc,0,29,0,.95,1.05,.75); add(sphere,'#111',0,48,0,.8,.7,.8); break;
+  case 'brock': add(cyl(11,14,30),bc,0,29,0,1,1,.82); add(boxg,'#444',0,33,-12,.9,.9,.35); break;
+  case 'frank': add(boxg,bc,0,30,0,1.35,1.35,.95); break;
+  case 'spike': add(cyl(13,15,30,10),bc,0,29,0,1,1,.85); add(sphere,bc,0,45,0,.9,.8,.85); break;
+  case 'edgar': add(cyl(9,13,29),bc,0,29,0,1,1,.75); break;
+  case 'fang': add(cyl(11,14,29),bc,0,29,0,1,1,.8); break;
+  case 'buzz': add(cyl(16,16,20,16),bc,0,28,0,1,1,.8); break;
+  case 'squeak': add(sphere,bc,0,29,0,1.1,1.05,.9); break;
+  case 'riko': add(cyl(12,12,28,8),bc,0,29,0,1,1,.8); break;
+  case 'vela': add(sphere,bc,0,29,0,1,.95,.8); break;
+  case 'mellow': add(sphere,bc,0,29,0,1,.95,.9); break;
+  case 'orbit': add(cyl(12,15,28,8),bc,0,29,0,1,1,.8); break;
+  case 'glitch': add(boxg,bc,0,29,0,1.05,1.1,.85); break;
+  case 'log': case 'stump': add(cyl(14,17,30,10),bc,0,29,0,1,1,.9); add(cyl(12,12,2,10),'#e4bd83',0,45,0,1,1,.9); break;
+  case 'splinter': add(cyl(10,13,28,8),bc,0,29,0,1,1,.8); break;
+  case 'resin': add(sphere,bc,0,29,0,1.05,1,.9); break;
+  case 'acorn': add(sphere,bc,0,29,0,.95,1,.9); break;
+  case 'root': add(cyl(12,14,29,7),bc,0,29,0,1,1,.8); break;
+  case 'leaf': add(sphere,bc,0,29,0,1,.95,.8); break;
+  case 'branch': add(cyl(12,14,29,7),bc,0,29,0,1,1,.8); break;
+  default: add(boxg,bc,0,29,0,bw/26,bh/26,.85);
+ }
+}
+function makeBrawlerHead(u,L){
+ const id=u.b, c=faceMat(id), add=(geo)=>{const m=new THREE.Mesh(geo,c);m.position.set(0,54,0);m.castShadow=true;return m};
+ switch(id){
+  case 'crow': return add(new THREE.SphereGeometry(13,12,10));
+  case 'spike': return add(new THREE.SphereGeometry(13,12,10));
+  case 'squeak': return add(new THREE.IcosahedronGeometry(13,1));
+  case 'frank': return add(new THREE.BoxGeometry(25,25,24));
+  case 'poco': return add(new THREE.SphereGeometry(12,12,10));
+  case 'buzz': return add(new THREE.CylinderGeometry(11,13,22,10));
+  case 'log': case 'stump': return add(new THREE.CylinderGeometry(12,12,20,10));
+  case 'resin': return add(new THREE.SphereGeometry(13,12,10));
+  case 'acorn': return add(new THREE.DodecahedronGeometry(13,0));
+  case 'root': case 'branch': return add(new THREE.ConeGeometry(13,24,7));
+  case 'orbit': case 'glitch': case 'riko': return add(new THREE.OctahedronGeometry(13,0));
+  default: return add(new THREE.BoxGeometry(22,22,22));
+ }
+}
 function mkUnit(u){
  const g=new THREE.Group(), B=BR[u.b], L=LK[u.b]||LK.shelly;
  const sk=L.sk||'#d9a47a', sm=mat(sk), hm=mat(L.hc);
@@ -895,7 +947,7 @@ function mkUnit(u){
  box(10,5,11,'#1a1a1a',0,-13,1,u.lL); box(10,5,11,'#1a1a1a',0,-13,1,u.lR);
  // body - slightly different scale for tanks
  const bw=idIsTank(u.b)?30:26, bh=idIsTank(u.b)?30:26;
- box(bw,bh,15,L.bc,0,28,0,g);
+ addBrawlerBody(g,u.b,L,B,bw,bh);
  box(bw+1,4,16,'#222',0,16,0,g); // belt
  box(6,4,2,'#ffd84a',0,16,8); // buckle
  // chest gem / logo
@@ -906,8 +958,7 @@ function mkUnit(u){
  // default weapon stub on right hand
  box(5,5,14,'#555',0,-18,10,u.aR); box(4,4,5,B.sh,0,-18,20,u.aR);
  // head
- const hd=new THREE.Mesh(new THREE.BoxGeometry(22,22,22),[sm,sm,hm,sm,faceMat(u.b),hm]);
- hd.position.set(0,54,0); hd.castShadow=true; g.add(hd);
+ const hd=makeBrawlerHead(u,L); g.add(hd);
  // unique style
  addBrawlerStyle(g,u.b,L,B); polish(g,u,B);
  // team ring

@@ -1948,17 +1948,21 @@ function onlineSendAction(type,angle,sup,td){
  if(!onlineMatchCode||!me)return;
  try{rtdb.ref('rooms/'+onlineMatchCode+'/actions').push({id:save.playerId,type,angle,sup,td,at:Date.now()})}catch(e){}
 }
-function startRoomMatch(){
- if(!save.roomCode||!rtdb)return;
- const code=save.roomCode;
- rtdb.ref('rooms/'+code).transaction(room=>{
-  if(!room||room.host!==save.playerId||room.status!=='waiting'||Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).length<2||!Object.values(room.members||{}).filter(p=>p&&typeof p==='object'&&p.id).every(p=>p.ready))return;
-  room.status='playing';room.mode=save.mode||'gem';room.state={};room.input={};room.actions={};room.world={tm:room.mode==='ball'?150:90,rw:[0,0],ballOvertime:false,at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
- }).then(res=>{
-  if(!res.committed){alert('Не удалось начать: проверь, что ты создатель и друг уже подключился.');return}
+let roomStartPending=false;
+async function startRoomMatch(){
+ if(!save.roomCode||!rtdb||roomStartPending)return;
+ roomStartPending=true;const code=save.roomCode,ref=rtdb.ref('rooms/'+code);
+ try{
+  const res=await ref.transaction(room=>{
+   const members=Object.values(room?.members||{}).filter(p=>p&&typeof p==='object'&&p.id);
+   if(!room||room.host!==save.playerId||room.status!=='waiting'||members.length<2||!members.every(p=>p.ready))return;
+   room.status='playing';room.mode=roomTeamMode(room.mode||save.mode);room.teamMode=true;room.state={};room.input={};room.actions={};room.world={tm:room.mode==='ball'?150:90,rw:[0,0],ballOvertime:false,at:Date.now()};room.result=null;room.startedAt=Date.now();return room;
+  });
   const data=res.snapshot&&res.snapshot.val();
-  if(data&&st==='lobby')startOnlineMatch({...data,code});
- }).catch(e=>{console.error(e);alert('Не удалось запустить онлайн-бой: '+(e?.message||'ошибка Firebase'))});
+  if(data&&data.status==='playing'&&st==='lobby')startOnlineMatch({...data,code});
+  else if(!res.committed&&data?.status!=='playing')console.warn('Room start transaction was not committed');
+ }catch(e){console.error(e);alert('Не удалось запустить онлайн-бой: '+(e?.message||'ошибка Firebase'))}
+ finally{roomStartPending=false}
 }
 function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
@@ -1967,7 +1971,7 @@ function startOnlineMatch(data,spectator=false){
  if(members.length<2)return;
  stopOnlineSync();clear();mode='rush';save.mode=mode;
  // Все участники строят одну и ту же арену по коду комнаты.
- mode=data.mode||'rush';save.mode=mode;ballOvertime=false;
+ mode=roomTeamMode(data.mode||'gem');save.mode=mode;ballOvertime=false;
  const savedRandom=Math.random;let mapSeed=0;
  for(const ch of String(data.code||'MASS-TURN'))mapSeed=(mapSeed*31+ch.charCodeAt(0))>>>0;
  if(!mapSeed)mapSeed=1;
@@ -1976,16 +1980,23 @@ function startOnlineMatch(data,spectator=false){
  if(mode==='ball')newBall();
  LBG.visible=false;BGI.visible=false;
  me=null;U=[];
+ const hostId=data.host||members[0].id;
+ // Все реальные участники комнаты играют вместе за синюю команду.
  members.forEach((p,i)=>{
-  const id=p.id,team=i%2,b=BR[p.b]?p.b:'shelly';
-  const u=mk(team,b,id===save.playerId,i);
+  const id=p.id,b=BR[p.b]?p.b:'shelly';
+  const u=mk(0,b,id===save.playerId,i);
   u.id=id;u.remote=spectator||id!==save.playerId;u.name=p.name||'Player';u.publicId=p.publicId||'';
   if(!spectator&&id===save.playerId)me=u;
   U.push(u);
  });
- if(spectator)me=U[0];
+ // Полноценный матч 3v3: недостающие места соперников заполняют боты.
+ const enemyRoster=['colt','poco','primo'];
+ enemyRoster.forEach((b,i)=>{
+  const bot=mk(1,b,0,i);bot.id='room-bot-'+i;bot.name='Бот '+(i+1);bot.remote=spectator||save.playerId!==hostId;U.push(bot);
+ });
+ if(spectator)me=U.find(u=>u.id===members[0].id)||U[0];
  if(!me){alert('Твоего игрока нет в комнате');lobby();return}
- watchingMatch=!!spectator;onlineHostId=data.host||members[0].id;
+ watchingMatch=!!spectator;onlineHostId=hostId;
  tm=mode==='ball'?150:90;mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];
  st='play';lob.classList.add('off');md.classList.add('off');end.classList.add('off');
  onlineMatchCode=data.code;
@@ -2047,7 +2058,7 @@ function listenRoomChat(code){
  roomChatRef.limitToLast(40).on('child_added',snap=>{const m=snap.val();if(!m)return;const list=document.getElementById('roomChatMessages');if(!list)return;const line=document.createElement('div');line.style.margin='4px 0';const name=document.createElement('b');name.style.color='#ffc928';name.textContent=(m.name||'Игрок')+': ';const msg=document.createElement('span');msg.textContent=String(m.text||'');line.append(name,msg);list.appendChild(line);list.scrollTop=list.scrollHeight;});
 }
 async function sendRoomChat(){const input=document.getElementById('roomChatInput'),value=(input?.value||'').trim();if(!value||!save.roomCode||!rtdb)return;input.value='';try{await rtdb.ref('rooms/'+save.roomCode+'/chat').push({id:save.playerId,name:(save.name||'Игрок').slice(0,14),text:value.slice(0,180),at:Date.now()})}catch(e){alert('Не удалось отправить сообщение. Проверь подключение.')}}
-async function toggleRoomReady(){if(!save.roomCode||!rtdb)return;const code=save.roomCode,ref=rtdb.ref('rooms/'+code);try{const res=await ref.transaction(room=>{if(!room||room.status!=='waiting'||!room.members||!room.members[save.playerId])return;room.members[save.playerId].ready=!room.members[save.playerId].ready;room.members[save.playerId].readyAt=Date.now();return room});if(!res.committed)return;const room=res.snapshot.val(),members=Object.values(room.members||{}).filter(p=>p&&p.id);if(room.host===save.playerId&&members.length>=2&&members.every(p=>p.ready))startRoomMatch()}catch(e){console.error(e);alert('Не удалось изменить готовность: '+(e?.message||'ошибка Firebase'))}}
+async function toggleRoomReady(){if(!save.roomCode||!rtdb)return;const memberRef=rtdb.ref('rooms/'+save.roomCode+'/members/'+save.playerId);try{const res=await memberRef.transaction(member=>{if(!member||!member.id)return;return {...member,ready:!member.ready,readyAt:Date.now()}});if(!res.committed)throw new Error('Игрок больше не находится в комнате');}catch(e){console.error(e);alert('Не удалось изменить готовность: '+(e?.message||'ошибка Firebase'))}}
 function publishMyProfile(){
  try{
   const profile={id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',updatedAt:Date.now()};
@@ -2086,6 +2097,7 @@ async function addFriendById(inputId){
   if(el)el.value='';alert('Запрос отправлен игроку '+(snap.val().name||'Player')+'!');
  }catch(e){console.error(e);alert('Firebase отклонил запрос. Возможно, нужно настроить правила базы данных.')}
 }
+function roomTeamMode(m){return m==='solo'||m==='duo'||!MODES[m]?'gem':m}
 function roomCodeNew(){return 'MT'+makeShortCode(4)}
 function roomProfile(){return {id:save.playerId,publicId:save.publicId,name:save.name||'Player',avatar:save.avatar||'🙂',b:save.br||'shelly',joinedAt:Date.now()}}
 function detachRoomListener(){if(activeRoomRef){activeRoomRef.off('value');activeRoomRef=null}detachRoomChat()}
@@ -2107,7 +2119,7 @@ async function createRoom(){
    code=roomCodeNew();ref=rtdb.ref('rooms/'+code);
    const res=await ref.transaction(room=>{
     if(room!==null)return;
-    return {code,host:save.playerId,status:'waiting',mode:save.mode||'gem',createdAt:Date.now(),updatedAt:Date.now(),members:{[save.playerId]:{...roomProfile(),ready:false}}};
+    return {code,host:save.playerId,status:'waiting',mode:roomTeamMode(save.mode),teamMode:true,createdAt:Date.now(),updatedAt:Date.now(),members:{[save.playerId]:{...roomProfile(),ready:false}}};
    });
    created=!!res.committed;
   }

@@ -75,6 +75,18 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 .tabs{display:flex;gap:6px}.tabs button{flex:1;font-size:16px;padding:5px 8px;background:#2a3262;border-color:#0c1030;box-shadow:0 3px 0 #0c1030;text-shadow:none}.tabs button.on{background:var(--gold);color:var(--ink)}
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .cd{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:#1d1a33;border:3px solid #0c1030;border-radius:12px;padding:8px;cursor:pointer}.cd small{font-size:12px;color:#bbb}.cd.sel{border-color:var(--gold);background:#2d2760}.cd button{font-size:16px;padding:4px 10px}.ok{color:#5be08a;font-size:14px}
+
+/* TROPHY ROAD */
+.tr-road-list{display:flex;flex-direction:column;gap:9px;max-height:62vh;overflow:auto;padding:3px}
+.tr-road-item{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;background:linear-gradient(110deg,#20264f,#191630);border:2px solid #4d477c;border-radius:12px}
+.tr-road-item.ready{border-color:#ffc928;box-shadow:0 0 12px #ffc92833}
+.tr-road-item.claimed{border-color:#4b9b68;opacity:.78}
+.tr-road-trophy{font-size:21px;color:#ffe16a;text-align:center}
+.tr-road-reward b{display:block;color:#fff;font-size:16px}.tr-road-reward small{color:#c7c2df;font-size:12px}
+.tr-road-item button{font-size:14px;padding:6px 9px;white-space:nowrap}.tr-road-item button:disabled{opacity:.45}
+.tr-road-progress{height:13px;background:#100e20;border:2px solid #6757a5;border-radius:20px;overflow:hidden;margin:7px 0 12px}.tr-road-progress i{display:block;height:100%;background:linear-gradient(90deg,#39d78b,#ffe05b)}
+@media(max-width:420px){.tr-road-item{grid-template-columns:48px minmax(0,1fr);}.tr-road-item button{grid-column:2;justify-self:start}}
+
 .p3{display:grid;grid-template-columns:36px 1fr 1fr;gap:6px;align-items:center;background:#1d1a33;border-radius:10px;padding:6px 8px}.p3.nx{outline:3px solid var(--gold)}
 .pn input{outline:none}
 
@@ -385,7 +397,7 @@ const rtdb = firebase.database();
 <canvas id="h"></canvas>
 <div class="ov" id="lob">
  <div class="tp">
-  <div class="pf" onclick="openProfile()"><div class="av" id="avatarDisplay">🤠</div><div><b id="nameDisplay">Sponny123</b><div class="tro">🏆 <span id="tr"></span></div></div><div class="bdg">☠</div></div>
+  <div class="pf" onclick="openProfile()"><div class="av" id="avatarDisplay">🤠</div><div><b id="nameDisplay">Sponny123</b><div class="tro" onclick="openTrophyRoad()" title="Открыть Дорогу к славе">🏆 <span id="tr"></span> · ДОРОГА</div></div><div class="bdg">☠</div></div>
   <div class="cur"><span class="pl">⭐ 842</span><span class="pl">🪙 <span id="co"></span></span><span class="pl">💎 <span id="gemCount">120</span></span><button class="mn" onclick="menu()">☰</button></div>
  </div>
  <div class="mid">
@@ -394,7 +406,7 @@ const rtdb = firebase.database();
    <button class="sb" id="navHeroes" onclick="heroes()"><i>🧱</i>БОЙЦЫ<em id="heroCountBadge">15</em></button>
    <button class="sb" id="navNews" onclick="news()"><i>📰</i>НОВОСТИ</button>
   </div>
-  <div class="lv"><div class="tl">🏆 <span id="tr2"></span></div></div>
+  <div class="lv"><div class="tl" onclick="openTrophyRoad()" style="pointer-events:auto;cursor:pointer" title="Дорога к славе">🏆 <span id="tr2"></span></div></div>
   <div class="col">
    <button class="sb" id="navClub" onclick="openClub()"><i>🛡</i>КЛУБ</button>
    <button class="sb" id="navFriends" onclick="friends()"><i>👥</i>ДРУЗЬЯ<em id="frBadge">0</em></button>
@@ -464,6 +476,38 @@ if(!save.lang)save.lang='ru';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
 const RARITY={wooden:{n:'Деревянный',c:'#b9824b'},rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
+
+
+const TROPHY_ROAD=[
+ {t:10,type:'coins',v:100,label:'100 монет',ico:'🪙'},
+ {t:25,type:'box',v:1,label:'Мегабокс ×1',ico:'🎁'},
+ {t:50,type:'coins',v:200,label:'200 монет',ico:'🪙'},
+ {t:100,type:'fighter',rarity:'rare',label:'Редкий боец',ico:'🧱'},
+ {t:150,type:'coins',v:300,label:'300 монет',ico:'🪙'},
+ {t:200,type:'box',v:1,label:'Мегабокс ×1',ico:'🎁'},
+ {t:300,type:'fighter',rarity:'super_rare',label:'Сверхредкий боец',ico:'🧱'},
+ {t:400,type:'coins',v:500,label:'500 монет',ico:'🪙'},
+ {t:500,type:'fighter',rarity:'epic',label:'Эпический боец',ico:'🧱'},
+ {t:750,type:'box',v:2,label:'Мегабоксы ×2',ico:'🎁'},
+ {t:1000,type:'fighter',rarity:'mythic',label:'Мифический боец',ico:'👑'}
+];
+function trophyRoadInit(){save.trophyRoadClaimed=Array.isArray(save.trophyRoadClaimed)?save.trophyRoadClaimed:[]}
+function claimTrophyRoad(index){
+ trophyRoadInit();const r=TROPHY_ROAD[index];if(!r||save.tr<r.t||save.trophyRoadClaimed.includes(r.t))return;
+ if(r.type==='coins'){save.co=(save.co||0)+r.v;mpTrackCoins(r.v)}
+ else if(r.type==='box'){save.bx=(save.bx||0)+r.v}
+ else if(r.type==='fighter'){
+  const pool=Object.keys(BR).filter(k=>BR[k].rarity===r.rarity&&!save.own.includes(k));
+  if(pool.length){const k=pool[Math.floor(Math.random()*pool.length)];save.own.push(k);r.lastName=BR[k].n}
+  else{const compensation= r.rarity==='rare'?120:r.rarity==='super_rare'?220:r.rarity==='epic'?350:500;save.co=(save.co||0)+compensation;mpTrackCoins(compensation);r.lastName='Компенсация: '+compensation+' монет'}
+ }
+ save.trophyRoadClaimed.push(r.t);sv();openTrophyRoad();
+}
+function openTrophyRoad(){
+ trophyRoadInit();const current=Math.max(0,Number(save.tr)||0),next=TROPHY_ROAD.find(r=>r.t>current),percent=next?Math.max(0,Math.min(100,current/next.t*100)):100;
+ const rows=TROPHY_ROAD.map((r,i)=>{const got=save.trophyRoadClaimed.includes(r.t),ready=current>=r.t&&!got;return '<div class="tr-road-item '+(got?'claimed':ready?'ready':'')+'"><div class="tr-road-trophy">🏆<br>'+r.t+'</div><div class="tr-road-reward"><b>'+r.ico+' '+r.label+'</b><small>'+(got?'Награда получена':ready?'Доступно!':('Осталось '+Math.max(0,r.t-current)+' кубков'))+'</small></div>'+(got?'<span class="ok">✓</span>':ready?'<button onclick="claimTrophyRoad('+i+')">ЗАБРАТЬ</button>':'<span style="color:#aaa">🔒</span>')+'</div>'}).join('');
+ modal('🏆 ДОРОГА К СЛАВЕ','<div class="nw">Твои кубки: <b style="color:#ffc928">'+current+'</b> · '+(next?'Следующая награда на '+next.t+' кубках':'Все награды открыты!')+'</div><div class="tr-road-progress"><i style="width:'+percent+'%"></i></div><div class="tr-road-list">'+rows+'</div>');
+}
 
 const BR={
 shelly:{n:'Шелли',i:'дробовик · мощный залп',pr:0,hp:130,sp:215,p:5,sa:.5,rg:250,d:14,sh:'#a855ff',rarity:'rare',su:{p:9,sa:1.3,d:20,k:1}},

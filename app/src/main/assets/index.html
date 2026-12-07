@@ -1419,14 +1419,23 @@ function openMegaBoxReward(returnToShop=false){
  md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:18px">
   <h3 style="color:#ffc928;font-size:32px;text-shadow:0 3px 0 #2a1560">🎁 МЕГАБОКС!</h3>
   <div style="font-size:80px;margin:10px 0;cursor:pointer;animation:bounceChest 1.2s infinite" onclick="triggerBoxOpening()">📦</div>
-  <p style="color:#fff;font-size:16px;margin:4px 0 10px">Нажми, чтобы открыть!</p>
-  <div style="width:100%;max-width:360px;margin:0 auto;text-align:left">
+  <p style="color:#fff;font-size:16px;margin:4px 0 14px">Нажми на большую кнопку, чтобы открыть!</p>
+  <div style="display:flex;gap:10px;width:100%;max-width:420px;margin:0 auto;align-items:stretch">
+   <button onclick="triggerBoxOpening()" style="flex:1;min-height:64px;font-size:25px;font-weight:900;background:linear-gradient(180deg,#ffdb4d,#e58a13);color:#442000;border:3px solid #fff0a6;border-radius:14px;box-shadow:0 5px 0 #87420c">🎁 ОТКРЫТЬ</button>
+   <button class="alt" onclick="toggleMegaBoxOdds()" style="min-width:104px;font-size:15px;background:#6840bd;border:2px solid #c5a4ff">📊 Шансы</button>
+  </div>
+  <div id="megaBoxOdds" style="display:none;width:100%;max-width:360px;margin:12px auto 0;text-align:left">
    <div style="color:#fff;font-weight:bold;font-size:15px;margin-bottom:5px">Шансы выпадения:</div>
    ${dropList}
   </div>
-  <button class="alt" style="margin-top:10px;background:#7b3fe4" onclick="afterBoxClaim()">${returnToShop?'Назад в магазин':'Закрыть'}</button>
+  <button class="alt" style="margin-top:14px;background:#7b3fe4" onclick="afterBoxClaim()">${returnToShop?'Назад в магазин':'Закрыть'}</button>
  </div>`;
  md.classList.remove('off');
+}
+function toggleMegaBoxOdds(){
+ const panel=document.getElementById('megaBoxOdds');
+ if(!panel)return;
+ panel.style.display=panel.style.display==='none'?'block':'none';
 }
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){

@@ -420,6 +420,30 @@ const rtdb = firebase.database();
 </div>
 
 <script>
+(function(){
+ let progress=0,timer=null;
+ window.setMassTurnBootProgress=function(value,status,hint){
+  progress=Math.max(progress,Math.min(100,Math.round(value)));
+  const p=document.getElementById('mtBootPercent'),f=document.getElementById('mtBootFill'),st=document.getElementById('mtBootStatus'),h=document.getElementById('mtBootHint');
+  if(p)p.textContent=progress+'%';if(f)f.style.width=progress+'%';
+  if(status&&st)st.textContent=status;if(hint&&h)h.textContent=hint;
+ };
+ window.hideMassTurnBoot=function(){
+  if(timer){clearInterval(timer);timer=null}
+  window.setMassTurnBootProgress(100,'ГОТОВО!','Арена загружена');
+  const el=document.getElementById('mtBoot');if(el)setTimeout(()=>el.classList.add('mtBootOff'),350);
+ };
+ window.setMassTurnBootProgress(4,'ЗАПУСК MASS TURN…','Подготавливаем игровые ресурсы');
+ const started=Date.now();
+ timer=setInterval(()=>{
+  const elapsed=(Date.now()-started)/1000,value=Math.min(92,4+Math.round(88*(1-Math.exp(-elapsed/4.8))));
+  const status=value<30?'ЗАПУСК MASS TURN…':value<60?'СОБИРАЕМ АРЕНУ…':value<85?'ЗАГРУЖАЕМ ИГРОВЫЕ СИСТЕМЫ…':'ПОЧТИ ГОТОВО…';
+  const hint=value<30?'Подготавливаем игровые ресурсы':value<60?'Расставляем блоки и объекты':value<85?'Подключаем профиль и режимы':'Ждём готовности игрового экрана';
+  window.setMassTurnBootProgress(value,status,hint);
+ },180);
+})();
+</script>
+<script>
 /* ========== SAVE & CONSTANTS ========== */
 let W,H,WW=1600,WH=1000; const T=40, TOUCH='ontouchstart' in window;
 function makePlayerId(){
@@ -2055,38 +2079,16 @@ function listenRoomInvites(){
   });
  }catch(e){console.warn('Room invites:',e)}
 }
-let mtBootProgress=0,mtBootTimer=null;
-function setMassTurnBootProgress(value,status,hint){
- mtBootProgress=Math.max(mtBootProgress,Math.min(100,Math.round(value)));
- const p=document.getElementById('mtBootPercent'),f=document.getElementById('mtBootFill'),st=document.getElementById('mtBootStatus'),h=document.getElementById('mtBootHint');
- if(p)p.textContent=mtBootProgress+'%';if(f)f.style.width=mtBootProgress+'%';
- if(status&&st)st.textContent=status;if(hint&&h)h.textContent=hint;
-}
-function hideMassTurnBoot(){
- if(mtBootTimer){clearInterval(mtBootTimer);mtBootTimer=null}
- setMassTurnBootProgress(100,'АРЕНА ГОТОВА!','Приятной игры!');
- const el=document.getElementById('mtBoot');if(el)setTimeout(()=>el.classList.add('mtBootOff'),350);
-}
 try{
- setMassTurnBootProgress(4,'ЗАПУСК MASS TURN…','Подготавливаем игровые ресурсы');
- const mtBootStarted=Date.now();
- mtBootTimer=setInterval(()=>{
-  const elapsed=(Date.now()-mtBootStarted)/1000;
-  const progress=Math.min(92,4+Math.round(88*(1-Math.exp(-elapsed/4.8))));
-  const status=progress<30?'ЗАПУСК MASS TURN…':progress<60?'СОБИРАЕМ АРЕНУ…':progress<85?'ЗАГРУЖАЕМ ИГРОВЫЕ СИСТЕМЫ…':'ПОЧТИ ГОТОВО…';
-  const hint=progress<30?'Подготавливаем игровые ресурсы':progress<60?'Расставляем блоки и объекты':progress<85?'Подключаем профиль и режимы':'Ждём готовности игрового экрана';
-  setMassTurnBootProgress(progress,status,hint);
- },180);
- buildBg(); setMassTurnBootProgress(38,'СОБИРАЕМ АРЕНУ…','Подготавливаем игровое поле');
- lobby(); setMassTurnBootProgress(62,'ЗАГРУЖАЕМ МЕНЮ…','Отображаем бойцов и режимы');
+ buildBg(); window.setMassTurnBootProgress(38,'СОБИРАЕМ АРЕНУ…','Подготавливаем игровое поле');
+ lobby(); window.setMassTurnBootProgress(62,'ЗАГРУЖАЕМ МЕНЮ…','Отображаем бойцов и режимы');
  applyLanguage(); showFirstProfile(); loadFriendRequests(); listenRoomInvites();
- requestAnimationFrame(()=>{requestAnimationFrame(()=>{setMassTurnBootProgress(96,'ПОЧТИ ГОТОВО…','Завершаем запуск');setTimeout(hideMassTurnBoot,250)})});
+ requestAnimationFrame(()=>{requestAnimationFrame(()=>{window.setMassTurnBootProgress(96,'ПОЧТИ ГОТОВО…','Завершаем запуск');setTimeout(window.hideMassTurnBoot,250)})});
  requestAnimationFrame(loop);
 }catch(e){
  console.error('Mass Turn startup error:',e);
- if(mtBootTimer){clearInterval(mtBootTimer);mtBootTimer=null}
- setMassTurnBootProgress(mtBootProgress,'ОШИБКА ЗАПУСКА','Проверь подключение и перезапусти игру');
  const st=document.getElementById('mtBootStatus');if(st)st.textContent='НЕ УДАЛОСЬ ЗАПУСТИТЬ ИГРУ';
+ window.setMassTurnBootProgress(92,'ОШИБКА ЗАПУСКА','Проверь подключение и перезапусти игру');
 }
 </script>
 </body>

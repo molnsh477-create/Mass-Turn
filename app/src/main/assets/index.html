@@ -906,16 +906,34 @@ function updatePassUI(){
 function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add(m); gems.push({x,y,vx,vy,l,m})}
 
 /* ========== START / FINISH / LOBBY ========== */
+function spawnPowerCube(x,y){const m=box(17,17,17,'#6de7ff',x,16,y,S);powerCubes.push({x,y,m})}
+function spawnShowdownCrates(count){
+ const avg=U.reduce((n,u)=>n+BR[u.b].hp,0)/Math.max(1,U.length);
+ for(let i=0;i<count;i++){let x=0,y=0,tries=0;do{x=Math.floor(R(3,57))*T+20;y=Math.floor(R(3,57))*T+20;tries++}while(tries<40&&(obs.some(o=>Math.hypot(o.x+20-x,o.y+20-y)<55)||U.some(u=>Math.hypot(u.x-x,u.y-y)<100)));
+ const meshes=[box(34,30,34,'#9b632e',x,16,y,MG),box(36,4,36,'#e1ad55',x,32,y,MG),box(5,32,36,'#6d421f',x,16,y,MG),box(36,32,5,'#6d421f',x,16,y,MG)];const c={x:x-17,y:y-17,w:34,h:34,hp:avg*1.45,maxHp:avg*1.45,meshes,crate:true};crates.push(c);obs.push(c)
+ }
+}
+function applyPowerCube(u){u.powerCubes=(u.powerCubes||0)+1;u.mh+=400;u.hp+=400;burst(u.x,u.y,'#6de7ff',8)}
+function pickShowdownCube(u,c){if(mode==='duo'){const mates=U.filter(v=>v.team===u.team&&!v.dead);for(const v of mates)applyPowerCube(v)}else applyPowerCube(u);S.remove(c.m);powerCubes=powerCubes.filter(x=>x!==c)}
+function destroyShowdownCrate(c){for(const m of c.meshes)S.remove(m);crates=crates.filter(x=>x!==c);obs=obs.filter(x=>x!==c);spawnPowerCube(c.x+c.w/2,c.y+c.h/2);burst(c.x+c.w/2,c.y+c.h/2,'#c98b4a',10)}
 function start(){
  clear(); mode=save.mode;configureModeMap(mode); map(); LBG.visible=false; BGI.visible=false;
  const ks=Object.keys(BR), rb=()=>ks[Math.random()*ks.length|0];
  if(lh){S.remove(lh); lh=null}
  me=mk(0,save.br,1,0); U=[me];
  if(mode==='solo'||mode==='duo'){
-  const count=10; for(let i=1;i<count;i++){const team=mode==='solo'?i:Math.floor(i/2); const col=i%5; const x=180+(col%3)*610, y=150+Math.floor((i-1)/3)*230; const u=mk(team,rb(),0,i); u.x=u.sx=x; u.y=u.sy=y; u.g.position.set(x,0,y); U.push(u)}
+  if(mode==='solo'){
+   for(let i=1;i<10;i++){const u=mk(i,rb(),0,i),a=i/10*Math.PI*2-Math.PI/2;u.x=u.sx=WW/2+Math.cos(a)*850;u.y=u.sy=WH/2+Math.sin(a)*850;u.a=a+Math.PI;u.g.position.set(u.x,0,u.y);u.name='Bot '+(i+1);U.push(u)}
+  }else{
+   const angles=[-Math.PI/2,-Math.PI/2+Math.PI*2/5,-Math.PI/2+Math.PI*4/5,-Math.PI/2+Math.PI*6/5,-Math.PI/2+Math.PI*8/5];
+   const p=mk(0,rb(),0,1);p.name='Bot 2';U.push(p);
+   for(let team=1;team<5;team++)for(let j=0;j<2;j++){const u=mk(team,rb(),0,team*2+j);u.name='Bot '+(team*2+j+1);U.push(u)}
+   U.forEach(u=>{const t=u.team,a=angles[t],side=(u===me||u===p)?-1:(U.filter(v=>v.team===t).indexOf(u)?1:-1);u.x=u.sx=WW/2+Math.cos(a)*850+Math.cos(a+Math.PI/2)*side*35;u.y=u.sy=WH/2+Math.sin(a)*850+Math.sin(a+Math.PI/2)*side*35;u.a=a+Math.PI;u.g.position.set(u.x,0,u.y)})
+  }
+  spawnShowdownCrates(30);
  }else{U.push(mk(0,rb(),0,1),mk(0,rb(),0,2),mk(1,rb(),0,0),mk(1,rb(),0,1),mk(1,rb(),0,2))}
- tm=mode==='solo'||mode==='duo'?180:mode==='ko'||mode==='arena'?60:mode==='rush'||mode==='chase'||mode==='among'?90:150;
- mt=0; cdn=[-1,-1]; G=[0,0]; rw=[0,0];
+ tm=mode==='solo'||mode==='duo'?180:mode==='ko'||mode==='arena'?60:mode==='rush'||mode==='chase'||mode==='among'?90:mode==='ball'?150:150;
+ mt=0; cdn=[-1,-1]; G=[0,0]; rw=[0,0];gasEdge=0;gasClock=0;
  if(mode==='ball') newBall();
  st='play'; lob.classList.add('off'); end.classList.add('off');
 }
@@ -1398,24 +1416,24 @@ function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Mat
 const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.inv>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
-function killUnit(v,s){if(!v||v.dead)return; v.hp=0; v.supOnDeath=v.sup; v.dead=1; v.resp=(mode==='solo'||mode==='duo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5; if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0); if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++; for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5); v.gems=0; burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
-function hit(v,d,s){if(!v||v.dead)return; d=Math.max(0,Number(d)||0); if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.healDelay=3; v.hp=Math.max(0,v.hp-d); if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3); if(v.hp<=0)killUnit(v,s)}
+function killUnit(v,s){if(!v||v.dead)return;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
+function hit(v,d,s){if(!v||v.dead||v.inv>0)return; d=Math.max(0,Number(d)||0); if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.healDelay=3; v.hp=Math.max(0,v.hp-d); if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3); if(v.hp<=0)killUnit(v,s)}
 function aoe(x,y,r,d,src,o){for(const v of U)if(!v.dead&&v.team!=src.team&&Math.hypot(v.x-x,v.y-y)<r){hit(v,d,src); if(o.pois){v.pois=4;v.ps=src} if(o.stun)v.stun=o.stun} burst(x,y,o.pois?'#8cff6a':'#ffb02e',10)}
 const BOMBG=new THREE.SphereGeometry(9,10,8);
 function bomb(sx,sy,tx,ty,h0,T,d,rad,src,o,dl){const m=new THREE.Mesh(BOMBG,mat('#222')); m.castShadow=true; S.add(m); bombs.push({sx,sy,tx,ty,h0,t:-(dl||0),T,d,rad,src,o,m})}
 function fire(u,a,sup,td){
  const b=BR[u.b], s=sup?b.su:b, t=s.t, rg=b.rg, c=Math.cos(a), sn=Math.sin(a);
- if(s.aoe){aoe(u.x,u.y,s.aoe,s.d,u,s); return}
+ if(s.aoe){aoe(u.x,u.y,s.aoe,s.d*(1+(u.powerCubes||0)*.1),u,s); return}
  if(s.heal){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
  if(s.inv){u.inv=s.inv; burst(u.x,u.y,'#5be08a',14); return}
  if(s.shield){u.shield=Math.max(u.shield||0,s.shield); burst(u.x,u.y,'#9be8ff',18); return}
- if(s.pull){for(const v of U)if(!v.dead&&v.team!==u.team&&D(u,v)<s.pull){const dx=u.x-v.x,dy=u.y-v.y,dd=Math.max(1,Math.hypot(dx,dy));mv(v,dx/dd*85,dy/dd*85,14);hit(v,s.d,u)}burst(u.x,u.y,'#9b8cff',18);return}
- if(t==='lob'){const dd=Math.min(td||rg,rg); bomb(u.x,u.y,u.x+c*dd,u.y+sn*dd,0,.6,s.d,s.rad,u,s); return}
- if(t==='rain'){const dd=Math.min(td||rg,rg),cx=u.x+c*dd,cy=u.y+sn*dd; for(let i=0;i<s.n;i++){const x=cx+R(-90,90),y=cy+R(-90,90); bomb(x,y,x,y,320,.5,s.d,s.rad,u,s,i*.12)} return}
- if(t==='dash'){const len=s.len||rg,hs=new Set(); for(let m=0;m<len;m+=10){mv(u,c*10,sn*10,14); for(const v of U)if(!v.dead&&v.team!=u.team&&!hs.has(v)&&D(u,v)<32){hs.add(v); hit(v,s.d,u)}} if(s.heal)u.hp=Math.min(u.mh,u.hp+s.heal); burst(u.x,u.y,'#9a9aff',10); return}
+ if(s.pull){for(const v of U)if(!v.dead&&v.team!==u.team&&D(u,v)<s.pull){const dx=u.x-v.x,dy=u.y-v.y,dd=Math.max(1,Math.hypot(dx,dy));mv(v,dx/dd*85,dy/dd*85,14);hit(v,s.d*(1+(u.powerCubes||0)*.1),u)}burst(u.x,u.y,'#9b8cff',18);return}
+ if(t==='lob'){const dd=Math.min(td||rg,rg); bomb(u.x,u.y,u.x+c*dd,u.y+sn*dd,0,.6,s.d*(1+(u.powerCubes||0)*.1),s.rad,u,s); return}
+ if(t==='rain'){const dd=Math.min(td||rg,rg),cx=u.x+c*dd,cy=u.y+sn*dd; for(let i=0;i<s.n;i++){const x=cx+R(-90,90),y=cy+R(-90,90); bomb(x,y,x,y,320,.5,s.d*(1+(u.powerCubes||0)*.1),s.rad,u,s,i*.12)} return}
+ if(t==='dash'){const len=s.len||rg,hs=new Set(); for(let m=0;m<len;m+=10){mv(u,c*10,sn*10,14); for(const v of U)if(!v.dead&&v.team!=u.team&&!hs.has(v)&&D(u,v)<32){hs.add(v); hit(v,s.d*(1+(u.powerCubes||0)*.1),u)}} if(s.heal)u.hp=Math.min(u.mh,u.hp+s.heal); burst(u.x,u.y,'#9a9aff',10); return}
  const n=s.p||1, rk=t==='rocket', spd=rk?460:560;
  for(let i=0;i<n;i++){const an=a+(n>1?(i/(n-1)-.5)*s.sa:0);
-  const o={x:u.x,y:u.y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,l:rg/spd,d:s.d,t:u.team,o:u,h:b.heal,k:s.k,pois:b.pois&&!sup,ex:rk?s.rad:0,pierce:s.pierce||b.pierce||0,hitIds:[]};
+  const o={x:u.x,y:u.y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,l:rg/spd,d:s.d*(1+(u.powerCubes||0)*.1),t:u.team,o:u,h:b.heal,k:s.k,pois:b.pois&&!sup,ex:rk?s.rad:0,pierce:s.pierce||b.pierce||0,hitIds:[]};
   o.m=new THREE.Mesh(BG,mb(b.heal?'#7dff9a':rk?'#ff7a3c':b.pois?'#6aff9a':'#ffd84a')); if(rk)o.m.scale.setScalar(2); S.add(o.m); bul.push(o)}
 }
 const shoot=(u,a,td)=>{
@@ -1483,9 +1501,9 @@ function ai(u,dt,tt){
 }
 
 function showdownLogic(){
- const alive=U.filter(u=>!u.dead); const teams=[...new Set(alive.map(u=>u.team))];
- if(teams.length<=1){finish(teams.length?teams[0]:-1);return}
- if(tm<=0){const counts={}; alive.forEach(u=>counts[u.team]=(counts[u.team]||0)+u.hp); const best=Math.max(...Object.values(counts)); const winners=Object.keys(counts).filter(k=>counts[k]===best); finish(winners.length===1?Number(winners[0]):-1)}
+ const teams=[...new Set(U.map(u=>u.team))],aliveTeams=teams.filter(t=>U.some(u=>u.team===t&&!u.dead));
+ if(mode==='solo'){for(const u of U)if(u.dead&&!u.place)u.place=aliveTeams.length+1;if(aliveTeams.length<=1){const winner=aliveTeams[0]??-1;for(const u of U)if(!u.place)u.place=1;return finish(winner)}if(tm<=0){const alive=U.filter(u=>!u.dead),best=Math.max(-1,...alive.map(u=>u.hp));const top=alive.filter(u=>u.hp===best);for(const u of U)if(!u.place)u.place=1;return finish(top.length===1?top[0].team:-1)}}
+ else{for(const t of teams)if(!aliveTeams.includes(t)){for(const u of U)if(u.team===t&&!u.place)u.place=aliveTeams.length+1}if(aliveTeams.length<=1){const winner=aliveTeams[0]??-1;for(const u of U)if(u.team===winner)u.place=1;return finish(winner)}if(tm<=0){const score={};for(const u of U)if(!u.dead)score[u.team]=(score[u.team]||0)+u.hp;const best=Math.max(...Object.values(score));const winners=Object.keys(score).filter(t=>score[t]===best);return finish(winners.length===1?Number(winners[0]):-1)}}
 }
 function resetRound(){for(const u of U){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh; u.amm=3; u.cd=0; u.inv=u.stun=u.pois=0} for(const b of bul)S.remove(b.m); bul=[]; if(mode==='ball')newBall(); else tm=60}
 function startBallOvertime(){

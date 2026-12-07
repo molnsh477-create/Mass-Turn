@@ -2186,7 +2186,7 @@ function rooms(){
  if(code){
   modal('🚪 Онлайн-комната','<div id="roomLiveContent" class="nw">Подключаемся к комнате…</div>');
   activeRoomRef=rtdb.ref('rooms/'+code);
-  activeRoomRef.on('value',snap=>{const data=snap.val();renderRoomData(data);if(data&&data.status==='waiting')listenRoomChat(code);if(!data){save.roomCode=null;sv()}},e=>{const a=document.getElementById('roomLiveContent');if(a)a.innerHTML='<div class="nw">Ошибка доступа к комнате. Проверь Firebase Rules.</div>'});
+  activeRoomRef.on('value',snap=>{const data=snap.val();if(data&&data.status==='playing'&&st==='lobby'){startOnlineMatch({...data,code:data.code||save.roomCode});return}renderRoomData(data);if(data&&data.status==='waiting')listenRoomChat(code);if(!data){save.roomCode=null;sv()}},e=>{const a=document.getElementById('roomLiveContent');if(a)a.innerHTML='<div class="nw">Ошибка доступа к комнате. Проверь Firebase Rules.</div>'});
  }else{
   modal('🚪 Онлайн-комната','<div class="nw">Создай комнату или введи короткий код друга. До 4 игроков в одной комнате.</div><button onclick="createRoom()">➕ Создать онлайн-комнату</button><div class="roomJoin"><input id="joinRoomIn" maxlength="6" placeholder="Например MT7K2P"><button onclick="joinRoom()">Войти</button></div><small>Офлайн-режимы и боты работают отдельно.</small>');
  }

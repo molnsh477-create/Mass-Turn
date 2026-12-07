@@ -1564,7 +1564,7 @@ function bomb(sx,sy,tx,ty,h0,T,d,rad,src,o,dl){const m=new THREE.Mesh(BOMBG,mat(
 function fire(u,a,sup,td){
  const b=BR[u.b], s=sup?b.su:b, t=s.t, rg=b.rg, c=Math.cos(a), sn=Math.sin(a);
  if(s.aoe){aoe(u.x,u.y,s.aoe,s.d*(1+(u.powerCubes||0)*.1),u,s); return}
- if(s.heal){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
+ if(s.heal&&Number.isFinite(s.hv)){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
  if(s.inv){u.invis=s.inv; burst(u.x,u.y,'#5be08a',14); return}
  if(s.shield){u.shield=Math.max(u.shield||0,s.shield); burst(u.x,u.y,'#9be8ff',18); return}
  if(s.pull){for(const v of U)if(!v.dead&&v.team!==u.team&&D(u,v)<s.pull){const dx=u.x-v.x,dy=u.y-v.y,dd=Math.max(1,Math.hypot(dx,dy));mv(v,dx/dd*85,dy/dd*85,14);hit(v,s.d*(1+(u.powerCubes||0)*.1),u)}burst(u.x,u.y,'#9b8cff',18);return}

@@ -69,6 +69,7 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 @keyframes shakeChest{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,0) rotate(-6deg)}50%{transform:translate(6px,0) rotate(6deg)}75%{transform:translate(-4px,0) rotate(-4deg)}100%{transform:translate(0,0) rotate(0)}}
 @keyframes dropAnim{0%{transform:scale(0.1) rotate(-30deg);opacity:0}60%{transform:scale(1.2) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes glowPulse{0%{filter:drop-shadow(0 0 10px #ffc928)}50%{filter:drop-shadow(0 0 28px #ff33cc)}100%{filter:drop-shadow(0 0 10px #ffc928)}}
+@keyframes legendaryBurst{0%{transform:scale(.08) rotate(-18deg);opacity:0;filter:brightness(4)}65%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @media (max-aspect-ratio:1/1){.tp{gap:6px}.pf{min-width:0;padding-right:8px}.cur{gap:4px}.pl{font-size:14px}.col{gap:7px}.sb{min-width:0;width:72px}.hx{padding:7px 16px}}
 .tabs{display:flex;gap:6px}.tabs button{flex:1;font-size:16px;padding:5px 8px;background:#2a3262;border-color:#0c1030;box-shadow:0 3px 0 #0c1030;text-shadow:none}.tabs button.on{background:var(--gold);color:var(--ink)}
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
@@ -1412,7 +1413,7 @@ function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</di
 
 function openMegaBoxReward(returnToShop=false){
  window.boxReturnToShop=!!returnToShop;
- const dropRates=[['Монеты','70%','#ffc928'],['Деревянный','12%',RARITY.wooden.c],['Редкий','8%',RARITY.rare.c],['Сверхредкий','5%',RARITY.super_rare.c],['Эпический','2.5%',RARITY.epic.c],['Мифический','1.5%',RARITY.mythic.c],['Легендарный','1%',RARITY.legendary.c]];
+ const dropRates=[['Монеты','70.5%','#ffc928'],['Деревянный','12%',RARITY.wooden.c],['Редкий','8%',RARITY.rare.c],['Сверхредкий','5%',RARITY.super_rare.c],['Эпический','2.5%',RARITY.epic.c],['Мифический','1.5%',RARITY.mythic.c],['Легендарный','0.5%',RARITY.legendary.c]];
  const dropList=dropRates.map(([name,chance,color])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 9px;margin:3px 0;background:#17142b;border:1px solid ${color};border-radius:8px;color:${color};font-weight:bold;font-size:14px"><span>${name}</span><span>${chance}</span></div>`).join('');
  md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:18px">
   <h3 style="color:#ffc928;font-size:32px;text-shadow:0 3px 0 #2a1560">🎁 МЕГАБОКС!</h3>
@@ -1429,19 +1430,19 @@ function openMegaBoxReward(returnToShop=false){
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
  const rRoll=Math.random()*100; let rewardText='', totalCoins=0, wonKey=null;
- // 70% монеты, 12% деревянный, 8% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 1% легендарный
+ // 70.5% монеты, 12% деревянный, 8% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 0.5% легендарный
  let target=null;
- if(rRoll < 70){
+ if(rRoll < 70.5){
   // монеты
- } else if(rRoll < 82){
+ } else if(rRoll < 82.5){
   target='wooden';
- } else if(rRoll < 90){
+ } else if(rRoll < 90.5){
   target='rare';
- } else if(rRoll < 95){
+ } else if(rRoll < 95.5){
   target='super_rare';
- } else if(rRoll < 97.5){
+ } else if(rRoll < 98){
   target='epic';
- } else if(rRoll < 99){
+ } else if(rRoll < 99.5){
   target='mythic';
  } else {
   target='legendary';
@@ -1458,8 +1459,8 @@ function triggerBoxOpening(){
   if(actual.length){
    wonKey=actual[Math.floor(Math.random()*actual.length)];
    if(!save.own.includes(wonKey)) save.own.push(wonKey);
-   const bInfo=BR[wonKey], rar=RARITY[bInfo.rarity];
-   rewardText=`<div style="animation:glowPulse 2s infinite;background:#1b1830;border:4px solid ${rar.c};border-radius:14px;padding:10px;margin-bottom:8px"><span style="color:${rar.c};font-size:16px;font-weight:bold;text-transform:uppercase">✨ ${rar.n} ✨</span><h2 style="color:#fff;font-size:28px;margin:3px 0">${bInfo.n}</h2></div>`;
+   const bInfo=BR[wonKey], rar=RARITY[bInfo.rarity], isLegendary=bInfo.rarity==='legendary';
+   rewardText=isLegendary?`<div style="animation:legendaryBurst 1.1s ease-out,glowPulse 1.4s infinite;background:radial-gradient(circle,#8b6500,#211600 72%);border:5px solid #ffc928;border-radius:18px;padding:18px 10px;margin-bottom:10px;box-shadow:0 0 35px #ffc928"><div style="font-size:42px;line-height:1.2">👑✨🌟✨👑</div><span style="display:block;color:#ffc928;font-size:22px;font-weight:bold;letter-spacing:2px;text-shadow:0 0 12px #ffc928">ЛЕГЕНДАРКА!!!</span><h2 style="color:#fff;font-size:34px;margin:8px 0;text-shadow:0 0 16px #ffc928">${bInfo.n}</h2><div style="font-size:18px;color:#ffe9a3">НЕВЕРОЯТНОЕ ВЕЗЕНИЕ!</div></div>`:`<div style="animation:glowPulse 2s infinite;background:#1b1830;border:4px solid ${rar.c};border-radius:14px;padding:10px;margin-bottom:8px"><span style="color:${rar.c};font-size:16px;font-weight:bold;text-transform:uppercase">✨ ${rar.n} ✨</span><h2 style="color:#fff;font-size:28px;margin:3px 0">${bInfo.n}</h2></div>`;
    const extra=Math.floor(R(25,60));
    save.co+=extra;mpTrackCoins(extra);
    rewardText+=`<div style="font-size:16px;color:#ffc928">+${extra} монет бонусом</div>`;
@@ -1563,8 +1564,9 @@ const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.invis>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
 function killUnit(v,s){if(!v||v.dead)return;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
-function hit(v,d,s){if(!v||v.dead||v.inv>0)return; d=Math.max(0,Number(d)||0); if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}} v.healDelay=3; v.hp=Math.max(0,v.hp-d); if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5); burst(v.x,v.y,'#fff',3); if(v.hp<=0)killUnit(v,s)}
+function hit(v,d,s){if(!v||v.dead)return;const inv=Number(v.inv);if(Number.isFinite(inv)&&inv>0)return;if(!Number.isFinite(inv)||inv<0)v.inv=0;d=Number(d);d=Number.isFinite(d)?Math.max(0,d):0;if(!Number.isFinite(v.hp))v.hp=0;if(!Number.isFinite(v.shield)||v.shield<0)v.shield=0;if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}}v.healDelay=3;v.hp=Math.max(0,v.hp-d);if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5);burst(v.x,v.y,'#fff',3);if(v.hp<=0)killUnit(v,s)}
 function aoe(x,y,r,d,src,o){for(const v of U)if(!v.dead&&v.team!=src.team&&Math.hypot(v.x-x,v.y-y)<r){hit(v,d,src); if(o.pois){v.pois=4;v.ps=src} if(o.stun)v.stun=o.stun} burst(x,y,o.pois?'#8cff6a':'#ffb02e',10)}
+function tickInvulnerability(u,dt){const left=Number(u.inv),step=Number(dt);u.inv=Number.isFinite(left)&&left>0?Math.max(0,Math.min(3,left)-(Number.isFinite(step)&&step>0?step:0)):0}
 const BOMBG=new THREE.SphereGeometry(9,10,8);
 function bomb(sx,sy,tx,ty,h0,T,d,rad,src,o,dl){const m=new THREE.Mesh(BOMBG,mat('#222')); m.castShadow=true; S.add(m); bombs.push({sx,sy,tx,ty,h0,t:-(dl||0),T,d,rad,src,o,m})}
 function fire(u,a,sup,td){
@@ -1712,7 +1714,7 @@ function upd(dt){
    // The host simulates health, healing, poison and respawns for remote players.
    if(onlineMatchCode&&save.playerId===onlineHostId){
     if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.invis=0;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.invis=u.stun=u.pois=0}continue}
-    u.amm=Math.min(3,u.amm+dt/1.2);if(u.inv>0)u.inv-=dt;if(u.invis>0)u.invis=Math.max(0,u.invis-dt);
+    u.amm=Math.min(3,u.amm+dt/1.2);tickInvulnerability(u,dt);if(u.invis>0)u.invis=Math.max(0,u.invis-dt);
     if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
     if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
     if(u.stun>0){u.stun-=dt;continue}
@@ -1721,7 +1723,7 @@ function upd(dt){
   }
   if(u.dead){if(mode==='duo'&&u.resp<999){const partner=U.find(v=>v.team===u.team&&!v.dead);if(partner){u.resp-=dt;if(u.resp<=0){u.dead=0;u.x=u.sx=partner.x;u.y=u.sy=partner.y;u.hp=u.mh=BR[u.b].hp;u.amm=1;u.sup=0;u.powerCubes=0;u.inv=3;u.invis=0;u.healDelay=0;u.stun=u.pois=0;burst(u.x,u.y,'#9be8ff',16)}}}else if(mode!=='ko'&&mode!=='solo'&&mode!=='duo')u.resp-=dt;if(u.resp<=0&&mode!=='duo'&&mode!=='solo'&&mode!=='ko'){u.dead=0;u.x=u.sx;u.y=u.sy;u.hp=u.mh;u.amm=3;u.sup=Math.max(u.sup||0,u.supOnDeath||0);u.supOnDeath=0;u.shield=0;u.healDelay=0;u.inv=u.invis=u.stun=u.pois=0}continue}
   u.amm=Math.min(3,u.amm+dt/1.2);u.cd-=dt;
-  if(u.inv>0)u.inv-=dt;if(u.invis>0)u.invis=Math.max(0,u.invis-dt);if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
+  tickInvulnerability(u,dt);if(u.invis>0)u.invis=Math.max(0,u.invis-dt);if(u.pois>0){u.pois-=dt;hit(u,6*dt,u.ps||u);if(u.dead)continue}
   if(u.healDelay>0)u.healDelay=Math.max(0,u.healDelay-dt);else if(u.hp>0&&u.hp<u.mh)u.hp=Math.min(u.mh,u.hp+u.mh*.13*dt);
   if(u.stun>0){u.stun-=dt;continue}
   if(u.hum)human(u,dt);else ai(u,dt,tt);

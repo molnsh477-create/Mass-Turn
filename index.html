@@ -636,7 +636,7 @@ function faceMat(id){
 /* ========== GAME STATE ========== */
 let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0];
 let keys={}, mouse={x:0,y:0}, joy=null, lt=0, lh=null, LH=[WW/2,WH/2+190];
-let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0, ballOvertime=false, ballCoverMeshes=[];
+let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0, ballOvertime=false, ballCoverMeshes=[], ballBushCover=[];
 let pend=null, A1=null, A2=null, mAim=null;
 const rbr=()=>Object.keys(BR)[Math.random()*Object.keys(BR).length|0];
 
@@ -681,7 +681,7 @@ function ballKick(u,superKick){
 
 /* ========== MAP ========== */
 function map(){
- if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[];
+ if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[]; ballBushCover=[];
  const coverBox=(...args)=>{const m=box(...args);if(mode==='ball')ballCoverMeshes.push(m);return m};
  const ok=(x,y,w)=>Math.hypot(x+w/2-WW/2,y+w/2-WH/2)>150 && Math.hypot(x+w/2-LH[0],y+w/2-LH[1])>110 && !(x<260&&Math.abs(y-WH/2)<180) && !(x>WW/2-w-10&&x<WW/2+10);
  if(mode==='among'){
@@ -696,7 +696,7 @@ function map(){
   if(o.k){coverBox(o.w||T,T,o.h||T,mode==='among'?'#4a4a5e':'#9a6a3a',c,T/2,z,MG); coverBox((o.w||T)+2,6,(o.h||T)+2,mode==='among'?'#222233':'#5e3c1c',c,T-2,z,MG)}
   else{coverBox(14,24,14,'#6b4a2a',c,12,z,MG); coverBox(T,T*.8,T,'#2f8a2a',c,24+T*.4,z,MG); coverBox(T*.55,T*.5,T*.55,'#43b03a',c,24+T*.8+8,z,MG)}
  }
- for(const b of bush){const c=b.x+40,z=b.y+40; coverBox(80,36,80,mode==='among'?'#222a3a':'#2fa63a',c,18,z,MG); coverBox(36,14,36,'#43c04a',c-18,38,z-18,MG); coverBox(36,14,36,'#43c04a',c+18,38,z+18,MG)}
+ for(const b of bush){const c=b.x+40,z=b.y+40,meshes=[coverBox(80,36,80,mode==='among'?'#222a3a':'#2fa63a',c,18,z,MG),coverBox(36,14,36,'#43c04a',c-18,38,z-18,MG),coverBox(36,14,36,'#43c04a',c+18,38,z+18,MG)];if(mode==='ball')ballBushCover.push({x:b.x,y:b.y,w:b.w,h:b.h,meshes})}
  if(mode==='gem'||mode==='arena'||mode==='chase'||mode==='among'){box(60,16,60,'#2a1560',WW/2,8,WH/2,MG); box(36,56,36,'#a855ff',WW/2,40,WH/2,MG); box(16,34,16,'#e6c8ff',WW/2+6,34,WH/2-6,MG); const pl=new THREE.PointLight('#a855ff',1.4,380); pl.position.set(WW/2,60,WH/2); MG.add(pl)}
  box(150,2,200,'#3a5ad6',75,1,WH/2,MG); box(150,2,200,'#d63a3a',WW-75,1,WH/2,MG);
  box(80,10,80,'#7b3fe4',LH[0],5,LH[1],MG);
@@ -885,7 +885,7 @@ function polish(g,u,B){
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
 const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
-function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[]; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
+function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[];ballBushCover=[]; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
  const u={b:save.br,team:0,hum:1}; mkUnit(u); S.remove(u.bar); lh=u.g;
@@ -1486,7 +1486,7 @@ function resetRound(){for(const u of U){u.dead=0; u.x=u.sx; u.y=u.sy; u.hp=u.mh;
 function startBallOvertime(){
  if(ballOvertime)return;ballOvertime=true;tm=60;
  for(const m of ballCoverMeshes)if(MG)MG.remove(m);
- ballCoverMeshes=[];obs=[];bush=[];
+ ballCoverMeshes=[];ballBushCover=[];obs=[];bush=[];
  burst(WW/2,WH/2,'#ffe16a',28);
 }
 function ballTimeExpired(){
@@ -1520,6 +1520,7 @@ function ballLogic(dt){
   resetRound();return
  }
  mv(b,b.vx*dt,b.vy*dt,13);
+ if(b.superKick){for(let i=ballBushCover.length-1;i>=0;i--){const c=ballBushCover[i];if(b.x>c.x-13&&b.x<c.x+c.w+13&&b.y>c.y-13&&b.y<c.y+c.h+13){for(const m of c.meshes)if(MG)MG.remove(m);ballBushCover.splice(i,1);bush=bush.filter(q=>q.x!==c.x||q.y!==c.y);burst(b.x,b.y,'#4acb55',8)}}}
  if(Math.abs(b.x-nx)>.5)b.vx*=-.55;
  if(Math.abs(b.y-ny)>.5)b.vy*=-.55;
  const f=Math.pow(b.superKick?.58:.35,dt);b.vx*=f;b.vy*=f;

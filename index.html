@@ -1412,11 +1412,17 @@ function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</di
 
 function openMegaBoxReward(returnToShop=false){
  window.boxReturnToShop=!!returnToShop;
- md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:22px">
+ const dropRates=[['Монеты','70%','#ffc928'],['Деревянный','12%',RARITY.wooden.c],['Редкий','8%',RARITY.rare.c],['Сверхредкий','5%',RARITY.super_rare.c],['Эпический','2.5%',RARITY.epic.c],['Мифический','1.5%',RARITY.mythic.c],['Легендарный','1%',RARITY.legendary.c]];
+ const dropList=dropRates.map(([name,chance,color])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 9px;margin:3px 0;background:#17142b;border:1px solid ${color};border-radius:8px;color:${color};font-weight:bold;font-size:14px"><span>${name}</span><span>${chance}</span></div>`).join('');
+ md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:18px">
   <h3 style="color:#ffc928;font-size:32px;text-shadow:0 3px 0 #2a1560">🎁 МЕГАБОКС!</h3>
-  <div style="font-size:80px;margin:16px 0;cursor:pointer;animation:bounceChest 1.2s infinite" onclick="triggerBoxOpening()">📦</div>
-  <p style="color:#fff;font-size:18px">Нажми, чтобы открыть!</p>
-  <button class="alt" style="margin-top:8px;background:#7b3fe4" onclick="afterBoxClaim()">${returnToShop?'Назад в магазин':'Закрыть'}</button>
+  <div style="font-size:80px;margin:10px 0;cursor:pointer;animation:bounceChest 1.2s infinite" onclick="triggerBoxOpening()">📦</div>
+  <p style="color:#fff;font-size:16px;margin:4px 0 10px">Нажми, чтобы открыть!</p>
+  <div style="width:100%;max-width:360px;margin:0 auto;text-align:left">
+   <div style="color:#fff;font-weight:bold;font-size:15px;margin-bottom:5px">Шансы выпадения:</div>
+   ${dropList}
+  </div>
+  <button class="alt" style="margin-top:10px;background:#7b3fe4" onclick="afterBoxClaim()">${returnToShop?'Назад в магазин':'Закрыть'}</button>
  </div>`;
  md.classList.remove('off');
 }

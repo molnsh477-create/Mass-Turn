@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mass Turn — Бравл × Майнкрафт (Unified)</title>
+<link rel="icon" type="image/png" href="assets/royal-mass-turn.png">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <script src="./three.min.js"></script>
 <style> 
@@ -345,7 +346,7 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 #mtBoot:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0 44%,#ffffff08 44% 45%,transparent 45% 100%),radial-gradient(circle at 50% 25%,#6951b544,transparent 42%)}
 .mtBootPanel{position:relative;z-index:1;width:min(88%,480px);padding:24px 20px 22px;text-align:center;border:2px solid #ffffff24;border-radius:26px;background:linear-gradient(155deg,#342866f5,#19142ff5);box-shadow:0 12px 0 #0b0919,0 24px 60px #0009}
 .mtBootTop{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;color:#d8d0ff;font-size:12px;letter-spacing:3px}
-.mtBootLogo{font-size:clamp(42px,11vw,68px);line-height:1;color:#ffe36b;-webkit-text-stroke:2px #8b4b1b;text-shadow:0 4px 0 #a65c21,0 8px 0 #42235d,0 12px 18px #0009;letter-spacing:1px}
+.mtBootLogo{display:flex;align-items:center;justify-content:center;line-height:0}.mtBootLogoImage{display:block;width:clamp(132px,34vw,220px);height:clamp(132px,34vw,220px);object-fit:contain;filter:drop-shadow(0 8px 15px #000b)}
 .mtBootScene{height:clamp(115px,28vw,155px);margin:18px 0 14px;position:relative;display:flex;align-items:center;justify-content:center;gap:20px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#6e5bb4 0%,#403477 62%,#2b2455 62%,#2b2455 100%);border:2px solid #ffffff25;box-shadow:inset 0 -7px #17122e}
 .mtBootBlock{position:absolute;bottom:10px;width:35px;height:35px;border:3px solid #1b1638;border-radius:7px;background:linear-gradient(135deg,#8fd45b 0 28%,#559b45 28% 100%);box-shadow:0 5px 0 #211943}
 .mtBootBlock.b1{left:10%}.mtBootBlock.b2{right:12%;width:28px;height:28px;background:linear-gradient(135deg,#c18bff,#754ac1)}
@@ -380,7 +381,7 @@ const rtdb = firebase.database();
 </script>
 </head>
 <body>
-<div id="mtBoot" role="status" aria-live="polite"><div class="mtBootPanel"><div class="mtBootTop">✦ ОНЛАЙН-АРЕНА ✦</div><div class="mtBootLogo">MASS TURN</div><div class="mtBootScene"><div class="mtBootSceneLabel">BATTLE ZONE</div><div class="mtBootBlock b1"></div><div class="mtBootBlock b2"></div><div class="mtBootFighter">🤠</div><div class="mtBootGem">💎</div></div><div class="mtBootSub" id="mtBootStatus">ПОДГОТАВЛИВАЕМ АРЕНУ…</div><div class="mtBootPercentRow"><span>ЗАГРУЗКА</span><span id="mtBootPercent">0%</span></div><div class="mtBootBar"><div class="mtBootFill" id="mtBootFill"></div></div><div class="mtBootHint" id="mtBootHint">Подключаем игровые системы</div><div class="mtBootFooter">READY FOR BATTLE?</div></div></div>
+<div id="mtBoot" role="status" aria-live="polite"><div class="mtBootPanel"><div class="mtBootTop">✦ ОНЛАЙН-АРЕНА ✦</div><div class="mtBootLogo"><img class="mtBootLogoImage" src="assets/royal-mass-turn.png" alt="MASS TURN"></div><div class="mtBootScene"><div class="mtBootSceneLabel">BATTLE ZONE</div><div class="mtBootBlock b1"></div><div class="mtBootBlock b2"></div><div class="mtBootFighter">🤠</div><div class="mtBootGem">💎</div></div><div class="mtBootSub" id="mtBootStatus">ПОДГОТАВЛИВАЕМ АРЕНУ…</div><div class="mtBootPercentRow"><span>ЗАГРУЗКА</span><span id="mtBootPercent">0%</span></div><div class="mtBootBar"><div class="mtBootFill" id="mtBootFill"></div></div><div class="mtBootHint" id="mtBootHint">Подключаем игровые системы</div><div class="mtBootFooter">READY FOR BATTLE?</div></div></div>
 <canvas id="h"></canvas>
 <div class="ov" id="lob">
  <div class="tp">

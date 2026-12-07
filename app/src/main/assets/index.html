@@ -767,7 +767,16 @@ function map(){
 }
 
 /* ========== UNITS ========== */
-function limb(w,h2,d,c,px,py,pz,g){const p=new THREE.Group(); p.position.set(px,py,pz); box(w,h2,d,c,0,-h2/2,0,p); g.add(p); return p}
+function limb(w,h2,d,c,px,py,pz,g){
+ const p=new THREE.Group(); p.position.set(px,py,pz);
+ const r=Math.min(w,d)*.52, core=Math.max(1,h2-r*2);
+ const material=mat(c);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(r,r,core,12),material);
+ stem.position.y=-h2/2; stem.castShadow=true; stem.receiveShadow=true; p.add(stem);
+ const capGeo=new THREE.SphereGeometry(r,12,10);
+ for(const y of [-r,-(h2-r)]){const cap=new THREE.Mesh(capGeo,material);cap.position.y=y;cap.castShadow=true;cap.receiveShadow=true;p.add(cap)}
+ g.add(p); return p;
+}
 function cone(r,h,c,x,y,z,g,rx){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mat(c)); m.position.set(x,y,z); if(rx)m.rotation.x=rx; m.castShadow=true; g.add(m); return m}
 function addBrawlerStyle(g,id,L,B){
  const p=(w,h,d,c,x,y,z)=>box(w,h,d,c,x,y,z,g);
@@ -965,25 +974,27 @@ function torHead(){return new THREE.TorusGeometry(10,2,6,16)}
 function mkUnit(u){
  const g=new THREE.Group(), B=BR[u.b], L=LK[u.b]||LK.shelly;
  const sk=L.sk||'#d9a47a', sm=mat(sk), hm=mat(L.hc);
- // legs
- u.lL=limb(9,16,9,L.pc,-6,16,0,g); u.lR=limb(9,16,9,L.pc,6,16,0,g);
- box(10,5,11,'#1a1a1a',0,-13,1,u.lL); box(10,5,11,'#1a1a1a',0,-13,1,u.lR);
- // body - slightly different scale for tanks
+ // Rounded legs and shoes
+ u.lL=limb(10,17,10,L.pc,-6,17,0,g); u.lR=limb(10,17,10,L.pc,6,17,0,g);
+ const shoeMat=mat('#20202a');
+ for(const leg of [u.lL,u.lR]){
+  const shoe=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),shoeMat);
+  shoe.scale.set(6,3.8,7); shoe.position.set(0,-15,3); shoe.castShadow=true; leg.add(shoe);
+ }
+ // Individual body silhouette
  const bw=idIsTank(u.b)?30:26, bh=idIsTank(u.b)?30:26;
  addBrawlerBody(g,u.b,L,B,bw,bh);
- box(bw+1,4,16,'#222',0,16,0,g); // belt
- box(6,4,2,'#ffd84a',0,16,8); // buckle
- // chest gem / logo
- box(10,10,2,B.sh,0,32,8);
- // shoulders / arms
- u.aL=limb(9,22,9,L.bc,-18,40,0,g); u.aR=limb(9,22,9,L.bc,18,40,0,g);
- box(10,7,10,B.sh,0,-20,0,u.aL); box(10,7,10,B.sh,0,-20,0,u.aR);
- // default weapon stub on right hand
- box(5,5,14,'#555',0,-18,10,u.aR); box(4,4,5,B.sh,0,-18,20,u.aR);
- // head
+ // Rounded arms, shoulders and gloves
+ u.aL=limb(10,22,10,L.bc,-18,40,0,g); u.aR=limb(10,22,10,L.bc,18,40,0,g);
+ for(const [arm,x] of [[u.aL,-18],[u.aR,18]]){
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(6,14,12),mat(B.sh));
+  glove.position.set(0,-20,1); glove.castShadow=true; glove.receiveShadow=true; arm.add(glove);
+  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(1,14,12),mat(L.bc));
+  shoulder.scale.set(6.5,7,6.5); shoulder.position.set(x,0,0); g.add(shoulder);
+ }
+ // Distinct head and character-specific accessories
  const hd=makeBrawlerHead(u,L); u.headMesh=hd; g.add(hd);
- // unique style
- addBrawlerStyle(g,u.b,L,B); polish(g,u,B);
+ addBrawlerStyle(g,u.b,L,B);
  // team ring
  const rg=new THREE.Mesh(new THREE.RingGeometry(18,23,24),mb(u.hum?'#ffffff':u.team?'#ff4a4a':'#4a8aff'));
  rg.rotation.x=-Math.PI/2; rg.position.y=1; g.add(rg);
@@ -993,23 +1004,8 @@ function mkUnit(u){
  const fg=new THREE.PlaneGeometry(40,4); fg.translate(20,0,0);
  const f=new THREE.Mesh(fg,mb(u.team?'#ff5252':'#4be05a')); f.position.set(-20,0,.5); br.add(bgm,f); u.bar=br; u.fg=f; S.add(br);
 }
-function polish(g,u,B){
- const id=u.b, rc=RARITY[B.rarity].c, bw=idIsTank(id)?30:26;
- const gl=(w,h,d,c,x,y,z,pr)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mb(c)); m.position.set(x,y,z); (pr||g).add(m); return m};
- const olm=mc.ol||(mc.ol=new THREE.MeshBasicMaterial({color:'#0b0816',side:THREE.BackSide}));
- for(const [w,h,d,y] of [[25.5,25.5,25.5,54],[bw+3,bw+3,18,28]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),olm); m.position.y=y; g.add(m)}
- for(const q of[-1,1]) gl(10.5,3,10.5,rc,q*18,42,0);
- gl(9,9,3,rc,0,34,-8.5); gl(3,3,1,'#fff',2,34,9.2); gl(bw-2,2,16.5,B.sh,0,21,0);
- const ring=new THREE.Mesh(new THREE.RingGeometry(24,27,28),new THREE.MeshBasicMaterial({color:B.sh,transparent:true,opacity:.85,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=.7; g.add(ring);
- const R2=u.aR;
- if(B.t==='lob'){const m=new THREE.Mesh(new THREE.SphereGeometry(7,12,10),new THREE.MeshStandardMaterial({color:'#25252c',roughness:.4})); m.position.set(0,-24,14); R2.add(m); gl(3,5,3,'#ff9a30',0,-16,14,R2)}
- else if(B.t==='rocket'){box(8,8,24,'#3a3a44',0,-20,16,R2); gl(9,9,3,'#ff6a00',0,-20,29,R2)}
- else if(B.t==='dash'){gl(3,4,26,'#e6e6f2',0,-20,20,R2); gl(1.5,2,26,B.sh,0,-17.5,20,R2)}
- else if(B.p>1){box(6,6,22,'#2a2a30',0,-20,18,R2); gl(7,7,3,B.sh,0,-20,30,R2)}
- else if(idIsTank(id)){for(const q of[-1,1]){const a=q<0?u.aL:R2; box(13,13,13,'#c89060',0,-26,0,a); gl(14,4,14,B.sh,0,-22,0,a)}}
- if(B.heal){gl(3,10,1,'#7dff9a',0,28,8.6); gl(10,3,1,'#7dff9a',0,28,8.6)}
- if(B.rarity==='legendary'||B.rarity==='mythic'||B.rarity==='epic'||B.rarity==='wooden'){const h=new THREE.Mesh(new THREE.TorusGeometry(10,1.6,6,18),mb(rc)); h.rotation.x=Math.PI/2; h.position.y=88; g.add(h)}
-}
+function polish(g,u,B){ /* Legacy block outlines removed: custom geometry is the visible model. */ }
+
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
 const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,phase:Object.keys(BR).indexOf(b)*.47,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,inv:0,invis:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};

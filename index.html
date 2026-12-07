@@ -396,7 +396,7 @@ const rtdb = firebase.database();
 
 <script>
 /* ========== SAVE & CONSTANTS ========== */
-let W,H; const WW=1600, WH=1000, T=40, TOUCH='ontouchstart' in window;
+let W,H,WW=1600,WH=1000; const T=40, TOUCH='ontouchstart' in window;
 function makePlayerId(){
  const bytes=new Uint8Array(12);
  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
@@ -409,7 +409,7 @@ const makeShortCode=(n=6)=>{const a='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';const b=n
 if(!save.publicId){save.publicId=makeShortCode(6);try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}}
 if(save.roomCode&&!/^MT[A-Z0-9]{4}$/.test(save.roomCode))save.roomCode=null;
 if(!save.lang)save.lang='ru';
-if(save.mode==='solo')save.mode='gem';
+// Preserve Solo Showdown selection.
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
 const RARITY={wooden:{n:'Деревянный',c:'#b9824b'},rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
@@ -634,7 +634,7 @@ function faceMat(id){
 }
 
 /* ========== GAME STATE ========== */
-let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0];
+let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0], crates=[], powerCubes=[], gasEdge=0, gasClock=0;
 let keys={}, mouse={x:0,y:0}, joy=null, lt=0, lh=null, LH=[WW/2,WH/2+190];
 let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0, ballOvertime=false, ballCoverMeshes=[], ballBushCover=[];
 let pend=null, A1=null, A2=null, mAim=null;
@@ -648,12 +648,13 @@ const MODES={
  chase:{n:'Клубный погонь',d:'победи и получи МЕГАБОКС!'},
  arena:{n:'Арена',d:'3×3 на выживание'},
  among:{n:'Among Us',d:'космический отсек — саботаж или выживание'},
-  duo:{n:'Дуо ШД',d:'5 команд по 2 бойца · побеждает последняя команда'}
+  solo:{n:'Соло ШД',d:'10 бойцов · каждый сам за себя · без возрождений'},
+ duo:{n:'Дуо ШД',d:'5 команд по 2 бойца · возрождение напарника через 15 секунд'}
 };
 const MI={
  gem:['💎','Кристальная шахта'], ko:['⚔️','Каменный круг'], ball:['⚽','Воксельный стадион'],
- rush:['🎲','Хаотичный остров'], chase:['🎁','Клубный полигон'], arena:['⚔️','Колизей'], among:['🚀','Космический отсек'],
- duo:['👥','Остров выживания']
+ rush:['🎲','Хаотичный остров'], chase:['🎁','Клубный полигон'], arena:['⚔️','Колизей'], among:['🚀','Космический отсек'], solo:['☠️','Большой остров 60×60'],
+ duo:['👥','Остров выживания 60×60']
 };
 
 function setMB(){
@@ -680,13 +681,17 @@ function ballKick(u,superKick){
 }
 
 /* ========== MAP ========== */
+function configureModeMap(k){WW=(k==='solo'||k==='duo')?2400:1600;WH=(k==='solo'||k==='duo')?2400:1000;LH=[WW/2,WH/2+190]}
 function map(){
- if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[]; ballBushCover=[];
+ if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[]; ballBushCover=[];crates=[];powerCubes=[];
  const coverBox=(...args)=>{const m=box(...args);if(mode==='ball')ballCoverMeshes.push(m);return m};
  const ok=(x,y,w)=>Math.hypot(x+w/2-WW/2,y+w/2-WH/2)>150 && Math.hypot(x+w/2-LH[0],y+w/2-LH[1])>110 && !(x<260&&Math.abs(y-WH/2)<180) && !(x>WW/2-w-10&&x<WW/2+10);
  if(mode==='among'){
   for(let i=0;i<12;i++){const x=200+i*95,y=250+(i%2)*300; obs.push({x,y,w:60,h:60,k:1})}
   for(let i=0;i<8;i++) bush.push({x:300+i*120,y:400,w:80,h:80});
+ } else if(mode==='solo'||mode==='duo'){
+  for(let i=0;i<105;i++){const x=Math.floor(R(3,57))*T,y=Math.floor(R(3,57))*T;if(Math.hypot(x-WW/2,y-WH/2)<170)continue;const k=Math.random()<.72?1:0;obs.push({x,y,w:T,h:T,k})}
+  for(let i=0;i<92;i++){const x=Math.floor(R(2,58))*T,y=Math.floor(R(2,58))*T;if(Math.hypot(x-WW/2,y-WH/2)<130)continue;bush.push({x,y,w:80,h:80})}
  } else {
   for(let i=0;i<22;i++){const x=Math.floor(R(2,19))*T,y=Math.floor(R(1,23))*T; if(!ok(x,y,T))continue; const k=Math.random()<.5?0:1; obs.push({x,y,w:T,h:T,k},{x:WW-T-x,y,w:T,h:T,k})}
   for(let i=0;i<12;i++){const x=Math.floor(R(3,18))*T,y=Math.floor(R(1,22))*T; if(!ok(x,y,80))continue; bush.push({x,y,w:80,h:80},{x:WW-80-x,y,w:80,h:80})}
@@ -884,8 +889,8 @@ function polish(g,u,B){
 }
 function idIsTank(id){return id==='primo'||id==='frank'||id==='buzz'||id==='log'||id==='stump'}
 function rmUnit(u){S.remove(u.g); if(u.bar)S.remove(u.bar)}
-const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,a:team?Math.PI:0}; mkUnit(u); return u};
-function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[];ballBushCover=[]; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
+const mk=(team,b,hum,i)=>{const B=BR[b],sx=team?WW-110:110,sy=WH/2+(i-1)*70; const u={team,b,hum,x:sx,y:sy,sx,sy,hp:B.hp,mh:B.hp,gems:0,powerCubes:0,amm:3,cd:0,sup:0,supOnDeath:0,shield:0,healDelay:0,dead:0,resp:0,gasClock:0,gasTicks:0,place:0,a:team?Math.PI:0}; mkUnit(u); return u};
+function clear(){if(ball){S.remove(ball.m);ball=null} ballOvertime=false;ballCoverMeshes=[];ballBushCover=[];for(const c of crates)for(const m of c.meshes||[])S.remove(m);for(const p of powerCubes)S.remove(p.m);crates=[];powerCubes=[];gasEdge=0;gasClock=0; for(const b of bombs)S.remove(b.m); bombs=[]; for(const u of U)rmUnit(u); for(const b of bul)S.remove(b.m); for(const g of gems)S.remove(g.m); for(const p of parts)S.remove(p.m); U=[];bul=[];gems=[];parts=[]}
 function setLH(){
  if(lh)S.remove(lh);
  const u={b:save.br,team:0,hum:1}; mkUnit(u); S.remove(u.bar); lh=u.g;
@@ -902,7 +907,7 @@ function addGem(x,y,vx,vy,l){const m=new THREE.Mesh(GG,GM); m.scale.y=1.4; S.add
 
 /* ========== START / FINISH / LOBBY ========== */
 function start(){
- clear(); mode=save.mode; map(); LBG.visible=false; BGI.visible=false;
+ clear(); mode=save.mode;configureModeMap(mode); map(); LBG.visible=false; BGI.visible=false;
  const ks=Object.keys(BR), rb=()=>ks[Math.random()*ks.length|0];
  if(lh){S.remove(lh); lh=null}
  me=mk(0,save.br,1,0); U=[me];
@@ -935,7 +940,7 @@ function finish(w,fromOnline=false){
  end.classList.remove('off');
 }
 function lobby(){
- st='lobby'; mode=save.mode; clear(); me=null; map(); MG.visible=false; LBG.visible=true; BGI.visible=true;
+ st='lobby'; mode=save.mode; clear();configureModeMap(mode);me=null; map(); MG.visible=false; LBG.visible=true; BGI.visible=true;
  setLH(); setMB(); updFr(); end.classList.add('off'); lob.classList.remove('off');
  tr.textContent=tr2.textContent=save.tr; co.textContent=save.co;
 }
@@ -1219,11 +1224,11 @@ function openMassPass(tab){
 }
 
 /* --- РЕЖИМЫ --- */
-const mTime=k=>k=='duo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
-const modeName=k=>save.lang==='uk'?({gem:'Захоплення кристалів',ko:'Нокаут',ball:'Броулбол',rush:'Rush',chase:'Клубне полювання',arena:'Арена',among:'Among Us',duo:'Дуо ШД'}[k]||MODES[k].n):MODES[k].n;
+const mTime=k=>k=='duo'||k=='solo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
+const modeName=k=>save.lang==='uk'?({gem:'Захоплення кристалів',ko:'Нокаут',ball:'Броулбол',rush:'Rush',chase:'Клубне полювання',arena:'Арена',among:'Among Us',solo:'Соло ШД',duo:'Дуо ШД'}[k]||MODES[k].n):MODES[k].n;
 function modes(){
  const title=save.lang==='uk'?'Режими':'Режимы',playLabel=save.lang==='uk'?'ГРАТИ':'ИГРАТЬ';
- modal(title,'<div class="gr">'+Object.keys(MODES).map(k=>`<div class="cd${save.mode==k?' sel':''}" onclick="setMode('${k}')"><i style="font-size:34px;font-style:normal">${MI[k][0]}</i><b>${modeName(k)}</b><small>${save.lang==='uk'?({gem:'Збери 10 кристалів і втримай їх 15 с',ko:'Без відродження · до 2 перемог',ball:'Забий 3 голи',duo:'5 команд по 2 гравці'}[k]||MODES[k].d):MODES[k].d}</small><span style="font-size:13px;color:#bbb">${k==='duo'?(save.lang==='uk'?'5 команд по 2 гравці':'5 дуо-команд'):'3×3'} · ⏱ ${mTime(k)}<br>🗺 ${MI[k][1]}</span>${save.mode==k?'<span class="ok">✓ '+(save.lang==='uk'?'Обрано':'Выбран')+'</span>':''}</div>`).join('')+'</div><button onclick="setMode(save.mode,1)">▶ '+playLabel+'</button>');
+ modal(title,'<div class="gr">'+Object.keys(MODES).map(k=>`<div class="cd${save.mode==k?' sel':''}" onclick="setMode('${k}')"><i style="font-size:34px;font-style:normal">${MI[k][0]}</i><b>${modeName(k)}</b><small>${save.lang==='uk'?({gem:'Збери 10 кристалів і втримай їх 15 с',ko:'Без відродження · до 2 перемог',ball:'Забий 3 голи',duo:'5 команд по 2 гравці'}[k]||MODES[k].d):MODES[k].d}</small><span style="font-size:13px;color:#bbb">${k==='duo'?'5 команд · 10 игроков':k==='solo'?'10 игроков · каждый сам за себя':'3×3'} · ⏱ ${mTime(k)}<br>🗺 ${MI[k][1]}</span>${save.mode==k?'<span class="ok">✓ '+(save.lang==='uk'?'Обрано':'Выбран')+'</span>':''}</div>`).join('')+'</div><button onclick="setMode(save.mode,1)">▶ '+playLabel+'</button>');
 }
 function setMode(k,go){save.mode=mode=k; sv(); setMB(); if(go){md.classList.add('off'); start()}else modes()}
 

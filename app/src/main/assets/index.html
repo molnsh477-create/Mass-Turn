@@ -1257,11 +1257,11 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
   <div class="it"><div>🎁 Твои боксы: ${save.bx}<small>Из Mass Pass и наград</small></div><button onclick="openBx()" ${save.bx?'':'disabled'}>Открыть</button></div>`;
  } else {
   s+='<div class="nw"><b>💎 Гем-магазин</b><small>Покупай монеты и мегаящики за гемы. Уровень Mass Pass также можно пропустить за 30 гемов.</small></div>'+
-  `<div class="it"><div>🪙 500 монет<small>Обмен валюты</small></div><button onclick="gemShopBuy('coins',20)" ${(save.gems||0)<20?'disabled':''}>💎 20</button></div>
-  <div class="it"><div>🪙 2 500 монет<small>Большой набор монет</small></div><button onclick="gemShopBuy('coins',100)" ${(save.gems||0)<100?'disabled':''}>💎 100</button></div>
-  <div class="it"><div>📦 Мегабокс ×1<small>Добавится в твои боксы</small></div><button onclick="gemShopBuy('boxes',8,1)" ${(save.gems||0)<50?'disabled':''}>💎 8</button></div>
-  <div class="it"><div>📦 Мегабоксы ×3<small>Набор со скидкой</small></div><button onclick="gemShopBuy('boxes',22,3)" ${(save.gems||0)<90?'disabled':''}>💎 22</button></div>
-  <div class="it"><div>📦 Мегабоксы ×8<small>Большой набор</small></div><button onclick="gemShopBuy('boxes',55,8)" ${(save.gems||0)<200?'disabled':''}>💎 55</button></div>`;
+  `<div class="it"><div>🪙 500 монет<small>Обмен валюты</small></div><button onclick="gemShopBuy('coins',20)" ${Number(save.gems??120)<20?'disabled':''}>💎 20</button></div>
+  <div class="it"><div>🪙 2 500 монет<small>Большой набор монет</small></div><button onclick="gemShopBuy('coins',100)" ${Number(save.gems??120)<100?'disabled':''}>💎 100</button></div>
+  <div class="it"><div>📦 Мегабокс ×1<small>Добавится в твои боксы</small></div><button onclick="gemShopBuy('boxes',8,1)" ${Number(save.gems??120)<8?'disabled':''}>💎 8</button></div>
+  <div class="it"><div>📦 Мегабоксы ×3<small>Набор со скидкой</small></div><button onclick="gemShopBuy('boxes',22,3)" ${Number(save.gems??120)<22?'disabled':''}>💎 22</button></div>
+  <div class="it"><div>📦 Мегабоксы ×8<small>Большой набор</small></div><button onclick="gemShopBuy('boxes',55,8)" ${Number(save.gems??120)<55?'disabled':''}>💎 55</button></div>`;
  }
  modal('🛒 Магазин',s);
 }

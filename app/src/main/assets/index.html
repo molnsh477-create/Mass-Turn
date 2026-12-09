@@ -482,6 +482,7 @@ if(!save.lang)save.lang='ru';
 const sv=()=>{try{localStorage.setItem('mass_turn_u',JSON.stringify(save))}catch(e){}};
 
 const RARITY={wooden:{n:'Деревянный',c:'#b9824b'},rare:{n:'Редкий',c:'#52b788'},super_rare:{n:'Сверхредкий',c:'#4aa8ff'},epic:{n:'Эпический',c:'#9a5aff'},mythic:{n:'Мифический',c:'#e53935'},legendary:{n:'Легендарный',c:'#ffc928'}};
+// Gem shop and duplicate compensation are synced with the Android asset.
 function brawlerDuplicateGems(rarity){return ({wooden:5,rare:15,super_rare:30,epic:50,mythic:100,legendary:1000000})[rarity]||0}
 function addDuplicateGems(rarity){const amount=brawlerDuplicateGems(rarity);save.gems=Math.max(0,Number(save.gems??120)||0)+amount;const ge=document.getElementById('gemCount');if(ge)ge.textContent=save.gems;return amount}
 

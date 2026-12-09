@@ -2030,7 +2030,7 @@ async function startRoomMatch(){
 function startOnlineMatch(data,spectator=false){
  if(st!=='lobby'||!data||!data.members)return;
  detachRoomListener();
- const members=Object.values(data.members).filter(p=>p&&typeof p==='object'&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+ const members=Object.entries(data.members).map(([key,p])=>p&&typeof p==='object'?{...p,id:p.id||key}:null).filter(p=>p&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  if(members.length<2)return;
  stopOnlineSync();clear();mode='rush';save.mode=mode;
  // Все участники строят одну и ту же арену по коду комнаты.
@@ -2044,15 +2044,22 @@ function startOnlineMatch(data,spectator=false){
  LBG.visible=false;BGI.visible=false;
  me=null;U=[];
  const hostId=data.host||members[0].id;
- // Все реальные участники комнаты играют вместе за синюю команду.
+ // Реальные участники всегда получают собственного управляемого бойца.
  members.forEach((p,i)=>{
   const id=p.id,b=BR[p.b]?p.b:'shelly';
-  const u=mk(0,b,id===save.playerId,i);
-  u.id=id;u.remote=spectator||id!==save.playerId;u.name=p.name||'Player';u.publicId=p.publicId||'';
-  if(!spectator&&id===save.playerId)me=u;
+  const isMine=id===save.playerId;
+  const u=mk(0,b,isMine,i);
+  u.id=id;u.remote=spectator||!isMine;u.name=p.name||'Player';u.publicId=p.publicId||'';
+  if(!spectator&&isMine)me=u;
   U.push(u);
  });
- // Полноценный матч 3v3: недостающие места соперников заполняют боты.
+ // Если в комнате только двое, третье место синей команды занимает союзный бот.
+ if(members.length<3){
+  const ally=mk(0,'shelly',0,members.length);
+  ally.id='room-ally-bot';ally.name='Союзник';ally.remote=spectator||save.playerId!==hostId;
+  U.push(ally);
+ }
+ // Красную команду до полного состава 3 на 3 заполняют три бота.
  const enemyRoster=['colt','poco','primo'];
  enemyRoster.forEach((b,i)=>{
   const bot=mk(1,b,0,i);bot.id='room-bot-'+i;bot.name='Бот '+(i+1);bot.remote=spectator||save.playerId!==hostId;U.push(bot);

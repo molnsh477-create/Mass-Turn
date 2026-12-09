@@ -34,3 +34,5 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
 # Rebuild APK for the latest Mass Turn source.
+
+# Trigger APK build for the latest Mass Turn version.

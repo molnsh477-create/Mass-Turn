@@ -1251,7 +1251,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
   s+='<div class="tabs" style="flex-wrap:wrap">'+[['all','Все'],...Object.keys(RARITY).map(k=>[k,RARITY[k].n])].map(([k,l])=>`<button class="${k==shF?'on':''}" style="font-size:13px;padding:3px 8px" onclick="shop('b','${k}')">${l}</button>`).join('')+'</div><div class="gr">';
   s+=Object.keys(BR).filter(k=>shF=='all'||BR[k].rarity==shF).sort((a,b)=>BR[a].pr-BR[b].pr).map(k=>{const b=BR[k],o=save.own.includes(k),r=RARITY[b.rarity];return `<div class="cd" style="border-color:${r.c}"><b>${b.n}</b><span style="color:${r.c};font-size:12px">${r.n}</span><small>${b.i}<br>❤ ${b.hp}</small>${o?'<span class="ok">Куплен ✓</span>':`<button onclick="buyBrawler('${k}')"${save.co<b.pr?' style="opacity:.5"':''}>🪙 ${b.pr}</button>`}</div>`}).join('')+'</div>';
  } else {
-  s+=`<div class="it"><div>📦 Мегабокс<small>70.5% монеты · 12% деревянный · 8% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 0.5% легендарный</small></div><button onclick="megaBoxShop()"${save.co<150?' style="opacity:.5"':''}>🪙 150</button></div>
+  s+=`<div class="it"><div>📦 Мегабокс<small>71.4% монеты · 0.1% джекпот 1 000 000 · 12% деревянный · 7% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 0.5% легендарный</small></div><button onclick="megaBoxShop()"${save.co<150?' style="opacity:.5"':''}>🪙 150</button></div>
   <div class="it"><div>🎁 Твои боксы: ${save.bx}<small>Из Mass Pass и наград</small></div><button onclick="openBx()"${save.bx?'':' style="opacity:.5"'}>Открыть</button></div>`;
  }
  modal('🛒 Магазин',s);
@@ -1468,7 +1468,7 @@ function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</di
 
 function openMegaBoxReward(returnToShop=false){
  window.boxReturnToShop=!!returnToShop;
- const dropRates=[['Монеты','70.5%','#ffc928'],['Деревянный','12%',RARITY.wooden.c],['Редкий','8%',RARITY.rare.c],['Сверхредкий','5%',RARITY.super_rare.c],['Эпический','2.5%',RARITY.epic.c],['Мифический','1.5%',RARITY.mythic.c],['Легендарный','0.5%',RARITY.legendary.c]];
+ const dropRates=[['Монеты','71.4%','#ffc928'],['ДЖЕКПОТ: 1 000 000 монет','0.1%','#ffe66d'],['Деревянный','12%',RARITY.wooden.c],['Редкий','7%',RARITY.rare.c],['Сверхредкий','5%',RARITY.super_rare.c],['Эпический','2.5%',RARITY.epic.c],['Мифический','1.5%',RARITY.mythic.c],['Легендарный','0.5%',RARITY.legendary.c]];
  const dropList=dropRates.map(([name,chance,color])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 9px;margin:3px 0;background:#17142b;border:1px solid ${color};border-radius:8px;color:${color};font-weight:bold;font-size:14px"><span>${name}</span><span>${chance}</span></div>`).join('');
  md.innerHTML=`<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:18px">
   <h3 style="color:#ffc928;font-size:32px;text-shadow:0 3px 0 #2a1560">🎁 МЕГАБОКС!</h3>
@@ -1494,11 +1494,13 @@ function toggleMegaBoxOdds(){
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
  const rRoll=Math.random()*100; let rewardText='', totalCoins=0, wonKey=null;
- // 70.5% монеты, 12% деревянный, 8% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 0.5% легендарный
- let target=null;
- if(rRoll < 70.5){
-  // монеты
- } else if(rRoll < 82.5){
+ // 71.4% монеты, 0.1% джекпот на 1 000 000 монет, 12% деревянный, 7% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 0.5% легендарный
+ let target=null, jackpot=false;
+ if(rRoll < 0.1){
+  jackpot=true;
+ } else if(rRoll < 71.5){
+  // обычные монеты
+ } else if(rRoll < 83.5){
   target='wooden';
  } else if(rRoll < 90.5){
   target='rare';
@@ -1512,7 +1514,11 @@ function triggerBoxOpening(){
   target='legendary';
  }
 
- if(!target){
+ if(jackpot){
+  totalCoins=1000000;
+  save.co+=totalCoins;mpTrackCoins(totalCoins);
+  rewardText=`<div style="animation:legendaryBurst 1.1s ease-out,glowPulse 1.2s infinite;background:radial-gradient(circle,#fff3a0,#8b6500 55%,#211600);border:5px solid #fff0a6;border-radius:20px;padding:22px 12px;margin-bottom:10px;box-shadow:0 0 45px #ffc928"><div style="font-size:52px">💰👑💰</div><div style="font-size:28px;font-weight:1000;color:#fff;text-shadow:0 0 14px #ffb800">ДЖЕКПОТ!!!</div><div style="font-size:34px;font-weight:1000;color:#fff4b0">+1 000 000</div><div style="font-size:17px;color:#fff">МОНЕТ</div></div>`;
+ } else if(!target){
   totalCoins=Math.floor(R(15,45));
   save.co+=totalCoins;mpTrackCoins(totalCoins);
   rewardText=`<div style="font-size:20px;color:#ffc928;margin-bottom:8px">🪙 Монеты: +${totalCoins}</div>`;
@@ -1628,6 +1634,42 @@ const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.invis>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
 function killUnit(v,s){if(!v||v.dead)return;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
+// Уникальные типы анимаций атак из fighters-attacks.html — 28 бойцов.
+const BRAWLER_ATTACK_POSES={
+ shelly:'shotgun',colt:'dual',poco:'strum',primo:'punch',dyna:'throw',leon:'blades',mort:'slash',crow:'dagger',brock:'rocket',frank:'hammer',spike:'throw',edgar:'slash',fang:'kick',buzz:'punch',squeak:'throw',riko:'beam',vela:'pulse',mellow:'staff',orbit:'pulse',glitch:'throw',log:'smash',splinter:'fan',resin:'throw',stump:'smash',acorn:'dual',root:'slash',leaf:'staff',branch:'rocket'
+};
+function startBrawlerAttack(u,sup){
+ if(!u)return;
+ u.attackAnim={pose:sup&&u.b==='buzz'?'spin':(BRAWLER_ATTACK_POSES[u.b]||'punch'),start:performance.now(),duration:sup?.82:.52,sup:!!sup};
+}
+function applyBrawlerAttackPose(u,tt){
+ const a=u.attackAnim;if(!a)return;
+ const k=Math.max(0,Math.min(1,(tt-a.start/1000)/a.duration));
+ if(k>=1){u.attackAnim=null;return}
+ const pulse=Math.sin(k*Math.PI),wind=Math.max(0,1-k/.34),finish=Math.max(0,(k-.34)/.66);
+ const L=u.aL,R=u.aR,B=u.bodyMesh,H=u.headMesh,LL=u.lL,LR=u.lR;
+ if(!L||!R)return;
+ switch(a.pose){
+  case 'shotgun':R.rotation.x-=1.45*pulse;L.rotation.x-=1.2*pulse;B&&(B.position.z-=.12*pulse);break;
+  case 'dual':R.rotation.x-=1.45*pulse+Math.sin(k*26)*.1;L.rotation.x-=1.45*pulse-Math.sin(k*26)*.1;B&&(B.rotation.y+=Math.sin(k*26)*.12);break;
+  case 'strum':R.rotation.x-=1.05*pulse;L.rotation.x-=.9*pulse+Math.sin(k*30)*.35;H&&(H.rotation.z+=Math.sin(k*14)*.12);break;
+  case 'punch':R.rotation.x+=.9*wind-1.7*finish;L.rotation.x+=.35*pulse;B&&(B.rotation.y+=.5*wind-.6*finish);break;
+  case 'throw':R.rotation.x+=-2.8*wind+1.35*finish;B&&(B.rotation.x+=-.25*wind+.3*finish);break;
+  case 'blades':L.rotation.x-=1.25*pulse+Math.sin(k*20)*.45;R.rotation.x-=1.25*pulse-Math.sin(k*20)*.45;B&&(B.rotation.y+=Math.sin(k*20)*.28);break;
+  case 'slash':R.rotation.x-=1.7*pulse;R.rotation.z+=-1.1+2.2*k;B&&(B.rotation.y+=-.55+1.1*k);break;
+  case 'dagger':R.rotation.x+=-2.1*wind+1.0*finish;B&&(B.rotation.x+=.18*pulse);break;
+  case 'rocket':R.rotation.x-=1.4*pulse;L.rotation.x-=1.15*pulse;B&&(B.rotation.x-=.2*pulse);break;
+  case 'hammer':case 'smash':R.rotation.x+=-2.7*wind+1.5*finish;L.rotation.x+=-2.3*wind+1.3*finish;B&&(B.rotation.x+=-.3*wind+.55*Math.sin(finish*Math.PI));break;
+  case 'kick':if(LR)LR.rotation.x+=.5*wind-2*finish;R.rotation.x+=.65*pulse;L.rotation.x-=.65*pulse;B&&(B.rotation.x-=.22*pulse);break;
+  case 'beam':R.rotation.x-=1.45*pulse;L.rotation.x-=1.45*pulse;B&&(B.rotation.x-=.12*pulse);break;
+  case 'pulse':R.rotation.x-=1.55*pulse;L.rotation.x-=1.55*pulse;R.rotation.z-=.45*pulse;L.rotation.z+=.45*pulse;break;
+  case 'staff':R.rotation.x-=2.1*pulse;B&&(B.rotation.x-=.1*pulse);H&&(H.rotation.x-=.1*pulse);break;
+  case 'fan':L.rotation.x-=1.1*pulse;R.rotation.x-=1.1*pulse;L.rotation.z+=.8*pulse;R.rotation.z-=.8*pulse;B&&(B.rotation.y+=Math.sin(k*12)*.16);break;
+  case 'spin':B&&(B.rotation.y+=k*Math.PI*6);R.rotation.x-=1.3*pulse;L.rotation.x-=1.3*pulse;break;
+ }
+ if(a.sup&&B)B.scale.setScalar(1+.045*pulse);
+}
+
 function hit(v,d,s){if(!v||v.dead)return;const inv=Number(v.inv);if(Number.isFinite(inv)&&inv>0)return;if(!Number.isFinite(inv)||inv<0)v.inv=0;d=Number(d);d=Number.isFinite(d)?Math.max(0,d):0;if(!Number.isFinite(v.hp))v.hp=0;if(!Number.isFinite(v.shield)||v.shield<0)v.shield=0;if(v.shield>0&&d>0){const blocked=Math.min(v.shield,d);v.shield-=blocked;d-=blocked;if(d<=0){burst(v.x,v.y,'#9be8ff',3);return}}v.healDelay=3;v.hp=Math.max(0,v.hp-d);if(s&&s.sup!==undefined)s.sup=Math.min(100,s.sup+d*.5);burst(v.x,v.y,'#fff',3);if(v.hp<=0)killUnit(v,s)}
 function aoe(x,y,r,d,src,o){for(const v of U)if(!v.dead&&v.team!=src.team&&Math.hypot(v.x-x,v.y-y)<r){hit(v,d,src); if(o.pois){v.pois=4;v.ps=src} if(o.stun)v.stun=o.stun} burst(x,y,o.pois?'#8cff6a':'#ffb02e',10)}
 function tickInvulnerability(u,dt){const left=Number(u.inv),step=Number(dt);u.inv=Number.isFinite(left)&&left>0?Math.max(0,Math.min(3,left)-(Number.isFinite(step)&&step>0?step:0)):0}
@@ -1635,6 +1677,7 @@ const BOMBG=new THREE.SphereGeometry(9,10,8);
 function bomb(sx,sy,tx,ty,h0,T,d,rad,src,o,dl){const m=new THREE.Mesh(BOMBG,mat('#222')); m.castShadow=true; S.add(m); bombs.push({sx,sy,tx,ty,h0,t:-(dl||0),T,d,rad,src,o,m})}
 function fire(u,a,sup,td){
  const b=BR[u.b], s=sup?b.su:b, t=s.t, rg=b.rg, c=Math.cos(a), sn=Math.sin(a);
+ startBrawlerAttack(u,sup);
  if(s.aoe){aoe(u.x,u.y,s.aoe,s.d*(1+(u.powerCubes||0)*.1),u,s); return}
  if(s.heal&&Number.isFinite(s.hv)){for(const v of U)if(!v.dead&&v.team==u.team&&D(u,v)<s.heal)v.hp=Math.min(v.mh,v.hp+s.hv); burst(u.x,u.y,'#7dff9a',16); return}
  if(s.inv){u.invis=s.inv; burst(u.x,u.y,'#5be08a',14); return}
@@ -1844,7 +1887,7 @@ function render(){
   u.g.position.set(u.x,Math.sin(tt*2.2+(u.phase||0))*1.25,u.y); u.g.rotation.y=Math.PI/2-u.a;
   u.bar.position.set(u.x,88,u.y); u.bar.quaternion.copy(CM.quaternion); u.fg.scale.x=Math.max(.001,u.hp/u.mh);
   const mvd=Math.hypot(u.x-(u.px==null?u.x:u.px),u.y-(u.py==null?u.y:u.py)); u.px=u.x; u.py=u.y; u.ph=(u.ph||0)+mvd*.14;
-  const moving=Math.min(1,mvd/2.5), sw=Math.sin(u.ph)*.9*moving; u.lL.rotation.x=sw; u.lR.rotation.x=-sw; u.aL.rotation.x=-sw*.8+Math.sin(tt*2+(u.phase||0))*.035*(1-moving); u.aR.rotation.x=u.cd>.05?-1.25:sw*.8+Math.sin(tt*2.3+(u.phase||0))*.04*(1-moving); if(u.headMesh){u.headMesh.rotation.z=Math.sin(tt*1.7+(u.phase||0))*.025;u.headMesh.rotation.x=u.cd>.05?-.08:Math.sin(tt*1.3+(u.phase||0))*.012;}
+  const moving=Math.min(1,mvd/2.5), sw=Math.sin(u.ph)*.9*moving; u.lL.rotation.x=sw; u.lR.rotation.x=-sw; u.aL.rotation.x=-sw*.8+Math.sin(tt*2+(u.phase||0))*.035*(1-moving); u.aR.rotation.x=u.cd>.05?-1.25:sw*.8+Math.sin(tt*2.3+(u.phase||0))*.04*(1-moving); if(u.bodyMesh){u.bodyMesh.rotation.set(0,0,0);u.bodyMesh.scale.setScalar(1)} if(u.headMesh){u.headMesh.rotation.z=Math.sin(tt*1.7+(u.phase||0))*.025;u.headMesh.rotation.x=u.cd>.05?-.08:Math.sin(tt*1.3+(u.phase||0))*.012;} applyBrawlerAttackPose(u,performance.now()/1000);
  }
  for(const g of gems){g.m.position.set(g.x,24+Math.sin(tt*4+g.x)*3,g.y); g.m.rotation.y=tt*2}
  if(ball){ball.m.position.set(ball.x,ball.carrier?39:14,ball.y);ball.m.rotation.y+=.04}

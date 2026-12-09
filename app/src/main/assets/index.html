@@ -2029,7 +2029,13 @@ async function startRoomMatch(){
  finally{roomStartPending=false}
 }
 function startOnlineMatch(data,spectator=false){
- if(st!=='lobby'||!data||!data.members)return;
+ if(!data||!data.members)return;
+ const matchCode=data.code||save.roomCode;
+ if(!matchCode)return;
+ // Повторное событие Firebase не должно перезапускать уже начатый матч.
+ if(st==='play'&&onlineMatchCode===matchCode)return;
+ // Участник может получить событие уже после смены экрана — запуск не должен
+ // зависеть от того, равно ли внутреннее состояние строго "lobby".
  detachRoomListener();
  const members=Object.entries(data.members).map(([key,p])=>p&&typeof p==='object'?{...p,id:p.id||key}:null).filter(p=>p&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
  if(members.length<2)return;
@@ -2037,7 +2043,7 @@ function startOnlineMatch(data,spectator=false){
  // Все участники строят одну и ту же арену по коду комнаты.
  mode=roomTeamMode(data.mode||'gem');save.mode=mode;ballOvertime=false;
  const savedRandom=Math.random;let mapSeed=0;
- for(const ch of String(data.code||'MASS-TURN'))mapSeed=(mapSeed*31+ch.charCodeAt(0))>>>0;
+ for(const ch of String(matchCode||'MASS-TURN'))mapSeed=(mapSeed*31+ch.charCodeAt(0))>>>0;
  if(!mapSeed)mapSeed=1;
  Math.random=()=>{mapSeed=(mapSeed*1664525+1013904223)>>>0;return mapSeed/4294967296};
  try{map()}finally{Math.random=savedRandom}
@@ -2070,8 +2076,8 @@ function startOnlineMatch(data,spectator=false){
  watchingMatch=!!spectator;onlineHostId=hostId;
  tm=mode==='ball'?150:90;mt=0;cdn=[-1,-1];G=[0,0];rw=[0,0];
  st='play';lob.classList.add('off');md.classList.add('off');end.classList.add('off');
- onlineMatchCode=data.code;
- const root=rtdb.ref('rooms/'+data.code);
+ onlineMatchCode=matchCode;
+ const root=rtdb.ref('rooms/'+matchCode);
  onlineStateRef=root.child('state');
  onlineStateRef.on('value',snap=>{
   const states=snap.val()||{};

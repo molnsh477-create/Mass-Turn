@@ -1640,7 +1640,8 @@ const BRAWLER_ATTACK_POSES={
 };
 function startBrawlerAttack(u,sup){
  if(!u)return;
- u.attackAnim={pose:sup&&u.b==='buzz'?'spin':(BRAWLER_ATTACK_POSES[u.b]||'punch'),start:performance.now(),duration:sup?.82:.52,sup:!!sup};
+ u.attackAnim={pose:sup&&u.b==='buzz'?'spin':(BRAWLER_ATTACK_POSES[u.b]||'punch'),start:performance.now(),duration:sup ? 0.82 : 0.52,sup:!!sup};
+ burst(u.x+Math.cos(u.a||0)*18,u.y+Math.sin(u.a||0)*18,BR[u.b]?.sh||'#ffd84a',sup?10:5);
 }
 function applyBrawlerAttackPose(u,tt){
  const a=u.attackAnim;if(!a)return;
@@ -1689,7 +1690,7 @@ function fire(u,a,sup,td){
  const n=s.p||1, rk=t==='rocket', spd=rk?460:560;
  for(let i=0;i<n;i++){const an=a+(n>1?(i/(n-1)-.5)*s.sa:0);
   const o={x:u.x,y:u.y,vx:Math.cos(an)*spd,vy:Math.sin(an)*spd,l:rg/spd,d:s.d*(1+(u.powerCubes||0)*.1),t:u.team,o:u,h:b.heal,k:s.k,pois:b.pois&&!sup,ex:rk?s.rad:0,pierce:s.pierce||b.pierce||0,hitIds:[]};
-  o.m=new THREE.Mesh(BG,mb(b.heal?'#7dff9a':rk?'#ff7a3c':b.pois?'#6aff9a':'#ffd84a')); if(rk)o.m.scale.setScalar(2); S.add(o.m); bul.push(o)}
+  o.m=new THREE.Mesh(BG,mb(b.heal?'#7dff9a':rk?'#ff7a3c':b.pois?'#6aff9a':b.sh)); if(rk)o.m.scale.setScalar(2); S.add(o.m); bul.push(o)}
 }
 const shoot=(u,a,td)=>{
  u.a=a;

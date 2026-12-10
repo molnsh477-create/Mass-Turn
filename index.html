@@ -2034,11 +2034,16 @@ function startOnlineMatch(data,spectator=false){
  if(!matchCode)return;
  // Повторное событие Firebase не должно перезапускать уже начатый матч.
  if(st==='play'&&onlineMatchCode===matchCode)return;
- // Участник может получить событие уже после смены экрана — запуск не должен
- // зависеть от того, равно ли внутреннее состояние строго "lobby".
- detachRoomListener();
  const members=Object.entries(data.members).map(([key,p])=>p&&typeof p==='object'?{...p,id:p.id||key}:null).filter(p=>p&&p.id).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+ // Не отключаем слушатель комнаты, пока Firebase не прислал полный состав
+ // и запись текущего игрока. Следующее value-событие сможет повторить запуск.
  if(members.length<2)return;
+ if(!spectator&&!members.some(p=>p.id===save.playerId)){
+  console.warn('Ожидаем запись текущего игрока в комнате перед запуском матча');
+  return;
+ }
+ // Только после проверки данных отключаем слушатель комнаты.
+ detachRoomListener();
  stopOnlineSync();clear();mode='rush';save.mode=mode;
  // Все участники строят одну и ту же арену по коду комнаты.
  mode=roomTeamMode(data.mode||'gem');save.mode=mode;ballOvertime=false;

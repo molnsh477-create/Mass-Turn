@@ -818,7 +818,7 @@ function faceMat(id){
 }
 
 /* ========== GAME STATE ========== */
-let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0], crates=[], powerCubes=[], gasEdge=0, gasClock=0;
+let st='lobby', U=[], bul=[], gems=[], obs=[], bush=[], parts=[], MG=null, me=null, tm=0, mt=0, cdn=[-1,-1], G=[0,0], crates=[], powerCubes=[], gasEdge=0, gasClock=0, paused=false, matchStartedAt=0;
 let keys={}, mouse={x:0,y:0}, joy=null, lt=0, lh=null, LH=[WW/2,WH/2+190];
 let mode='gem', rw=[0,0], ball=null, bombs=[], activePin=null, pinTracker=0, ballOvertime=false, ballCoverMeshes=[], ballBushCover=[];
 let pend=null, A1=null, A2=null, mAim=null;
@@ -870,15 +870,36 @@ function map(){
  if(MG) S.remove(MG); MG=new THREE.Group(); S.add(MG); obs=[]; bush=[]; ballCoverMeshes=[]; ballBushCover=[];crates=[];powerCubes=[];
  const coverBox=(...args)=>{const m=box(...args);if(mode==='ball')ballCoverMeshes.push(m);return m};
  const ok=(x,y,w)=>Math.hypot(x+w/2-WW/2,y+w/2-WH/2)>150 && Math.hypot(x+w/2-LH[0],y+w/2-LH[1])>110 && !(x<260&&Math.abs(y-WH/2)<180) && !(x>WW/2-w-10&&x<WW/2+10);
- if(mode==='among'){
-  for(let i=0;i<12;i++){const x=200+i*95,y=250+(i%2)*300; obs.push({x,y,w:60,h:60,k:1})}
-  for(let i=0;i<8;i++) bush.push({x:300+i*120,y:400,w:80,h:80});
- } else if(mode==='solo'||mode==='duo'){
+ if(mode==='solo'||mode==='duo'){
+  // Большие островные карты: плотные рощи по краям и свободный центр.
   for(let i=0;i<105;i++){const x=Math.floor(R(3,57))*T,y=Math.floor(R(3,57))*T;if(Math.hypot(x-WW/2,y-WH/2)<170)continue;const k=Math.random()<.72?1:0;obs.push({x,y,w:T,h:T,k})}
   for(let i=0;i<92;i++){const x=Math.floor(R(2,58))*T,y=Math.floor(R(2,58))*T;if(Math.hypot(x-WW/2,y-WH/2)<130)continue;bush.push({x,y,w:80,h:80})}
- } else {
-  for(let i=0;i<22;i++){const x=Math.floor(R(2,19))*T,y=Math.floor(R(1,23))*T; if(!ok(x,y,T))continue; const k=Math.random()<.5?0:1; obs.push({x,y,w:T,h:T,k},{x:WW-T-x,y,w:T,h:T,k})}
-  for(let i=0;i<12;i++){const x=Math.floor(R(3,18))*T,y=Math.floor(R(1,22))*T; if(!ok(x,y,80))continue; bush.push({x,y,w:80,h:80},{x:WW-80-x,y,w:80,h:80})}
+ }else{
+  // У каждого режима своя узнаваемая схема арены.
+  const layouts={
+   gem:[[0,0],[1,0],[0,1],[1,1],[2,0],[2,1]],
+   ko:[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]],
+   ball:[[0,0],[0,2],[1,1],[2,0],[2,2],[3,1]],
+   rush:[[0,0],[1,1],[2,0],[3,1],[4,0]],
+   chase:[[0,0],[0,2],[1,1],[2,0],[2,2],[3,1],[4,0]],
+   arena:[[0,0],[1,0],[2,0],[0,2],[1,2],[2,2],[3,1]],
+   among:[[0,0],[1,0],[2,0],[3,0],[0,2],[1,2],[2,2],[3,2]]
+  };
+  const pattern=layouts[mode]||layouts.gem;
+  const cols=5,rows=3,cellX=WW/(cols+1),cellY=WH/(rows+1);
+  pattern.forEach(([cx,cy],i)=>{
+   const x=(cx+1)*cellX-T/2,y=(cy+1)*cellY-T/2;
+   const w=mode==='among'?60:T,h=mode==='among'?60:T,k=(i+(mode==='ko'?1:0))%2;
+   if(ok(x,y,Math.max(w,h)))obs.push({x,y,w,h,k});
+   if(mode!=='ball'&&i%2===0)bush.push({x:x+70,y:y+55,w:mode==='among'?64:80,h:mode==='among'?64:80});
+  });
+  // Дополнительные укрытия формируют разный темп и маршруты на каждой арене.
+  const lanes=mode==='ko'?4:mode==='among'?3:2;
+  for(let i=0;i<lanes;i++){
+   const x=WW*.18+i*(WW*.64/Math.max(1,lanes-1))-T/2;
+   const y=mode==='ball'?WH*.25+(i%2)*WH*.5:WH*.18+(i%2)*WH*.64;
+   if(ok(x,y,T))obs.push({x,y,w:T,h:T,k:i%2});
+  }
  }
  for(const o of obs){
   const c=o.x+(o.w||T)/2, z=o.y+(o.h||T)/2;
@@ -886,7 +907,7 @@ function map(){
   else{coverBox(14,24,14,'#6b4a2a',c,12,z,MG); coverBox(T,T*.8,T,'#2f8a2a',c,24+T*.4,z,MG); coverBox(T*.55,T*.5,T*.55,'#43b03a',c,24+T*.8+8,z,MG)}
  }
  for(const b of bush){const c=b.x+40,z=b.y+40,meshes=[coverBox(80,36,80,mode==='among'?'#222a3a':'#2fa63a',c,18,z,MG),coverBox(36,14,36,'#43c04a',c-18,38,z-18,MG),coverBox(36,14,36,'#43c04a',c+18,38,z+18,MG)];if(mode==='ball')ballBushCover.push({x:b.x,y:b.y,w:b.w,h:b.h,meshes})}
- if(mode==='gem'||mode==='arena'||mode==='chase'||mode==='among'){box(60,16,60,'#2a1560',WW/2,8,WH/2,MG); box(36,56,36,'#a855ff',WW/2,40,WH/2,MG); box(16,34,16,'#e6c8ff',WW/2+6,34,WH/2-6,MG); const pl=new THREE.PointLight('#a855ff',1.4,380); pl.position.set(WW/2,60,WH/2); MG.add(pl)}
+ const mapLooks={gem:['#a855ff','#e6c8ff'],ko:['#777b91','#d7dbea'],ball:['#f2a900','#fff0a0'],rush:['#2f9b52','#a6ff80'],chase:['#d58a24','#ffe18a'],arena:['#bd4b38','#ffb08a'],among:['#28a8c8','#a5f4ff'],solo:['#2e8c45','#b4e77a'],duo:['#368cbd','#b2e7ff']}; const look=mapLooks[mode]||mapLooks.gem; if(mode!=='ball'){box(60,16,60,'#2a1560',WW/2,8,WH/2,MG);box(36,56,36,look[0],WW/2,40,WH/2,MG);box(16,34,16,look[1],WW/2+6,34,WH/2-6,MG);const pl=new THREE.PointLight(look[0],1.4,380);pl.position.set(WW/2,60,WH/2);MG.add(pl)}
  box(150,2,200,'#3a5ad6',75,1,WH/2,MG); box(150,2,200,'#d63a3a',WW-75,1,WH/2,MG);
  box(80,10,80,'#7b3fe4',LH[0],5,LH[1],MG);
  if(mode==='ball'){for(const gx of[0,WW])for(const gy of[WH/2-110,WH/2+110]) box(16,50,16,gx?'#d63a3a':'#3a5ad6',gx,25,gy,MG); box(10,6,220,'#fff',4,50,WH/2,MG); box(10,6,220,'#fff',WW-4,50,WH/2,MG)}
@@ -1366,7 +1387,7 @@ function applyPowerCube(u){u.powerCubes=(u.powerCubes||0)+1;u.mh+=400;u.hp+=400;
 function pickShowdownCube(u,c){if(mode==='duo'){const mates=U.filter(v=>v.team===u.team&&!v.dead);for(const v of mates)applyPowerCube(v)}else applyPowerCube(u);S.remove(c.m);powerCubes=powerCubes.filter(x=>x!==c)}
 function destroyShowdownCrate(c){for(const m of c.meshes)S.remove(m);crates=crates.filter(x=>x!==c);obs=obs.filter(x=>x!==c);spawnPowerCube(c.x+c.w/2,c.y+c.h/2);burst(c.x+c.w/2,c.y+c.h/2,'#c98b4a',10)}
 function start(){
- clear(); mode=save.mode;configureModeMap(mode); map(); LBG.visible=false; BGI.visible=false;
+ clear(); paused=false;matchStartedAt=Date.now(); mode=save.mode;configureModeMap(mode); map(); LBG.visible=false; BGI.visible=false;
  const ks=Object.keys(BR), rb=()=>ks[Math.random()*ks.length|0];
  if(lh){S.remove(lh); lh=null}
  me=mk(0,save.br,1,0); U=[me];
@@ -1384,7 +1405,7 @@ function start(){
  tm=mode==='solo'||mode==='duo'?180:mode==='ko'||mode==='arena'?60:mode==='rush'||mode==='chase'||mode==='among'?90:mode==='ball'?150:150;
  mt=0; cdn=[-1,-1]; G=[0,0]; rw=[0,0];gasEdge=0;gasClock=0;
  if(mode==='ball') newBall();
- st='play'; lob.classList.add('off'); end.classList.add('off');
+ st='play'; paused=false;matchStartedAt=Date.now(); lob.classList.add('off'); end.classList.add('off');
 }
 function finish(w,fromOnline=false){
  if(st!=='play')return; // Не засчитываем один и тот же матч повторно
@@ -1841,6 +1862,7 @@ addEventListener('keyup',e=>keys[e.code]=0);
 function handleDown(id,x,y,button=0){
  if(st!=='play') return false;
  const b=btn(), J=JS();
+ if(x>W-82&&y<58){togglePause();return true}
  const q=o=>Math.hypot(x-o.x,y-o.y)<o.r+24;
  const jx=140*J.k, jy=H-135*J.k;
  if(button===0){
@@ -1866,6 +1888,7 @@ function handleUp(id){
 window.addEventListener('mousedown',e=>{
  if(st!=='play'||!md.classList.contains('off')) return;
  mouse.x=PX(e.clientX); mouse.y=PY(e.clientY);
+ if(PX(e.clientX)>W-82&&PY(e.clientY)<58){togglePause();return}
  const grabbed=handleDown('mouse',PX(e.clientX),PY(e.clientY),e.button);
  if(!grabbed) mAim={b:e.button===2?'s':'a'};
 });
@@ -1889,7 +1912,7 @@ function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Mat
 const inB=u=>bush.some(b=>u.x>b.x&&u.x<b.x+b.w&&u.y>b.y&&u.y<b.y+b.h);
 const vis=(v,u)=>D(v,u)<140||!(inB(v)||v.invis>0);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(PG,mb(c)); S.add(m); parts.push({x,y,z:30,vx:R(-170,170),vy:R(-170,170),vz:R(60,220),l:R(.3,.6),m})}}
-function killUnit(v,s){if(!v||v.dead)return;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
+function killUnit(v,s){if(!v||v.dead)return;v.deaths=(v.deaths||0)+1;if(s&&s!==v&&s.id===save.playerId)s.kills=(s.kills||0)+1;const aliveBefore=U.filter(u=>!u.dead).length;v.hp=0;v.supOnDeath=v.sup;v.dead=1;v.resp=mode==='duo'?15:(mode==='solo'||mode==='ko')?999:mode==='rush'||mode==='chase'?2:3.5;if(mode==='solo')v.place=aliveBefore;if(mode==='duo'){v.powerCubes=0;v.mh=BR[v.b].hp;v.hp=0}const drop=Math.max(1,Math.floor((v.powerCubes||0)/2));for(let i=0;i<drop;i++)spawnPowerCube(v.x+R(-35,35),v.y+R(-35,35));v.powerCubes=0;if(s&&s!==v&&s.sup!==undefined)s.sup=Math.min(100,s.sup+0);if(s&&s!==v&&(mode==='rush'||mode==='chase')&&s.team!==v.team)rw[s.team]++;for(let i=0;i<(v.gems||0);i++)addGem(v.x,v.y,R(-90,90),R(-90,90),.5);v.gems=0;burst(v.x,v.y,v.team?'#e04040':'#4070e0',14)}
 // Уникальные типы анимаций атак из fighters-attacks.html — 28 бойцов.
 const BRAWLER_ATTACK_POSES={
  shelly:'shotgun',colt:'dual',poco:'strum',primo:'punch',dyna:'throw',leon:'blades',mort:'slash',crow:'dagger',brock:'rocket',frank:'hammer',spike:'throw',edgar:'slash',fang:'kick',buzz:'punch',squeak:'throw',riko:'beam',vela:'pulse',mellow:'staff',orbit:'pulse',glitch:'throw',log:'smash',splinter:'fan',resin:'throw',stump:'smash',acorn:'dual',root:'slash',leaf:'staff',branch:'rocket',
@@ -2163,6 +2186,20 @@ function render(){
  RN.render(S,CM); hud(tt);
 }
 
+function resumeMatch(){paused=false;md.classList.add('off')}
+function togglePause(){
+ if(st!=='play'||watchingMatch)return;
+ if(paused){resumeMatch();return}
+ paused=true;A1=A2=null;joy=null;pend=null;
+ const elapsed=Math.max(0,Math.floor((Date.now()-matchStartedAt)/1000));
+ const mins=Math.floor(elapsed/60),secs=String(elapsed%60).padStart(2,'0');
+ const alive=U.filter(u=>!u.dead).length;
+ const modeName=MODES[mode]?.n||mode;
+ const score=mode==='gem'?('Кристаллы: '+G[0]+' — '+G[1]):(mode==='solo'||mode==='duo'?('Осталось бойцов: '+alive+'/'+U.length):('Счёт: '+rw[0]+' — '+rw[1]));
+ const k=me?.kills||0,d=me?.deaths||0;
+ md.innerHTML='<div class="pn" style="width:min(520px,94vw);text-align:center"><h3>⏸ ПАУЗА</h3><div class="nw"><b>'+modeName+'</b><br>⏱ Время матча: '+mins+':'+secs+'<br>'+score+'</div><div class="it"><span>☠️ Убийства</span><b>'+k+'</b></div><div class="it"><span>💥 Поражения</span><b>'+d+'</b></div><div class="it"><span>❤️ Здоровье</span><b>'+Math.max(0,Math.ceil(me?.hp||0))+' / '+(me?.mh||0)+'</b></div><div class="it"><span>⚡ Супер</span><b>'+Math.floor(me?.sup||0)+'%</b></div><button onclick="resumeMatch()">▶ ПРОДОЛЖИТЬ</button><button class="alt" onclick="resumeMatch();lobby()">В ЛОББИ</button></div>';
+ md.classList.remove('off');
+}
 function hud(){
  HX.clearRect(0,0,W,H);
  if(st==='play'){
@@ -2179,6 +2216,7 @@ function hud(){
   }
  }
  if(st==='lobby'||!me) return;
+ HX.save();HX.textAlign='center';HX.font="bold 17px Arial";HX.fillStyle='#18152d';HX.strokeStyle='#fff';HX.lineWidth=3;HX.beginPath();HX.roundRect(W-66,12,54,34,9);HX.fill();HX.stroke();HX.fillStyle='#fff';HX.fillText('Ⅱ',W-39,35);HX.restore();
  HX.save(); HX.translate(0,SAT); HX.textAlign='center'; HX.lineWidth=5; HX.strokeStyle='#2a1560'; HX.fillStyle='#fff';
  HX.font="24px 'Lilita One',Impact,sans-serif";
  const t1=(mode==='solo'||mode==='duo')?`☠️ Команд: ${new Set(U.filter(u=>!u.dead).map(u=>u.team)).size} · ⚡ Кубы ${me.powerCubes||0} · Газ ${gasEdge/T|0}/60`:mode==='gem'?`💎 ${G[0]}  ·  ${G[1]} 💎`:mode==='ko'?`Раунды ${rw[0]} : ${rw[1]}`:mode==='chase'?`🎁 ${rw[0]} : ${rw[1]}`:mode==='among'?`🚀 ${rw[0]} : ${rw[1]}`:mode==='rush'?`⚡ ${rw[0]} : ${rw[1]} (до 10)`:`⚽ ${rw[0]} : ${rw[1]}`;
@@ -2236,7 +2274,7 @@ function hud(){
  }
 }
 
-function loop(n){const dt=Math.min(.05,(n-lt)/1000||0); lt=n; if(st==='play')upd(dt); render(); requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.05,(n-lt)/1000||0); lt=n; if(st==='play'&&!paused)upd(dt); render(); requestAnimationFrame(loop)}
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
 
 
@@ -2272,6 +2310,7 @@ async function startRoomMatch(){
  finally{roomStartPending=false}
 }
 function startOnlineMatch(data,spectator=false){
+ paused=false;matchStartedAt=Date.now();
  if(!data||!data.members)return;
  const matchCode=data.code||save.roomCode;
  if(!matchCode)return;

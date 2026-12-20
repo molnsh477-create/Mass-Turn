@@ -1483,7 +1483,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
   s+='<div class="tabs" style="flex-wrap:wrap">'+[['all','Все'],...Object.keys(RARITY).map(k=>[k,RARITY[k].n])].map(([k,l])=>`<button class="${k==shF?'on':''}" style="font-size:13px;padding:3px 8px" onclick="shop('b','${k}')">${l}</button>`).join('')+'</div><div class="gr">';
   s+=Object.keys(BR).filter(k=>shF=='all'||BR[k].rarity==shF).sort((a,b)=>BR[a].pr-BR[b].pr).map(k=>{const b=BR[k],o=save.own.includes(k),r=RARITY[b.rarity];return `<div class="cd ${b.rarity==='meme'?'omema-card':''}" style="border-color:${r.c}"><b>${b.n}</b><span class="${b.rarity==='meme'?'omema-rarity':''}" style="color:${r.c};font-size:12px">${r.n}</span><small>${b.i}<br>❤ ${b.hp}</small>${o?'<span class="ok">Куплен ✓</span>':`<button onclick="buyBrawler('${k}')" ${save.co<b.pr?'disabled':''}>🪙 ${b.pr}</button>`}</div>`}).join('')+'</div>';
  } else if(t==='x'){
-  s+=`<div class="it"><div>📦 Мегабокс<small>69.4% монеты · 0.1% джекпот 1 000 000 · 12% деревянный · 7% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 0.5% легендарный · 2% мемный</small></div><button onclick="megaBoxShop()" ${save.co<5000?'disabled':''}>🪙 5 000</button></div>
+  s+=`<div class="it"><div>📦 Мегабокс<small>69.4% монеты · 0.1% джекпот 1 000 000 · 12% деревянный · 7% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 0.5% легендарный · 2% Омема</small></div><button onclick="megaBoxShop()" ${save.co<100?'disabled':''}>🪙 100</button></div>
   <div class="it"><div>🎁 Твои боксы: ${save.bx}<small>Из Mass Pass и наград</small></div><button onclick="openBx()" ${save.bx?'':'disabled'}>Открыть</button></div>`;
  } else {
   const gemsNow=Number(save.gems??120)||0;
@@ -1507,7 +1507,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
 }
 function daily(){if(save.dly==today()){alert('Приходи завтра!');return}save.dly=today();const gift=save.passPrem?100:50;save.co+=gift;mpTrackCoins(gift);sv();shop(shopTab,shF)}
 function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); shopNotice='🎉 Куплен боец: '+b.n+' · выбран автоматически'; shop('b',shF); co.textContent=save.co}
-function megaBoxShop(){if(save.co<5000){alert('Нужно 5 000 монет');return} save.co-=5000; sv(); openMegaBoxReward(true)}
+function megaBoxShop(){if(save.co<100){alert('Нужно 5 000 монет');return} save.co-=5000; sv(); openMegaBoxReward(true)}
 function gemShopBuy(type,cost,qty){save.gems=Math.max(0,Number(save.gems??120)||0);if(save.gems<cost){alert('Не хватает гемов!');return}if(type==='coins'){const amount=cost===20?500:2500;save.gems-=cost;save.co=(save.co||0)+amount;mpTrackCoins(amount);shopNotice='Покупка успешна: +'+amount.toLocaleString('ru-RU')+' монет'}else if(type==='boxes'){save.gems-=cost;save.bx=(save.bx||0)+Math.max(1,Number(qty)||1);shopNotice='Покупка успешна: мегабоксов ×'+qty}else return;sv();const ge=document.getElementById('gemCount');if(ge)ge.textContent=save.gems;shop('g')}
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward(true)}
 
@@ -1744,7 +1744,7 @@ function toggleMegaBoxOdds(){
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
  const rRoll=Math.random()*100; let rewardText='', totalCoins=0, wonKey=null;
- // 69.4% монеты, 0.1% джекпот, 12% деревянный, 7% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 0.5% легендарный, 2% мемный
+ // 69.4% монеты, 0.1% джекпот, 12% деревянный, 7% редкий, 5% сверхредкий, 2.5% эпический, 1.5% мифический, 0.5% легендарный, 2% Омема
  let target=null, jackpot=false;
  if(rRoll < 0.1){
   jackpot=true;

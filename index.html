@@ -1874,7 +1874,7 @@ function menu(){const t=UI_LANG[save.lang]||UI_LANG.ru;const langs=[['ru','Ру�
 /* ========== CONTROLS ========== */
 const KK=()=>W<H?Math.max(.85,Math.min(W,H)/450):Math.max(.8,Math.min(W,H)/620);
 const JS=()=>{const k=KK(); return{k,R:74*k,r:37*k}};
-const btn=()=>{const k=KK(); return W<H?{a:{x:W-95*k,y:H-120*k,r:62*k},s:{x:W-195*k,y:H-205*k,r:44*k}}:{a:{x:W-110*k,y:H-120*k,r:65*k},s:{x:W-225*k,y:H-90*k,r:45*k}}};
+const btn=()=>{const k=KK(); return W<H?{a:{x:W-95*k,y:H-120*k,r:62*k},s:{x:W-195*k,y:H-205*k,r:44*k},p:{x:W*.50,y:H-82*k,r:32*k}}:{a:{x:W-110*k,y:H-120*k,r:65*k},s:{x:W-225*k,y:H-90*k,r:45*k},p:{x:W*.50,y:H-82*k,r:32*k}}};
 
 addEventListener('keydown',e=>{
  keys[e.code]=1;
@@ -1891,6 +1891,7 @@ function handleDown(id,x,y,button=0){
  const q=o=>Math.hypot(x-o.x,y-o.y)<o.r+24;
  const jx=140*J.k, jy=H-135*J.k;
  if(button===0){
+  if(q(b.p)){openPinPicker();return true}
   if(q(b.a)&&!A1){A1={id,vx:0,vy:0,m:0,dr:0,isTap:true}; return true}
   if(q(b.s)&&!A2){A2={id,vx:0,vy:0,m:0,dr:0}; return true}
   if(Math.hypot(x-jx,y-jy)<J.R+40&&!joy){joy={id,sx:jx,sy:jy,cx:x,cy:y,vx:0,vy:0}; handleMove(id,x,y); return true}
@@ -2295,7 +2296,8 @@ function hud(){
   HX.fillStyle=gradSup; HX.fill(); HX.lineWidth=5; HX.strokeStyle=rd?'#4e2700':'#111'; HX.stroke();
   if(!rd){HX.strokeStyle='#ffc928'; HX.lineWidth=4; HX.beginPath(); HX.arc(q.x,q.y,q.r+6,-Math.PI/2,-Math.PI/2+me.sup/100*6.283); HX.stroke()}
   HX.font="28px 'Lilita One',Impact,sans-serif"; HX.fillStyle='#fff'; HX.shadowColor='rgba(0,0,0,0.6)'; HX.shadowBlur=4;
-  HX.fillText('🔥',a.x,a.y+10); HX.fillText('⚡',q.x,q.y+10); HX.restore();
+  HX.fillText('🔥',a.x,a.y+10); HX.fillText('⚡',q.x,q.y+10);
+  const p=b.p; HX.beginPath(); HX.arc(p.x,p.y,p.r,0,Math.PI*2); const gp=HX.createRadialGradient(p.x-7,p.y-8,3,p.x,p.y,p.r); gp.addColorStop(0,'#fff4c2'); gp.addColorStop(1,'#e0a51b'); HX.fillStyle=gp; HX.fill(); HX.lineWidth=4; HX.strokeStyle='#513600'; HX.stroke(); HX.font="25px sans-serif"; HX.fillStyle='#382300'; HX.fillText('💬',p.x,p.y+9); HX.restore();
  }
 }
 

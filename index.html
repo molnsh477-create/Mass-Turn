@@ -1796,7 +1796,7 @@ function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&i
 
 
 
-const closeB='<button class="alt" onclick="md.classList.add(\'off\')">'+(save.lang==='uk'?'Закрити':save.lang==='en'?'Close':save.lang==='tr'?'Kapat':'Закрыть')+'</button>';
+const closeB='<button class="alt" onclick="closeFullModal()">'+(save.lang==='uk'?'Закрити':save.lang==='en'?'Close':save.lang==='tr'?'Kapat':'Закрыть')+'</button>';
 function closeFullModal(){md.classList.add('off');md.classList.remove('full-ui','pin-picker-overlay')}
 function modal(t,b){md.classList.remove('full-ui','pin-picker-overlay');md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</div>`; md.classList.remove('off'); tr.textContent=tr2.textContent=save.tr; co.textContent=save.co}
 
@@ -1884,12 +1884,13 @@ function triggerBoxOpening(){
 }
 
 function heroes(){
- let s=`<div style="font-size:15px;color:#ffc928;margin-bottom:3px">Всего бойцов: ${Object.keys(BR).length}</div>`;
+ let s='<div class="nw">Всего бойцов: '+Object.keys(BR).length+' · Открыто: '+save.own.length+'</div><div class="gr">';
  for(const k in BR){
-  const b=BR[k], o=save.own.includes(k), rar=RARITY[b.rarity];
-  s+=`<div class="it${save.br==k?' on':''}"><div><b>${b.n}</b> <span class="${b.rarity==='meme'?'omema-rarity':''}" style="font-size:12px;color:${rar.c}">[${rar.n}]</span><small>${b.i} · ❤ ${b.hp}</small></div>${o?`<button onclick="pickB('${k}')">Выбрать</button>`:`<span>🔒 ${b.pr}</span>`}</div>`;
+  const b=BR[k],o=save.own.includes(k),rar=RARITY[b.rarity];
+  s+='<div class="cd '+(save.br===k?'sel':'')+'" style="border-color:'+rar.c+'"><div class="mt-brawler-preview" style="--fighter-glow:'+(b.sh||rar.c)+'">'+b.i+'</div><b>'+b.n+'</b><span style="font-size:12px;color:'+rar.c+'">'+rar.n+'</span><small>❤ '+b.hp+'</small>'+(o?'<button onclick="pickB(\''+k+'\')">'+(save.br===k?'✓ Выбран':'ВЫБРАТЬ')+'</button>':'<span>🔒 '+b.pr+' 🪙</span>')+'</div>';
  }
- modal('Бойцы',s);md.classList.add('full-ui');
+ s+='</div>';
+ modal('🧱 ВЫБОР БОЙЦА',s);md.classList.add('full-ui');
 }
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
 function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 20 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}

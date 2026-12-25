@@ -1887,10 +1887,36 @@ function heroes(){
  let s='<div class="nw">Всего бойцов: '+Object.keys(BR).length+' · Открыто: '+save.own.length+'</div><div class="gr">';
  for(const k in BR){
   const b=BR[k],o=save.own.includes(k),rar=RARITY[b.rarity];
-  s+='<div class="cd '+(save.br===k?'sel':'')+'" style="border-color:'+rar.c+'"><div class="mt-brawler-preview" style="--fighter-glow:'+(b.sh||rar.c)+'">'+b.i+'</div><b>'+b.n+'</b><span style="font-size:12px;color:'+rar.c+'">'+rar.n+'</span><small>❤ '+b.hp+'</small>'+(o?'<button onclick="pickB(\''+k+'\')">'+(save.br===k?'✓ Выбран':'ВЫБРАТЬ')+'</button>':'<span>🔒 '+b.pr+' 🪙</span>')+'</div>';
+  s+='<div class="cd '+(save.br===k?'sel':'')+'" style="border-color:'+rar.c+'"><div class="mt-brawler-preview" data-fighter-preview="'+k+'" style="--fighter-glow:'+(b.sh||rar.c)+'"><span>'+b.i+'</span></div><b>'+b.n+'</b><span style="font-size:12px;color:'+rar.c+'">'+rar.n+'</span><small>❤ '+b.hp+'</small>'+(o?'<button onclick="pickB(\''+k+'\')">'+(save.br===k?'✓ Выбран':'ВЫБРАТЬ')+'</button>':'<span>🔒 '+b.pr+' 🪙</span>')+'</div>';
  }
  s+='</div>';
  modal('🧱 ВЫБОР БОЙЦА',s);md.classList.add('full-ui');
+ requestAnimationFrame(renderBrawlerPreviewCards);
+}
+function renderBrawlerPreviewCards(){
+ const nodes=[...document.querySelectorAll('[data-fighter-preview]')];
+ if(!nodes.length||!window.THREE||!importedBrawlerFactory)return;
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});}catch(e){return}
+ renderer.setPixelRatio(1);renderer.setSize(150,112,false);renderer.setClearColor(0x000000,0);
+ const scene=new THREE.Scene();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x332255,2.0));
+ const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,5,6);scene.add(key);
+ const fill=new THREE.DirectionalLight(0x8c7bff,1.1);fill.position.set(-4,2,-3);scene.add(fill);
+ const camera=new THREE.PerspectiveCamera(32,150/112,.1,500);
+ camera.position.set(65,49,105);camera.lookAt(0,25,0);
+ for(const node of nodes){
+  const model=importedBrawlerFactory(node.dataset.fighterPreview);
+  if(!model)continue;
+  model.g.scale.setScalar(25);model.g.rotation.y=-.28;scene.add(model.g);
+  renderer.render(scene,camera);
+  const img=document.createElement('img');img.alt='3D-модель бойца';img.src=renderer.domElement.toDataURL('image/png');
+  img.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;inset:0;filter:drop-shadow(0 5px 5px #0009)';
+  node.replaceChildren(img);
+  scene.remove(model.g);
+  model.g.traverse(x=>{if(x.isMesh){x.geometry.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material.dispose()}});
+ }
+ renderer.dispose();
 }
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
 function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 20 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}

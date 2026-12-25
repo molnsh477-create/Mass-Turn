@@ -27,6 +27,12 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 #end p{margin:0;font-size:22px;text-align:center}
 #md{justify-content:center;background:#000a;z-index:20;pointer-events:auto}
 .pn{background:#25214a;border:4px solid #0d0b1c;border-radius:14px;padding:16px;max-width:min(560px,94vw);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;font-size:19px;pointer-events:auto}
+#md.pin-picker-overlay{background:transparent;align-items:center;justify-content:flex-start;padding-top:9vh}
+#md .pn.pin-picker{width:min(270px,76vw);max-width:270px;max-height:58vh;padding:10px;gap:8px;border-width:3px;box-shadow:0 8px 24px #0009}
+#md .pn.pin-picker h3{font-size:22px;text-align:center}
+#md .pn.pin-picker .pin-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:2px}
+#md .pn.pin-picker .pin-grid button{font-size:25px!important;padding:5px!important;min-width:0;border-width:2px!important;border-radius:9px!important;box-shadow:0 3px 0 #b8860b!important}
+#md .pn.pin-picker>button{font-size:15px;padding:5px 10px;box-shadow:0 3px 0 #4b1fa0}
 .pn h3{margin:0;font-size:30px;color:var(--gold)}
 .it{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1d1a33;border-radius:10px;padding:8px 12px}
 .it small{display:block;font-size:13px;color:#bbb}
@@ -1859,7 +1865,7 @@ function menu(){const t=UI_LANG[save.lang]||UI_LANG.ru;const langs=[['ru','Ру�
 /* ========== CONTROLS ========== */
 const KK=()=>W<H?Math.max(.85,Math.min(W,H)/450):Math.max(.8,Math.min(W,H)/620);
 const JS=()=>{const k=KK(); return{k,R:74*k,r:37*k}};
-const btn=()=>{const k=KK(); return W<H?{a:{x:W-95*k,y:H-120*k,r:62*k},s:{x:W-195*k,y:H-205*k,r:44*k},p:{x:W*.50,y:H-82*k,r:32*k}}:{a:{x:W-110*k,y:H-120*k,r:65*k},s:{x:W-225*k,y:H-90*k,r:45*k},p:{x:W*.50,y:H-82*k,r:32*k}}};
+const btn=()=>{const k=KK(); return W<H?{a:{x:W-95*k,y:H-120*k,r:62*k},s:{x:W-195*k,y:H-205*k,r:44*k},p:{x:W*.50,y:H-145*k,r:32*k}}:{a:{x:W-110*k,y:H-120*k,r:65*k},s:{x:W-225*k,y:H-90*k,r:45*k},p:{x:W*.50,y:H-82*k,r:32*k}}};
 
 addEventListener('keydown',e=>{
  keys[e.code]=1;
@@ -1912,10 +1918,12 @@ const te=e=>{for(const t of e.changedTouches) handleUp(t.identifier)};
 window.addEventListener('touchend',te); window.addEventListener('touchcancel',te);
 
 function openPinPicker(){
- const pinsHtml=PINS.map(p=>`<button onclick="useBattlePin('${p}')" style="font-size:32px;padding:10px;background:#25214a;border:3px solid #ffc928;border-radius:12px;cursor:pointer">${p}</button>`).join('');
- modal('💬 Пин (E)',`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:8px">${pinsHtml}</div>`);
+ const pinsHtml=PINS.map(p=>`<button onclick="useBattlePin('${p}')">${p}</button>`).join('');
+ modal('💬 Пины',`<div class="pin-grid">${pinsHtml}</div>`);
+ md.classList.add('pin-picker-overlay');
+ md.querySelector('.pn')?.classList.add('pin-picker');
 }
-function useBattlePin(p){activePin=p; pinTracker=3; md.classList.add('off')}
+function useBattlePin(p){activePin=p; pinTracker=3; md.classList.add('off'); md.classList.remove('pin-picker-overlay')}
 
 /* ========== COMBAT ========== */
 function mv(e,dx,dy,r){e.x=Math.max(r,Math.min(WW-r,e.x+dx)); e.y=Math.max(r,Math.min(WH-r,e.y+dy));

@@ -27,6 +27,26 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 #end p{margin:0;font-size:22px;text-align:center}
 #md{justify-content:center;background:#000a;z-index:20;pointer-events:auto}
 .pn{background:#25214a;border:4px solid #0d0b1c;border-radius:14px;padding:16px;max-width:min(560px,94vw);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;font-size:19px;pointer-events:auto}
+
+/* MASS TURN 1.2 full-screen interfaces */
+#md.full-ui{left:0!important;top:0!important;right:0!important;bottom:0!important;transform:none!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;background:#090817f5!important;align-items:stretch!important;justify-content:stretch!important;z-index:100!important}
+#md.full-ui>.pn{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important}
+#md.full-ui>.pn>h3{font-size:clamp(24px,4vw,36px);flex:0 0 auto}
+#md.full-ui .gr{grid-template-columns:repeat(auto-fill,minmax(min(145px,42vw),1fr));gap:10px}
+#md.full-ui .cd{min-height:150px;justify-content:space-between}
+.mt-brawler-preview{width:100%;height:86px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(circle at 50% 30%,var(--fighter-glow),#15132c 72%);border:1px solid var(--fighter-glow);font-size:54px;text-shadow:0 5px 14px #000;position:relative;overflow:hidden}
+.mt-brawler-preview:after{content:'';position:absolute;width:54px;height:54px;border:2px solid #ffffff33;border-radius:12px;transform:rotate(45deg)}
+.mt-box-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.mt-box-card{border:2px solid var(--box-color);border-radius:15px;padding:12px;background:linear-gradient(150deg,#29234b,#141226);display:flex;flex-direction:column;gap:8px;min-width:0}
+.mt-box-model{height:104px;display:grid;place-items:center;perspective:300px;background:radial-gradient(circle,var(--box-color)22,transparent 70%)}
+.mt-box-cube{width:62px;height:62px;display:grid;place-items:center;font-size:42px;border:4px solid var(--box-color);border-radius:13px;background:linear-gradient(145deg,#ffffff33,#0008);box-shadow:0 0 24px var(--box-color);transform:rotate(-8deg)}
+.mt-box-card h4{margin:0;color:var(--box-color);font-size:17px}.mt-box-card small{color:#d4cde8;min-height:32px}
+.mt-box-card button{font-size:14px;padding:7px 5px}
+.gemshop-grid{grid-template-columns:repeat(auto-fit,minmax(min(190px,44vw),1fr))}
+#md.full-ui .mp-panel{background:linear-gradient(160deg,#18245b,#25134c 58%,#160f32)!important;display:flex;flex-direction:column;gap:8px}
+#md.full-ui .mp-scroll{flex:1 1 auto;min-height:0}
+@media(max-width:520px){#md.full-ui .mp-lanes{grid-template-columns:1fr}.mt-box-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-box-card{padding:8px}.mt-box-model{height:82px}}
+
 #md.pin-picker-overlay{background:transparent;align-items:center;justify-content:flex-start;padding-top:9vh}
 #md .pn.pin-picker{width:min(270px,76vw);max-width:270px;max-height:58vh;padding:10px;gap:8px;border-width:3px;box-shadow:0 8px 24px #0009}
 #md .pn.pin-picker h3{font-size:22px;text-align:center}
@@ -877,7 +897,7 @@ function setMB(){
  mn.textContent=m.n.toUpperCase(); mp.textContent=q[1]; mi.textContent=q[0];
  const r=7200-Date.now()/1000%7200; evt.textContent='Событие: '+(r/3600|0)+' ч. '+((r%3600)/60|0)+' м.';
 }
-function cycleCamera(){save.camMode=(save.camMode+1)%3; sv(); alert(['📷 Стандартная (Бравл)','📷 Вид сверху','📷 Кинематографичная'][save.camMode])}
+function cycleCamera(){save.camMode=((Number(save.camMode)||0)+1)%4;sv();const labels=['📷 Стандартная (Бравл)','📷 Вид сверху','📷 Кинематографичная','🧱 От первого лица (Minecraft)'];alert(labels[save.camMode])}
 function newBall(){
  if(ball)S.remove(ball.m);
  const group=new THREE.Group();
@@ -1536,8 +1556,14 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
   s+='<div class="tabs" style="flex-wrap:wrap">'+[['all','Все'],...Object.keys(RARITY).map(k=>[k,RARITY[k].n])].map(([k,l])=>`<button class="${k==shF?'on':''}" style="font-size:13px;padding:3px 8px" onclick="shop('b','${k}')">${l}</button>`).join('')+'</div><div class="gr">';
   s+=Object.keys(BR).filter(k=>shF=='all'||BR[k].rarity==shF).sort((a,b)=>BR[a].pr-BR[b].pr).map(k=>{const b=BR[k],o=save.own.includes(k),r=RARITY[b.rarity];return `<div class="cd ${b.rarity==='meme'?'omema-card':''}" style="border-color:${r.c}"><b>${b.n}</b><span class="${b.rarity==='meme'?'omema-rarity':''}" style="color:${r.c};font-size:12px">${r.n}</span><small>${b.i}<br>❤ ${b.hp}</small>${o?'<span class="ok">Куплен ✓</span>':`<button onclick="buyBrawler('${k}')" ${save.co<b.pr?'disabled':''}>🪙 ${b.pr}</button>`}</div>`}).join('')+'</div>';
  } else if(t==='x'){
-  s+=`<div class="it"><div>📦 Мегабокс<small>69.4% монеты · 0.1% джекпот 1 000 000 · 12% деревянный · 7% редкий · 5% сверхредкий · 2.5% эпический · 1.5% мифический · 0.5% легендарный · 2% Омема</small></div><button onclick="megaBoxShop()" ${save.co<100?'disabled':''}>🪙 100</button></div>
-  <div class="it"><div>🎁 Твои боксы: ${save.bx}<small>Из Mass Pass и наград</small></div><button onclick="openBx()" ${save.bx?'':'disabled'}>Открыть</button></div>`;
+  save.boxInventory=save.boxInventory||{mega:0,omega:0,bubble:0,wood:0};
+  s+='<div class="mt-box-grid">'+[
+   ['mega','МЕГАБОКС','📦','#ffc928','3–14 наград · классические шансы',100,0],
+   ['omega','ОМЕГА-БОКС','🌌','#b76cff','8–14 наград · повышенный шанс редких бойцов',650,35],
+   ['bubble','БАБЛ-КВАС БОКС','🫧','#39e6d2','5–10 наград · монеты, бойцы и квасные бонусы',350,20],
+   ['wood','ДЕРЕВЯННЫЙ ЯЩИК','🪵','#bd8752','3–6 наград · стартовые призы',75,0]
+  ].map(([id,name,ico,color,desc,coins,gems])=>'<article class="mt-box-card" style="--box-color:'+color+'"><div class="mt-box-model"><div class="mt-box-cube">'+ico+'</div></div><h4>'+name+'</h4><small>'+desc+'</small><b>В наличии: '+(save.boxInventory[id]||0)+'</b><button onclick="buySpecialBox(\''+id+'\',\'coins\')">🪙 '+coins+'</button>'+(gems?'<button class="alt" onclick="buySpecialBox(\''+id+'\',\'gems\')">💎 '+gems+'</button>':'')+'<button onclick="openSpecialBox(\''+id+'\')" '+((save.boxInventory[id]||0)?'':'disabled')+'>ОТКРЫТЬ</button></article>').join('')+'</div>'+
+  '<div class="nw">📦 Обычные мегабоксы: '+(save.bx||0)+' · 💎 '+(Number(save.gems??120)||0)+' · 🪙 '+save.co+'</div>';
  } else {
   const gemsNow=Number(save.gems??120)||0;
   s+=`<section class="gemshop">
@@ -1548,6 +1574,7 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
    </div>
    <div class="gemshop-note">✨ Гемы также помогают пропустить уровень Mass Pass за 30 гемов.</div>
    <div class="gemshop-grid">
+    <article class="gem-card coin-card"><div class="gem-card-icon">💎</div><div class="gem-card-tag">ОБРАТНЫЙ ОБМЕН</div><h3>10 гемов</h3><p>Обменять монеты на гемы</p><button onclick="gemShopBuy('gems',1000)">🪙 1 000 <span>ОБМЕНЯТЬ</span></button></article>
     <article class="gem-card coin-card"><div class="gem-card-icon">🪙</div><div class="gem-card-tag">БЫСТРЫЙ ОБМЕН</div><h3>1 000 монет</h3><p>Пополнить баланс для покупок бойцов</p><button onclick="gemShopBuy('coins',25)" ${gemsNow<25?'disabled':''}>💎 25 <span>ОБМЕНЯТЬ</span></button></article>
     <article class="gem-card coin-card featured"><div class="gem-card-icon">💰</div><div class="gem-card-tag">ВЫГОДНЫЙ НАБОР</div><h3>5 000 монет</h3><p>Большой запас на бойцов и мегабоксы</p><button onclick="gemShopBuy('coins',100)" ${gemsNow<100?'disabled':''}>💎 100 <span>ОБМЕНЯТЬ</span></button></article>
     <article class="gem-card box-card"><div class="gem-card-icon">🎁</div><div class="gem-card-tag">МЕГАБОКСЫ</div><h3>1 мегабокс</h3><p>От 3 до 14 наград внутри</p><button onclick="gemShopBuy('boxes',8,1)" ${gemsNow<8?'disabled':''}>💎 8 <span>КУПИТЬ</span></button></article>
@@ -1557,12 +1584,15 @@ function shop(t,f){t=typeof t=='string'?t:'b'; shopTab=t; if(f)shF=f;
    </div>
   </section>`;
  }
- modal('🛒 Магазин',s);
+ modal('🛒 Магазин',s);md.classList.add('full-ui');
 }
 function daily(){if(save.dly==today()){alert('Приходи завтра!');return}save.dly=today();const gift=save.passPrem?100:50;save.co+=gift;mpTrackCoins(gift);sv();shop(shopTab,shF)}
 function buyBrawler(k){const b=BR[k]; if(save.own.includes(k))return; if(save.co<b.pr){alert('Не хватает монет!');return} save.co-=b.pr; save.own.push(k); save.br=k; sv(); setLH(); shopNotice='🎉 Куплен боец: '+b.n+' · выбран автоматически'; shop('b',shF); co.textContent=save.co}
 function megaBoxShop(){if(save.co<100){alert('Нужно 100 монет');return} save.co-=100; sv(); openMegaBoxReward(true)}
-function gemShopBuy(type,cost,qty){save.gems=Math.max(0,Number(save.gems??120)||0);if(save.gems<cost){alert('Не хватает гемов!');return}if(type==='coins'){const amount=cost===25?1000:5000;save.gems-=cost;save.co=(save.co||0)+amount;mpTrackCoins(amount);shopNotice='Покупка успешна: +'+amount.toLocaleString('ru-RU')+' монет'}else if(type==='boxes'){save.gems-=cost;save.bx=(save.bx||0)+Math.max(1,Number(qty)||1);shopNotice='Покупка успешна: мегабоксов ×'+qty}else if(type==='fighter'){const pool=Object.keys(BR).filter(k=>!save.own.includes(k));if(!pool.length){alert('У тебя уже открыты все бойцы!');return}const key=pool[Math.floor(Math.random()*pool.length)];save.gems-=cost;save.own.push(key);save.br=key;shopNotice='🎉 Новый боец: '+BR[key].n+' · '+RARITY[BR[key].rarity].n;setLH()}else return;sv();const ge=document.getElementById('gemCount');if(ge)ge.textContent=save.gems;shop('g')}
+function buySpecialBox(type,currency){const cfg={mega:{coins:100,gems:0},omega:{coins:650,gems:35},bubble:{coins:350,gems:20},wood:{coins:75,gems:0}}[type];if(!cfg)return;save.boxInventory=save.boxInventory||{mega:0,omega:0,bubble:0,wood:0};if(currency==='gems'){if(save.gems<cfg.gems){alert('Не хватает гемов!');return}save.gems-=cfg.gems}else{if(save.co<cfg.coins){alert('Не хватает монет!');return}save.co-=cfg.coins}save.boxInventory[type]=(save.boxInventory[type]||0)+1;sv();shopNotice='Куплен ящик: '+({mega:'Мегабокс',omega:'Омега-бокс',bubble:'Бабл-Квас бокс',wood:'Деревянный ящик'}[type]);shop('x')}
+function openSpecialBox(type){save.boxInventory=save.boxInventory||{};if(!(save.boxInventory[type]>0))return;save.boxInventory[type]--;sv();window.activeBoxType=type;triggerBoxOpening()}
+
+function gemShopBuy(type,cost,qty){save.gems=Math.max(0,Number(save.gems??120)||0);if(type==='gems'){if((save.co||0)<cost){alert('Не хватает монет!');return}save.co-=cost;save.gems+=10;shopNotice='Обмен успешен: +10 гемов'}else{if(save.gems<cost){alert('Не хватает гемов!');return}if(type==='coins'){const amount=cost===25?1000:5000;save.gems-=cost;save.co=(save.co||0)+amount;mpTrackCoins(amount);shopNotice='Покупка успешна: +'+amount.toLocaleString('ru-RU')+' монет'}else if(type==='boxes'){save.gems-=cost;save.bx=(save.bx||0)+Math.max(1,Number(qty)||1);shopNotice='Покупка успешна: мегабоксов ×'+qty}else if(type==='fighter'){const pool=Object.keys(BR).filter(k=>!save.own.includes(k));if(!pool.length){alert('У тебя уже открыты все бойцы!');return}const key=pool[Math.floor(Math.random()*pool.length)];save.gems-=cost;save.own.push(key);save.br=key;shopNotice='🎉 Новый боец: '+BR[key].n+' · '+RARITY[BR[key].rarity].n;setLH()}else return}sv();const ge=document.getElementById('gemCount');if(ge)ge.textContent=save.gems;shop('g')}
 function openBx(){if(save.bx<1){alert('Боксов нет');return} save.bx--; sv(); openMegaBoxReward(true)}
 
 /* --- CLUBS: live club browser, membership, chat and leadership --- */
@@ -1739,7 +1769,7 @@ function openMassPass(tab){
  const tail='<div class="mp-lane premium">🏆 БОНУСНЫЕ НАГРАДЫ · '+save.mpTailXp+'/2800 XP · ГОТОВО: '+save.mpTailReady+'</div><div class="mp-quest"><span>🎁</span><div><b>Улучшенный приз Starr</b><small>Каждые 2800 XP после 60-го уровня</small></div><button onclick="mpTailClaim()" '+(save.mpTailReady?'':'disabled')+'>ЗАБРАТЬ</button></div>';
  const body='<div class="mp-head"><div class="mp-season">⭐ MASS PASS · СЕЗОН 2026</div><div class="mp-sub">УРОВЕНЬ '+L+'/60 · '+xp+'/'+need+' XP · БАНК '+save.mpBank+'/500 · 💎 '+save.gems+'</div><div class="mp-progress"><i style="width:'+percent+'%"></i><span>'+percent+'% · '+(60-L)+' УРОВНЕЙ ДО ФИНИША</span></div></div><div class="mp-actions"><button class="'+(tab==='rewards'?'':'alt')+'" onclick="openMassPass(&quot;rewards&quot;)">🎁 НАГРАДЫ</button><button class="'+(tab==='quests'?'':'alt')+'" onclick="openMassPass(&quot;quests&quot;)">📋 ЗАДАНИЯ</button><button class="'+(tab==='vault'?'':'alt')+'" onclick="openMassPass(&quot;vault&quot;)">🔐 ТАЙНИК</button></div>'+
  (tab==='quests'?'<div class="mp-scroll"><div class="mp-lane free">📅 ЕЖЕДНЕВНЫЕ · СБРОС ЧЕРЕЗ 24 ЧАСА</div>'+daily+'<div class="mp-lane premium">📜 СЕЗОННЫЕ · НЕ СГОРАЮТ ДО КОНЦА СЕЗОНА</div>'+season+'</div>':tab==='vault'?'<div class="mp-scroll">'+mpVaultUI()+'</div>':'<div class="mp-actions"><button onclick="mpAll()">🎁 ЗАБРАТЬ ВСЁ</button><button class="alt" onclick="mpBuyLevel()" '+(L>=60?'disabled':'')+'>⚡ +1 УРОВЕНЬ · 30 💎</button></div><div class="mp-actions"><button class="alt" onclick="mpBuy()">'+(save.passPrem?'✓ PREMIUM':'👑 PREMIUM · 500 🪙')+'</button><button class="alt" onclick="mpBuyPlus()">'+(save.passPlus?'✓ PLUS':'✨ PLUS · '+(save.passPrem?500:1000)+' 🪙')+'</button></div><div class="mp-scroll" id="mpScroll"><div class="mp-lanes">'+lane(0,'🎁 БЕСПЛАТНАЯ ДОРОЖКА')+lane(1,'👑 PREMIUM · ПЛАТНАЯ ДОРОЖКА')+'</div><div class="mp-track"><div class="mp-track-title premium">✨ PLUS · ДОПОЛНИТЕЛЬНАЯ ВЕТКА</div>'+Array.from({length:61},(_,i)=>'<div class="mp-tier"><div class="mp-tier-num">'+i+'</div>'+reward(i,2)+'</div>').join('')+'</div>'+tail+'<div class="mp-foot">Ключи сохраняются между сезонами. Опыт из матчей списывается из банка, задания дают XP отдельно.</div></div>');
- md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;updatePassUI();
+ md.innerHTML='<div class="pn mp-panel">'+body+closeB+'</div>';md.classList.remove('off');md.classList.add('full-ui');tr.textContent=tr2.textContent=save.tr;co.textContent=save.co;updatePassUI();
 }
 /* --- РЕЖИМЫ --- */
 const mTime=k=>k=='duo'||k=='solo'?'3:00':k=='ko'||k=='arena'?'1:00':k=='rush'||k=='chase'||k=='among'?'1:30':'2:30';
@@ -1767,7 +1797,8 @@ function saveProfile(){const inp=document.getElementById('inputName'); if(inp&&i
 
 
 const closeB='<button class="alt" onclick="md.classList.add(\'off\')">'+(save.lang==='uk'?'Закрити':save.lang==='en'?'Close':save.lang==='tr'?'Kapat':'Закрыть')+'</button>';
-function modal(t,b){md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</div>`; md.classList.remove('off'); tr.textContent=tr2.textContent=save.tr; co.textContent=save.co}
+function closeFullModal(){md.classList.add('off');md.classList.remove('full-ui','pin-picker-overlay')}
+function modal(t,b){md.classList.remove('full-ui','pin-picker-overlay');md.innerHTML=`<div class="pn"><h3>${t}</h3>${b}${closeB}</div>`; md.classList.remove('off'); tr.textContent=tr2.textContent=save.tr; co.textContent=save.co}
 
 
 function openMegaBoxReward(returnToShop=false){
@@ -1797,19 +1828,29 @@ function toggleMegaBoxOdds(){
 }
 function afterBoxClaim(){if(window.boxReturnToShop){window.boxReturnToShop=false;shop('x')}else md.classList.add('off')}
 function triggerBoxOpening(){
- const count=Math.floor(R(3,15));
+ const boxType=window.activeBoxType||'mega';window.activeBoxType=null;
+ const count=boxType==='omega'?Math.floor(R(8,15)):boxType==='bubble'?Math.floor(R(5,11)):boxType==='wood'?Math.floor(R(3,7)):Math.floor(R(3,15));
  const rows=[];let totalCoins=0,totalGems=0,wonFighters=0,jackpots=0;
  for(let i=0;i<count;i++){
   const roll=Math.random()*100;let target=null,jackpot=false,icon='🪙',title='',detail='',color='#ffc928';
-  if(roll<0.1){jackpot=true}
-  else if(roll<69.5){}
-  else if(roll<81.5)target='wooden';
-  else if(roll<88.5)target='rare';
-  else if(roll<93.5)target='super_rare';
-  else if(roll<96)target='epic';
-  else if(roll<97.5)target='mythic';
-  else if(roll<98)target='legendary';
-  else target='meme';
+  if(boxType==='omega'){
+   if(roll<18){}
+   else if(roll<38)target='rare';else if(roll<58)target='super_rare';else if(roll<78)target='epic';else if(roll<91)target='mythic';else if(roll<98)target='legendary';else target='meme';
+  }else if(boxType==='bubble'){
+   if(roll<48){}else if(roll<66)target='wooden';else if(roll<80)target='rare';else if(roll<90)target='super_rare';else if(roll<96)target='epic';else if(roll<99)target='mythic';else target='meme';
+  }else if(boxType==='wood'){
+   if(roll<68){}else if(roll<91)target='wooden';else if(roll<98)target='rare';else target='super_rare';
+  }else{
+   if(roll<0.1){jackpot=true}
+   else if(roll<69.5){}
+   else if(roll<81.5)target='wooden';
+   else if(roll<88.5)target='rare';
+   else if(roll<93.5)target='super_rare';
+   else if(roll<96)target='epic';
+   else if(roll<97.5)target='mythic';
+   else if(roll<98)target='legendary';
+   else target='meme';
+  }
   if(jackpot){
    const amount=1000000;save.co+=amount;totalCoins+=amount;jackpots++;
    icon='👑';title='ДЖЕКПОТ!';detail='+1 000 000 монет';color='#ffe66d';
@@ -1838,7 +1879,7 @@ function triggerBoxOpening(){
  }
  sv();
  const summary='<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:#e7ddff;font:12px system-ui;margin-bottom:9px"><span>🪙 Монет: +'+totalCoins.toLocaleString('ru-RU')+'</span><span>💎 Гемов: +'+totalGems.toLocaleString('ru-RU')+'</span><span>🧱 Бойцов: '+wonFighters+'</span>'+(jackpots?'<span>👑 Джекпот: '+jackpots+'</span>':'')+'</div>';
- md.innerHTML='<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:16px;width:min(560px,94vw)"><h3 style="color:#ffc928;font-size:28px;margin-bottom:5px">🎉 МЕГАБОКС · '+count+' НАГРАДЫ!</h3><div style="font-size:38px;margin:2px 0 8px">📦✨</div>'+summary+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-height:52vh;overflow-y:auto;padding:2px">'+rows.join('')+'</div><button class="alt" style="background:#ffc928;color:#2a1560;border-color:#2a1560;font-size:20px;padding:7px 28px;margin-top:12px" onclick="afterBoxClaim();co.textContent=save.co;const ge=document.getElementById(\'gemCount\');if(ge)ge.textContent=save.gems">ЗАБРАТЬ ВСЁ</button></div>';
+ md.innerHTML='<div class="pn" style="text-align:center;align-items:center;background:linear-gradient(135deg,#25214a,#5a189a);border-color:#ffc928;padding:16px;width:min(560px,94vw)"><h3 style="color:#ffc928;font-size:28px;margin-bottom:5px">🎉 '+({mega:'МЕГАБОКС',omega:'ОМЕГА-БОКС',bubble:'БАБЛ-КВАС БОКС',wood:'ДЕРЕВЯННЫЙ ЯЩИК'}[boxType]||'БОКС')+' · '+count+' НАГРАД!</h3><div style="font-size:38px;margin:2px 0 8px">'+({mega:'📦✨',omega:'🌌💎',bubble:'🫧🥤',wood:'🪵📦'}[boxType]||'📦')+'</div>'+summary+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-height:52vh;overflow-y:auto;padding:2px">'+rows.join('')+'</div><button class="alt" style="background:#ffc928;color:#2a1560;border-color:#2a1560;font-size:20px;padding:7px 28px;margin-top:12px" onclick="afterBoxClaim();co.textContent=save.co;const ge=document.getElementById(\'gemCount\');if(ge)ge.textContent=save.gems">ЗАБРАТЬ ВСЁ</button></div>';
  md.classList.remove('off');
 }
 
@@ -1848,7 +1889,7 @@ function heroes(){
   const b=BR[k], o=save.own.includes(k), rar=RARITY[b.rarity];
   s+=`<div class="it${save.br==k?' on':''}"><div><b>${b.n}</b> <span class="${b.rarity==='meme'?'omema-rarity':''}" style="font-size:12px;color:${rar.c}">[${rar.n}]</span><small>${b.i} · ❤ ${b.hp}</small></div>${o?`<button onclick="pickB('${k}')">Выбрать</button>`:`<span>🔒 ${b.pr}</span>`}</div>`;
  }
- modal('Бойцы',s);
+ modal('Бойцы',s);md.classList.add('full-ui');
 }
 function pickB(k){save.br=k; sv(); setLH(); heroes()}
 function news(){modal('Новости','<div class="nw">Unified версия!<small>Объединены лучшие фичи обеих версий: 20 бойцов, редкости, клуб, Mass Pass, мегабоксы, все режимы, управление ПК + тач.</small></div><div class="nw">Новые режимы<small>Клубный погонь, Арена, Among Us и классика.</small></div>')}
@@ -2194,10 +2235,23 @@ function render(){
  if(st==='lobby'){if(lh){lh.rotation.y=Math.sin(tt*.7)*.35; lh.position.y=10+Math.sin(tt*2)*1.5} CM.position.set(LH[0]+Math.sin(tt*.25)*25,68+(CF-1)*40,LH[1]+240*CF); CM.lookAt(LH[0],76,LH[1])}
  else if(me){
   let ty=460*CF, tz=340*CF;
-  if(save.camMode===1){ty=950*CF; tz=120*CF} else if(save.camMode===2){ty=320*CF; tz=240*CF}
-  const dx=Math.max(260,Math.min(WW-260,me.x)), dz=me.y+tz;
-  CM.position.x+=(dx-CM.position.x)*.12; CM.position.y+=(ty-CM.position.y)*.12; CM.position.z+=(dz-CM.position.z)*.12;
-  CM.lookAt(CM.position.x,30,CM.position.z-(save.camMode===1?0:350*CF));
+  if(save.camMode===1){ty=950*CF;tz=120*CF}
+  else if(save.camMode===2){ty=320*CF;tz=240*CF}
+  const dx=Math.max(260,Math.min(WW-260,me.x)),dz=me.y+tz;
+  if(save.camMode===3){
+   const fx=Math.cos(me.a||0),fz=Math.sin(me.a||0);
+   CM.position.x+=(me.x-fx*8-CM.position.x)*.28;
+   CM.position.y+=(72-CM.position.y)*.28;
+   CM.position.z+=(me.y-fz*8-CM.position.z)*.28;
+   CM.fov=78;CM.updateProjectionMatrix();
+   CM.lookAt(me.x+fx*180,62,me.y+fz*180);
+   me.g.visible=false;if(me.bar)me.bar.visible=false;
+  }else{
+   CM.fov=48;CM.updateProjectionMatrix();
+   CM.position.x+=(dx-CM.position.x)*.12;CM.position.y+=(ty-CM.position.y)*.12;CM.position.z+=(dz-CM.position.z)*.12;
+   CM.lookAt(CM.position.x,30,CM.position.z-(save.camMode===1?0:350*CF));
+   me.g.visible=!me.dead;if(me.bar)me.bar.visible=!me.dead;
+  }
  }
  if(AIMS&&me&&!me.dead&&st==='play'){const k=me.b+AIMS.sup; if(k!==aimKey){aimKey=k; aimBuild(me.b,AIMS.sup)} AM.visible=true; AM.position.set(me.x,3,me.y); AM.rotation.y=-AIMS.a; aimU(AIMS.len)} else AM.visible=false;
  const fx=st==='lobby'?LH[0]:CM.position.x, fz=st==='lobby'?LH[1]:CM.position.z-350*CF;

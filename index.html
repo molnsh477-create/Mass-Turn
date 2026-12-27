@@ -2748,6 +2748,63 @@ try{
  const st=document.getElementById('mtBootStatus');if(st)st.textContent='НЕ УДАЛОСЬ ЗАПУСТИТЬ ИГРУ';
  window.setMassTurnBootProgress(92,'ОШИБКА ЗАПУСКА','Проверь подключение и перезапусти игру');
 }
+
+/* ===== MASS TURN 1.3: expanded roster, fighter dossiers and visual polish ===== */
+(function massTurn13(){
+ if(window.massTurn13Loaded)return; window.massTurn13Loaded=true;
+ const extra={
+  volt:{n:'Вольт',i:'электрические дуги · цепная молния',pr:4200,hp:145,sp:235,p:3,sa:.22,rg:340,d:24,sh:'#4de8ff',rarity:'epic',su:{t:'rain',n:5,d:38,rad:100,stun:.35},mtIcon:'⚡',mtClass:'electric'},
+  magma:{n:'Магма',i:'лавовые снаряды · огненный кратер',pr:4400,hp:230,sp:190,t:'lob',rg:285,d:38,rad:82,sh:'#ff6938',rarity:'mythic',su:{t:'lob',d:115,rad:165},mtIcon:'🌋',mtClass:'fire'},
+  frost:{n:'Фрост',i:'ледяные иглы · морозная волна',pr:4600,hp:175,sp:215,p:5,sa:.4,rg:325,d:19,sh:'#8de7ff',rarity:'mythic',su:{t:'rain',n:9,d:25,rad:120,stun:.65},mtIcon:'❄️',mtClass:'ice'},
+  nova:{n:'Нова',i:'звёздные заряды · космический взрыв',pr:4800,hp:135,sp:225,t:'rocket',rg:360,d:36,rad:72,sh:'#d59aff',rarity:'legendary',su:{t:'rain',n:10,d:42,rad:135},mtIcon:'🌟',mtClass:'space'},
+  titan:{n:'Титан',i:'тяжёлый молот · ударная волна',pr:5200,hp:340,sp:175,p:1,sa:0,rg:105,d:48,sh:'#d0a7ff',rarity:'legendary',su:{aoe:210,d:125,stun:.7},mtIcon:'🔨',mtClass:'heavy'},
+  prism:{n:'Призма',i:'расщеплённый луч · зеркальный щит',pr:5400,hp:155,sp:220,p:3,sa:.3,rg:350,d:26,sh:'#ff8bd7',rarity:'legendary',su:{shield:155,p:7,sa:.55,d:20},mtIcon:'💎',mtClass:'prism'},
+  phantom:{n:'Фантом',i:'теневые клинки · призрачный рывок',pr:5600,hp:125,sp:250,t:'dash',rg:120,d:34,sh:'#a9a0ff',rarity:'legendary',su:{t:'dash',len:390,d:92,inv:1.2},mtIcon:'👻',mtClass:'shadow'},
+  druid:{n:'Друид',i:'семена жизни · лесное исцеление',pr:5800,hp:185,sp:210,p:3,sa:.5,rg:295,d:17,sh:'#7ee787',rarity:'mythic',heal:1,su:{heal:260,hv:165,shield:35},mtIcon:'🌿',mtClass:'nature'}
+ };
+ for(const [k,v] of Object.entries(extra))if(!BR[k])BR[k]=v;
+ const style=document.createElement('style');
+ style.textContent=`
+ .mt13-card{position:relative;isolation:isolate;overflow:hidden;min-height:250px!important;background:linear-gradient(155deg,#29234f 0%,#171329 70%)!important;transition:transform .18s,border-color .18s,filter .18s}
+ .mt13-card:before{content:'';position:absolute;inset:-45% -30% auto;height:145px;background:radial-gradient(ellipse,var(--fighter-glow),transparent 68%);opacity:.28;z-index:-1;pointer-events:none}
+ .mt13-card:after{content:'';position:absolute;inset:auto -20% -55% auto;width:130px;height:130px;border:1px solid color-mix(in srgb,var(--fighter-glow),transparent 45%);transform:rotate(35deg);border-radius:25px;pointer-events:none}
+ .mt13-avatar{height:104px;width:100%;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--fighter-glow),transparent 45%),#111027 72%);border:1px solid color-mix(in srgb,var(--fighter-glow),transparent 20%);font-size:64px;text-shadow:0 6px 18px #000;animation:mt13float 2.8s ease-in-out infinite alternate}
+ .mt13-card:nth-child(3n) .mt13-avatar{animation-delay:-.8s}.mt13-card:nth-child(3n + 1) .mt13-avatar{animation-delay:-1.5s}
+ @keyframes mt13float{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-5px) rotate(3deg)}}
+ .mt13-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;font-size:12px;color:#e5defe}
+ .mt13-stat{background:#0e0b20;border-radius:7px;padding:5px;text-align:left}
+ .mt13-stat b{color:var(--fighter-glow);float:right;font-weight:400}
+ .mt13-tag{font-size:10px;letter-spacing:.7px;color:#fff9;background:#ffffff12;border:1px solid #ffffff20;border-radius:20px;padding:3px 7px}
+ .mt13-detail{display:flex;gap:10px;align-items:center;background:#111027;border:1px solid #ffffff22;border-radius:12px;padding:10px}
+ .mt13-detail-icon{font-size:48px;min-width:58px;text-align:center}
+ .mt13-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .mt13-detail-grid div{background:#1b1734;border-radius:9px;padding:8px;font-size:13px}
+ .mt13-detail-grid b{display:block;color:#ffc928;font-size:17px;font-weight:400}
+ @media(max-width:430px){.mt13-card{min-height:235px!important;padding:6px!important}.mt13-avatar{height:82px;font-size:52px}.mt13-stats{font-size:11px}}
+ `;
+ document.head.appendChild(style);
+ window.mt13FighterInfo=function(k){
+  const b=BR[k];if(!b)return;
+  const rarity=RARITY[b.rarity]||{n:b.rarity,c:b.sh||'#ffc928'};
+  const icon=b.mtIcon||'🧱';
+  const attack=b.i||'Универсальная атака';
+  const superText=b.su?.heal?'Командное исцеление':b.su?.shield?'Защитный барьер':b.su?.dash?'Мощный рывок':b.su?.aoe?'Удар по области':b.su?.rain?'Серия суперснарядов':b.su?.inv?'Временная невидимость':'Усиленная атака';
+  modal('ДОСЬЕ БОЙЦА',`<div class="mt13-detail" style="--fighter-glow:${b.sh||rarity.c}"><div class="mt13-detail-icon">${icon}</div><div><h3 style="margin:0;color:${rarity.c}">${b.n}</h3><span class="mt13-tag">${rarity.n}</span><small style="display:block;color:#cfc8e7;margin-top:5px">${attack}</small></div></div><div class="mt13-detail-grid"><div>❤️ Здоровье<b>${b.hp}</b></div><div>🏃 Скорость<b>${b.sp}</b></div><div>🎯 Дальность<b>${b.rg||0}</b></div><div>⚔️ Урон<b>${b.d||0}</b></div></div><div class="nw"><b>ОСНОВНАЯ АТАКА</b><small>${attack}</small></div><div class="nw"><b>СУПЕРСПОСОБНОСТЬ</b><small>${superText}</small></div>${save.own.includes(k)?'<button onclick="pickB(\''+k+'\')">ВЫБРАТЬ БОЙЦА</button>':'<button onclick="buyBrawler(\''+k+'\')">🪙 КУПИТЬ · '+b.pr+'</button>'}`);
+  md.classList.add('full-ui');
+ };
+ const oldHeroes=heroes;
+ window.heroes=function(){
+  let html='<div class="nw">🧬 Бойцов: '+Object.keys(BR).length+' · Открыто: '+save.own.length+' · Новые бойцы отмечены ✨</div><div class="gr">';
+  for(const k in BR){
+   const b=BR[k],owned=save.own.includes(k),rar=RARITY[b.rarity]||{n:b.rarity,c:b.sh||'#ffc928'};
+   const icon=b.mtIcon||'🧱';
+   html+='<div class="cd mt13-card '+(save.br===k?'sel':'')+'" style="--fighter-glow:'+(b.sh||rar.c)+';border-color:'+rar.c+'"><div class="mt13-avatar">'+icon+'</div><b>'+b.n+'</b><span style="font-size:12px;color:'+rar.c+'">'+rar.n+(b.mtIcon?' · ✨ НОВЫЙ':'')+'</span><div class="mt13-stats"><div class="mt13-stat">❤️ HP <b>'+b.hp+'</b></div><div class="mt13-stat">⚔️ Урон <b>'+(b.d||0)+'</b></div><div class="mt13-stat">🏃 Скорость <b>'+b.sp+'</b></div><div class="mt13-stat">🎯 Дальность <b>'+(b.rg||0)+'</b></div></div><button class="alt" onclick="mt13FighterInfo(\''+k+'\')">КАРТОЧКА</button>'+(owned?'<button onclick="pickB(\''+k+'\')">'+(save.br===k?'✓ ВЫБРАН':'ВЫБРАТЬ')+'</button>':'<span>🔒 '+b.pr+' 🪙</span>')+'</div>';
+  }
+  html+='</div>';modal('🧱 БОЙЦЫ · ОБНОВЛЕНИЕ 1.3',html);md.classList.add('full-ui');
+ };
+ window.news=function(){modal('📰 MASS TURN 1.3','<div class="nw"><b>✨ 8 НОВЫХ БОЙЦОВ</b><small>Вольт, Магма, Фрост, Нова, Титан, Призма, Фантом и Друид. У каждого свои характеристики и суперспособность.</small></div><div class="nw"><b>🃏 НОВЫЕ КАРТОЧКИ</b><small>Открывай подробное досье бойца: здоровье, скорость, дальность, урон, атака и супер.</small></div><div class="nw"><b>🎨 НОВЫЙ ВИЗУАЛ</b><small>Неоновые карточки, редкостные цвета, анимированные аватары и обновлённые экраны выбора.</small></div><div class="nw"><b>🛠 СОХРАНЕНИЯ</b><small>Существующий профиль и Firebase-данные не сбрасываются.</small></div>');};
+})();
+
 </script>
 </body>
 </html>

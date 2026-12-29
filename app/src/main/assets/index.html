@@ -494,6 +494,12 @@ button.alt{background:#7b3fe4;box-shadow:0 6px 0 #4b1fa0;font-size:20px}
 .mt-brawler-preview:after{z-index:2;pointer-events:none}
 .mt-brawler-preview img{z-index:1;object-fit:contain}
 .mt-shop-fighter,.mt-hero-fighter{min-height:260px!important}
+
+/* Mobile shop visibility and model cards */
+#navShop{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:20!important}
+.mt-shop-fighter,.mt-hero-fighter{min-height:285px!important}
+.mt-brawler-preview{height:164px!important;min-height:164px!important;overflow:hidden!important;background:radial-gradient(circle at 50% 38%,var(--fighter-glow),#15132c 78%)!important}
+.mt-brawler-preview img{display:block!important;object-fit:contain!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -1407,7 +1413,85 @@ const importedBrawlerFactory=(function(){
   var ms=[];g.traverse(function(x){if(x.isMesh&&!x.material.transparent)ms.push(x)});
   ms.forEach(function(x){var ol=new T.Mesh(x.geometry,OLM);ol.scale.setScalar(1.09);x.add(ol)});
   return o}
- return function(id){var f=F.find(function(x){return x[0]===id});return f?build(f):null};
+
+ function omemaModel(id,o){
+  const h=o.h,b=o.b,l=o.l,r=o.r;
+  const add=(p,g,c,x,y,z,sx,sy,sz)=>m(p,g,c,x,y,z,sx,sy,sz);
+  const ring=(p,c,x,y,z,rad,t)=>R(add(p,'x',c,x,y,z,rad,t,rad),Math.PI/2,0,0);
+  const eye=(p,x)=>{add(h,'s','#fff',x,.08,.58,.13,.16,.06);add(h,'s','#111',x,.08,.635,.06,.09,.025)};
+  switch(id){
+   case 'kvasser':
+    add(b,'c','#b96a24',0,0,.04,.78,1.05,.72);[-.48,.42].forEach(y=>ring(b,'#f4d06f',0,y,0,.72,.07));
+    add(h,'s','#f4a261',0,.05,.08,.64,.58,.58);add(h,'c','#e9c46a',0,.55,0,.28,.18,.28);
+    [[-.48,.3,.18],[.45,.38,.08],[0,.68,-.12]].forEach(v=>add(h,'s','#fff1c1',v[0],v[1],v[2],.16));
+    break;
+   case 'amogus':
+    add(b,'b','#e63946',0,0,0,1.18,1.12,.72);add(b,'b','#a8dadc',0,.22,.4,.72,.38,.08);
+    add(h,'s','#e63946',0,.05,0,.68,.72,.6);add(h,'b','#a8dadc',0,.08,.57,.72,.36,.12);
+    add(b,'b','#9d0208',0,-.5,-.38,.72,.2,.08);break;
+   case 'shlepa':
+    add(b,'s','#d9a864',0,0,0,1.0,.78,.8);add(h,'s','#d9a864',0,.05,.05,.82,.7,.7);
+    [-1,1].forEach(k=>{R(add(h,'k','#d9a864',k*.48,.58,0,.24,.75,.22),0,0,-k*.22);add(h,'s','#f6e2bd',k*.18,-.18,.55,.22,.17,.12)});
+    ring(b,'#7fd4e8',0,.28,.12,.6,.08);break;
+   case 'morgen':
+    add(b,'b','#111',0,0,0,1.15,1.05,.72);add(b,'c','#e63946',0,.12,.4,.44,.12,.08);
+    add(h,'b','#111',0,.1,0,1.1,.92,.9);add(h,'b','#e63946',0,.56,0,1.18,.18,1.02);
+    add(h,'s','#f1d2b0',0,-.12,.54,.3,.34,.12);[-1,1].forEach(k=>add(b,'c','#555',k*.36,-.35,-.38,.12,.48,.12));break;
+   case 'rudolf':
+    add(b,'s','#a9662c',0,0,0,.78,.8,.7);add(h,'s','#a9662c',0,0,0,.64,.62,.58);
+    [-1,1].forEach(k=>{R(add(h,'c','#e8c88a',k*.34,.62,0,.07,.72,.07),0,0,-k*.42);R(add(h,'c','#e8c88a',k*.58,.95,0,.055,.42,.055),0,0,k*.8)});
+    add(h,'s','#ff2030',0,-.2,.62,.16);break;
+   case 'trusi':
+    add(b,'s','#ff9db8',0,0,0,.98,.78,.82);add(h,'s','#ff9db8',0,.05,.06,.7,.62,.62);
+    add(h,'s','#ff7ea3',0,-.1,.62,.28,.18,.16);[-1,1].forEach(k=>{add(h,'s','#8a2444',k*.1,-.1,.75,.045,.07,.03);R(add(h,'k','#ff9db8',k*.46,.56,.04,.22,.5,.2),0,0,-k*.55)});
+    add(b,'b','#fff',0,-.3,.35,.62,.22,.12);break;
+   case 'malvina':
+    add(h,'b','#0077b6',0,.12,0,1.05,.85,1.05);ring(h,'#00b4d8',0,.65,0,.38,.12);
+    add(h,'s','#90e0ef',0,.12,.58,.22);add(r,'c','#00b4d8',0,-.55,.45,.12,1.4,.12);gl(add(r,'o','#fff',0,.25,.45,.22));break;
+   case 'ptichka':
+    add(b,'s','#23233c',0,0,0,.86,.92,.72);add(h,'s','#23233c',0,.05,0,.62,.58,.58);
+    R(add(h,'k','#ffb020',0,-.12,.62,.22,.62,.2),Math.PI/2);
+    [-1,1].forEach(k=>{add(h,'s','#fff',k*.22,.16,.48,.13);add(b,'b','#3a3a5c',k*.66,.22,-.1,.18,.72,.42)});break;
+   case 'sixseven':
+    add(b,'b','#0e7490',0,0,0,1.1,1.08,.62);add(h,'b','#22d3ee',0,.05,0,1.08,.92,.92);
+    add(h,'b','#a5f3fc',0,.1,.5,.75,.24,.08);add(b,'b','#ffb703',.48,.5,.2,.22,.8,.22);add(b,'b','#ffb703',-.48,.5,.2,.22,.8,.22);break;
+   case 'tungtung':
+    add(b,'c','#c98a4b',0,0,0,.72,1.65,.72);[-.6,.4].forEach(y=>ring(b,'#8a5424',0,y,0,.72,.08));
+    add(h,'c','#c98a4b',0,.1,0,.58,1.05,.58);add(h,'s','#fff',-.22,.12,.48,.13);add(h,'s','#fff',.22,.12,.48,.13);
+    add(r,'c','#8a5424',0,-.6,.5,.12,1.7,.12);break;
+   case 'tralalero':
+    add(b,'s','#3f7fd0',0,0,0,.72,1.0,1.25);add(b,'s','#eef3fb',0,-.18,.35,.62,.55,.95);
+    add(h,'s','#3f7fd0',0,.1,.05,.62,.58,.72);R(add(h,'k','#3f7fd0',0,-.05,.62,.2,.75,.2),Math.PI/2);
+    add(b,'k','#3f7fd0',0,.8,-.3,.28,.8,.3);break;
+   case 'hihihiha':
+    add(b,'s','#f43f5e',0,0,0,.92,.82,.75);add(h,'s','#fb7185',0,.05,0,.68,.66,.62);
+    add(h,'b','#9f1239',0,-.22,.56,.48,.12,.08);[-1,1].forEach(k=>eye(h,k*.22));
+    add(h,'s','#fff',0,-.2,.64,.18,.08,.05);break;
+   case 'vladick':
+    add(b,'b','#ff006e',0,0,0,1.18,1.08,.7);add(h,'b','#ff4d6d',0,.05,0,1.12,.9,1.02);
+    add(h,'b','#ffd60a',0,.58,0,1.18,.18,1.08);add(h,'s','#f1d2b0',0,-.1,.58,.3,.32,.12);
+    ring(b,'#ffd60a',0,.38,.08,.44,.09);break;
+   case 'bleon':
+    add(b,'b','#5a189a',0,0,0,1.15,1.08,.72);add(h,'b','#7b2cbf',0,.05,0,1.08,.92,1.0);
+    gl(add(h,'o','#c77dff',0,.12,.58,.28));add(r,'c','#c77dff',0,-.5,.5,.12,1.4,.12);gl(add(r,'s','#e0aaff',0,.3,.5,.22));break;
+   case 'anon':
+    add(b,'b','#111',0,0,0,1.15,1.1,.72);add(h,'b','#222',0,.05,0,1.18,1.05,1.12);
+    add(h,'b','#fff',0,.02,.6,.78,.26,.1);add(h,'b','#111',0,-.17,.67,.3,.12,.05);break;
+   case 'bigmonke':
+    add(b,'s','#5c3a21',0,0,0,1.25,1.0,.9);add(h,'s','#6b4226',0,.05,0,.72,.72,.68);
+    add(h,'s','#dba878',0,-.18,.48,.46,.32,.22);[-1,1].forEach(k=>{add(h,'s','#dba878',k*.62,.08,0,.22,.25,.12);add(l,'s','#5c3a21',k*.15,-.8,.2,.32,.28,.3);add(r,'s','#5c3a21',k*.15,-.8,.2,.32,.28,.3)});break;
+   case 'danker':
+    add(b,'b','#005f73',0,0,0,1.12,1.08,.68);add(h,'b','#00bbf9',0,.05,0,1.08,.92,1.0);
+    add(h,'b','#00f5d4',0,.58,0,1.15,.18,1.08);gl(add(r,'o','#9b5de5',0,-.5,.48,.26));break;
+   case 'doomer':
+    add(b,'b','#22223b',0,0,0,1.15,1.08,.72);add(h,'b','#4a4e69',0,.05,0,1.1,.95,1.0);
+    add(h,'b','#22223b',0,.58,0,1.16,.2,1.08);add(h,'b','#111',-.22,.08,.58,.15,.08,.05);add(h,'b','#111',.22,.08,.58,.15,.08,.05);break;
+   case 'huggy':
+    add(b,'s','#023e8a',0,0,0,.95,1.0,.75);add(h,'s','#0077b6',0,.05,0,.68,.72,.62);
+    add(h,'s','#caf0f8',0,-.08,.55,.4,.3,.16);[-1,1].forEach(k=>{add(h,'s','#111',k*.22,.16,.58,.08);add(k<0?l:r,'c','#0077b6',0,-.75,0,.18,1.5,.18)});break;
+  }
+ }
+ return function(id){var f=F.find(function(x){return x[0]===id});if(!f)return null;var o=build(f);if(f[2]==='omema')omemaModel(id,o);return o};
 })();
 function mkUnit(u){
  const g=new THREE.Group(), model=importedBrawlerFactory(u.b);
@@ -1917,37 +2001,31 @@ function renderBrawlerPreviewCards(){
  if(!nodes.length||!window.THREE||!importedBrawlerFactory)return;
  let renderer;
  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});}catch(e){return}
- renderer.setPixelRatio(1);renderer.setSize(180,140,false);renderer.setClearColor(0x000000,0);
+ renderer.setPixelRatio(1);renderer.setSize(220,180,false);renderer.setClearColor(0x000000,0);
  const scene=new THREE.Scene();
- scene.add(new THREE.HemisphereLight(0xffffff,0x332255,2.2));
- const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,5,6);scene.add(key);
- const fill=new THREE.DirectionalLight(0x8c7bff,1.2);fill.position.set(-4,2,-3);scene.add(fill);
- const camera=new THREE.PerspectiveCamera(32,180/140,.1,1000);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x332255,2.5));
+ const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(3,6,7);scene.add(key);
+ const fill=new THREE.DirectionalLight(0x8c7bff,1.4);fill.position.set(-4,2,-3);scene.add(fill);
+ const camera=new THREE.PerspectiveCamera(34,220/180,.1,2000);
  for(const node of nodes){
   let model=null;
   try{
    model=importedBrawlerFactory(node.dataset.fighterPreview);
    if(!model||!model.g)continue;
-   model.g.scale.setScalar(25);model.g.rotation.y=-.28;scene.add(model.g);
+   model.g.scale.setScalar(23);model.g.rotation.y=-.24;scene.add(model.g);
    const bounds=new THREE.Box3().setFromObject(model.g);
    const center=bounds.getCenter(new THREE.Vector3());
    const sphere=bounds.getBoundingSphere(new THREE.Sphere());
    const radius=Math.max(1,sphere.radius);
-   camera.position.set(center.x+radius*1.45,center.y+radius*.45,center.z+radius*2.8);
-   camera.near=Math.max(.1,radius/100);camera.far=radius*20;
+   camera.position.set(center.x+radius*1.2,center.y+radius*.35,center.z+radius*3.35);
+   camera.near=Math.max(.1,radius/120);camera.far=radius*30;
    camera.lookAt(center);camera.updateProjectionMatrix();
    renderer.render(scene,camera);
-   const img=document.createElement('img');img.alt='3D-модель бойца';img.src=renderer.domElement.toDataURL('image/png');
+   const img=document.createElement('img');img.alt='3D-модель '+node.dataset.fighterPreview;img.src=renderer.domElement.toDataURL('image/png');
    img.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:1;filter:drop-shadow(0 5px 7px #000b)';
    node.replaceChildren(img);
-  }catch(e){console.warn('Не удалось отобразить модель бойца',node.dataset.fighterPreview,e)}
-  finally{
-   if(model&&model.g){
-    scene.remove(model.g);
-    // Geometry is shared by the model factory: do not dispose it between cards.
-    model.g.traverse(x=>{if(x.isMesh){if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else if(x.material)x.material.dispose()}});
-   }
-  }
+  }catch(e){console.warn('Ошибка модели бойца',node.dataset.fighterPreview,e)}
+  finally{if(model&&model.g){scene.remove(model.g);model.g.traverse(x=>{if(x.isMesh){if(Array.isArray(x.material))x.material.forEach(v=>v.dispose());else if(x.material)x.material.dispose()}})}}
  }
  renderer.dispose();
 }

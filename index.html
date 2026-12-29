@@ -2750,17 +2750,22 @@ function listenRoomInvites(){
   });
  }catch(e){console.warn('Room invites:',e)}
 }
-try{
- buildBg(); window.setMassTurnBootProgress(38,'СОБИРАЕМ АРЕНУ…','Подготавливаем игровое поле');
- lobby(); window.setMassTurnBootProgress(62,'ЗАГРУЖАЕМ МЕНЮ…','Отображаем бойцов и режимы');
- applyLanguage(); showFirstProfile(); loadFriendRequests(); listenRoomInvites();
- requestAnimationFrame(()=>{requestAnimationFrame(()=>{window.setMassTurnBootProgress(96,'ПОЧТИ ГОТОВО…','Завершаем запуск');setTimeout(window.hideMassTurnBoot,250)})});
- requestAnimationFrame(loop);
-}catch(e){
- console.error('Mass Turn startup error:',e);
- const st=document.getElementById('mtBootStatus');if(st)st.textContent='НЕ УДАЛОСЬ ЗАПУСТИТЬ ИГРУ';
- window.setMassTurnBootProgress(92,'ОШИБКА ЗАПУСКА','Проверь подключение и перезапусти игру');
+function mtBootStep(name,fn){
+ try{fn();return true}catch(e){console.error('Mass Turn boot step failed ['+name+']:',e);return false}
 }
+mtBootStep('arena background',buildBg);
+window.setMassTurnBootProgress(38,'СОБИРАЕМ АРЕНУ…','Подготавливаем игровое поле');
+mtBootStep('lobby',lobby);
+window.setMassTurnBootProgress(62,'ЗАГРУЖАЕМ МЕНЮ…','Отображаем бойцов и режимы');
+mtBootStep('language',applyLanguage);
+mtBootStep('profile',showFirstProfile);
+mtBootStep('friend requests',loadFriendRequests);
+mtBootStep('room invites',listenRoomInvites);
+try{requestAnimationFrame(loop)}catch(e){console.error('Mass Turn render loop:',e)}
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ window.setMassTurnBootProgress(96,'ПОЧТИ ГОТОВО…','Завершаем запуск');
+ setTimeout(window.hideMassTurnBoot,350);
+}));
 
 /* ===== MASS TURN 1.3: expanded roster, fighter dossiers and visual polish ===== */
 (function massTurn13(){
